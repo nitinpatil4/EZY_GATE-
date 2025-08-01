@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { authService } from '../../services/authService';
 
 const Login = () => {
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ emailOrPhone: '', password: '' });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [success, setSuccess] = useState('');
 
   const validate = () => {
     const newErrors = {};
-    if (!form.email) {
-      newErrors.email = 'Email is required.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = 'Enter a valid email address.';
+    if (!form.emailOrPhone) {
+      newErrors.emailOrPhone = 'Email is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.emailOrPhone)) {
+      newErrors.emailOrPhone = 'Enter a valid email address.';
     }
     if (!form.password) {
       newErrors.password = 'Password is required.';
@@ -21,21 +24,46 @@ const Login = () => {
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    // Clear error when user starts typing
+    if (errors[e.target.name]) {
+      setErrors({ ...errors, [e.target.name]: '' });
+    }
   };
 
   const handleBlur = (e) => {
     setTouched({ ...touched, [e.target.name]: true });
-    setErrors(validate());
+    const validationErrors = validate();
+    setErrors({ ...errors, [e.target.name]: validationErrors[e.target.name] });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
     setErrors(validationErrors);
-    setTouched({ email: true, password: true });
+    setTouched({ emailOrPhone: true, password: true });
+    
     if (Object.keys(validationErrors).length === 0) {
-      // Submit login logic here
-      alert('Signed in!');
+      setIsLoading(true);
+      setSuccess('');
+      
+      try {
+        const response = await authService.login(form.emailOrPhone, form.password);
+        
+        // Store token and user data
+        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+        
+        setSuccess('Login successful! Redirecting...');
+        
+        // Redirect to dashboard or home page
+        setTimeout(() => {
+          window.location.href = '/dashboard'; // or wherever you want to redirect
+        }, 1500);
+      } catch (error) {
+        setErrors({ submit: error.message || 'Login failed. Please check your credentials.' });
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -58,27 +86,48 @@ const Login = () => {
           <p className="text-sm text-gray-600">Welcome back! Please enter your credentials to continue.</p>
         </div>
 
+        {/* Success Message */}
+        {success && (
+          <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+            <p className="text-green-700 text-sm flex items-center">
+              <span className="mr-2">✅</span>
+              {success}
+            </p>
+          </div>
+        )}
+
+        {/* Submit Error Message */}
+        {errors.submit && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-red-700 text-sm flex items-center">
+              <span className="mr-2">⚠️</span>
+              {errors.submit}
+            </p>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} noValidate className="space-y-3">
           {/* Email */}
           <div>
-            <label htmlFor="email" className="block text-gray-700 mb-1 font-semibold text-xs">Email Address</label>
+            <label htmlFor="emailOrPhone" className="block text-gray-700 mb-1 font-semibold text-xs">Email Address</label>
             <input
               type="email"
-              id="email"
-              name="email"
+              id="emailOrPhone"
+              name="emailOrPhone"
               className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-gray-900 placeholder-gray-500 text-sm ${
-                errors.email && touched.email ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-gray-50'
+                errors.emailOrPhone && touched.emailOrPhone ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-gray-50'
               }`}
-              value={form.email}
+              value={form.emailOrPhone}
               onChange={handleChange}
               onBlur={handleBlur}
               autoComplete="off"
               placeholder="Enter your email"
+              disabled={isLoading}
             />
-            {errors.email && touched.email && (
+            {errors.emailOrPhone && touched.emailOrPhone && (
               <p className="text-red-500 text-xs mt-1 flex items-center">
                 <span className="mr-1">⚠️</span>
-                {errors.email}
+                {errors.emailOrPhone}
               </p>
             )}
           </div>
@@ -98,6 +147,7 @@ const Login = () => {
               onBlur={handleBlur}
               autoComplete="off"
               placeholder="Enter your password"
+              disabled={isLoading}
             />
             {errors.password && touched.password && (
               <p className="text-red-500 text-xs mt-1 flex items-center">
@@ -108,14 +158,22 @@ const Login = () => {
           </div>
 
           <div className="flex justify-end">
-            <a href="#" className="text-xs text-blue-600 hover:underline">Forgot password?</a>
+            <Link to="/forgot-password" className="text-xs text-blue-600 hover:underline">Forgot password?</Link>
           </div>
 
           <button
             type="submit"
-            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2 rounded-xl font-semibold hover:from-blue-500 hover:to-purple-500 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl mt-4"
+            disabled={isLoading}
+            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2 rounded-xl font-semibold hover:from-blue-500 hover:to-purple-500 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl mt-4 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
           >
-            Sign In
+            {isLoading ? (
+              <div className="flex items-center justify-center">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                Signing In...
+              </div>
+            ) : (
+              'Sign In'
+            )}
           </button>
 
           {/* Divider */}

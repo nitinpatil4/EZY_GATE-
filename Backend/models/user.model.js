@@ -4,6 +4,8 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   emailOrPhone: { type: String, required: true, unique: true },
   password: { type: String, required: true },
+  securityQuestion: { type: String, required: true },
+  securityAnswer: { type: String, required: true },
   role: {
     type: String,
     enum: ['manager', 'resident', 'guard', 'admin'],

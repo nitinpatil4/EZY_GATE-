@@ -1,11 +1,22 @@
 const express = require('express');
 const router = express.Router();
-const { signup, login, getProfile, updateProfile } = require('../controllers/user.controller');
+const { 
+  signup, 
+  login, 
+  getProfile, 
+  updateProfile, 
+  checkEmail, 
+  verifySecurityAnswer, 
+  resetPassword 
+} = require('../controllers/user.controller');
 const { auth, authorize } = require('../middlewares/auth');
 
 // Public routes (no authentication required)
 router.post('/signup', signup);
 router.post('/login', login);
+router.post('/check-email', checkEmail);
+router.post('/verify-security-answer', verifySecurityAnswer);
+router.post('/reset-password', resetPassword);
 
 // Protected routes (authentication required)
 router.get('/profile', auth, getProfile);

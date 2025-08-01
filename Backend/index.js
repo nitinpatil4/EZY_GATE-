@@ -28,7 +28,10 @@ app.get("/", (req, res) => {
       signup: "POST /api/users/signup",
       login: "POST /api/users/login",
       profile: "GET /api/users/profile",
-      updateProfile: "PUT /api/users/profile"
+      updateProfile: "PUT /api/users/profile",
+      checkEmail: "POST /api/users/check-email",
+      verifySecurityAnswer: "POST /api/users/verify-security-answer",
+      resetPassword: "POST /api/users/reset-password"
     }
   });
 });

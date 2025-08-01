@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { authService } from '../../services/authService';
 
 const countries = [
   { code: 'US', name: 'United States', flag: '🇺🇸' },
@@ -8,47 +9,90 @@ const countries = [
 
 const Signup = () => {
   const [form, setForm] = useState({
-    email: '',
+    emailOrPhone: '',
     name: '',
     password: '',
     country: countries[0].name,
+    securityQuestion: '',
+    securityAnswer: '',
   });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [success, setSuccess] = useState('');
+  const navigate = useNavigate();
 
   const validate = () => {
     const newErrors = {};
-    if (!form.email) {
-      newErrors.email = 'Email is required.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = 'Enter a valid email address.';
+    if (!form.emailOrPhone) {
+      newErrors.emailOrPhone = 'Email is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.emailOrPhone)) {
+      newErrors.emailOrPhone = 'Enter a valid email address.';
     }
     if (!form.name.trim()) newErrors.name = 'Full name is required.';
     if (!form.password) {
       newErrors.password = 'Password is required.';
     } else if (form.password.length < 6) {
       newErrors.password = 'Password must be at least 6 characters.';
+    } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(form.password)) {
+      newErrors.password = 'Password must contain at least one uppercase letter, one lowercase letter, and one number.';
+    }
+    if (!form.securityQuestion) {
+      newErrors.securityQuestion = 'Security question is required.';
+    }
+    if (!form.securityAnswer.trim()) {
+      newErrors.securityAnswer = 'Security answer is required.';
     }
     return newErrors;
   };
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    // Clear error when user starts typing
+    if (errors[e.target.name]) {
+      setErrors({ ...errors, [e.target.name]: '' });
+    }
   };
 
   const handleBlur = (e) => {
     setTouched({ ...touched, [e.target.name]: true });
-    setErrors(validate());
+    const validationErrors = validate();
+    setErrors({ ...errors, [e.target.name]: validationErrors[e.target.name] });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
     setErrors(validationErrors);
-    setTouched({ email: true, name: true, password: true, country: true });
+    setTouched({ emailOrPhone: true, name: true, password: true, country: true, securityQuestion: true, securityAnswer: true });
+    
     if (Object.keys(validationErrors).length === 0) {
-      // Submit form logic here
-      alert('Account created!');
+      setIsLoading(true);
+      setSuccess('');
+      
+      try {
+        const userData = {
+          name: form.name,
+          emailOrPhone: form.emailOrPhone,
+          password: form.password,
+          securityQuestion: form.securityQuestion,
+          securityAnswer: form.securityAnswer,
+          role: 'resident' // Default role
+        };
+        
+        const response = await authService.register(userData);
+        
+        setSuccess('Account created successfully! Redirecting to login...');
+        
+        // Redirect to login after a short delay
+        setTimeout(() => {
+          navigate('/login');
+        }, 2000);
+      } catch (error) {
+        setErrors({ submit: error.message || 'Failed to create account. Please try again.' });
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -72,27 +116,48 @@ const Signup = () => {
           <p className="text-sm text-gray-600">Join thousands of communities using EzyGate</p>
         </div>
 
+        {/* Success Message */}
+        {success && (
+          <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+            <p className="text-green-700 text-sm flex items-center">
+              <span className="mr-2">✅</span>
+              {success}
+            </p>
+          </div>
+        )}
+
+        {/* Submit Error Message */}
+        {errors.submit && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-red-700 text-sm flex items-center">
+              <span className="mr-2">⚠️</span>
+              {errors.submit}
+            </p>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} noValidate className="space-y-3">
           {/* Email */}
           <div>
-            <label htmlFor="email" className="block text-gray-700 mb-1 font-semibold text-xs">Email</label>
+            <label htmlFor="emailOrPhone" className="block text-gray-700 mb-1 font-semibold text-xs">Email</label>
             <input
               type="email"
-              id="email"
-              name="email"
+              id="emailOrPhone"
+              name="emailOrPhone"
               className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-gray-900 placeholder-gray-500 text-sm ${
-                errors.email && touched.email ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-gray-50'
+                errors.emailOrPhone && touched.emailOrPhone ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-gray-50'
               }`}
-              value={form.email}
+              value={form.emailOrPhone}
               onChange={handleChange}
               onBlur={handleBlur}
               autoComplete="off"
               placeholder="Enter your email"
+              disabled={isLoading}
             />
-            {errors.email && touched.email && (
+            {errors.emailOrPhone && touched.emailOrPhone && (
               <p className="text-red-500 text-xs mt-1 flex items-center">
                 <span className="mr-1">⚠️</span>
-                {errors.email}
+                {errors.emailOrPhone}
               </p>
             )}
           </div>
@@ -165,11 +230,74 @@ const Signup = () => {
             </div>
           </div>
 
+          {/* Security Question */}
+          <div>
+            <label htmlFor="securityQuestion" className="block text-gray-700 mb-1 font-semibold text-xs">Security Question</label>
+            <select
+              id="securityQuestion"
+              name="securityQuestion"
+              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-gray-900 text-sm ${
+                errors.securityQuestion && touched.securityQuestion ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-gray-50'
+              }`}
+              value={form.securityQuestion}
+              onChange={handleChange}
+              onBlur={handleBlur}
+            >
+              <option value="">Select a security question</option>
+              <option value="What was the name of your first pet?">What was the name of your first pet?</option>
+              <option value="In which city were you born?">In which city were you born?</option>
+              <option value="What was your mother's maiden name?">What was your mother's maiden name?</option>
+              <option value="What was the name of your first school?">What was the name of your first school?</option>
+              <option value="What is your favorite color?">What is your favorite color?</option>
+              <option value="What was your childhood nickname?">What was your childhood nickname?</option>
+              <option value="What is the name of the street you grew up on?">What is the name of the street you grew up on?</option>
+              <option value="What is your favorite movie?">What is your favorite movie?</option>
+            </select>
+            {errors.securityQuestion && touched.securityQuestion && (
+              <p className="text-red-500 text-xs mt-1 flex items-center">
+                <span className="mr-1">⚠️</span>
+                {errors.securityQuestion}
+              </p>
+            )}
+          </div>
+
+          {/* Security Answer */}
+          <div>
+            <label htmlFor="securityAnswer" className="block text-gray-700 mb-1 font-semibold text-xs">Security Answer</label>
+            <input
+              type="text"
+              id="securityAnswer"
+              name="securityAnswer"
+              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-gray-900 placeholder-gray-500 text-sm ${
+                errors.securityAnswer && touched.securityAnswer ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-gray-50'
+              }`}
+              value={form.securityAnswer}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              autoComplete="off"
+              placeholder="Enter your answer"
+            />
+            {errors.securityAnswer && touched.securityAnswer && (
+              <p className="text-red-500 text-xs mt-1 flex items-center">
+                <span className="mr-1">⚠️</span>
+                {errors.securityAnswer}
+              </p>
+            )}
+          </div>
+
           <button
             type="submit"
-            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2 rounded-xl font-semibold hover:from-blue-500 hover:to-purple-500 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl mt-4"
+            disabled={isLoading}
+            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2 rounded-xl font-semibold hover:from-blue-500 hover:to-purple-500 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl mt-4 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
           >
-            Create account
+            {isLoading ? (
+              <div className="flex items-center justify-center">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                Creating Account...
+              </div>
+            ) : (
+              'Create account'
+            )}
           </button>
 
           {/* Divider */}
