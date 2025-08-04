@@ -1,14 +1,12 @@
-const API_BASE_URL = 'http://localhost:5000/api'; // Adjust this to match your backend URL
+import { buildApiUrl, API_ENDPOINTS, DEFAULT_HEADERS, getAuthHeaders } from '../config/api.js';
 
 export const authService = {
   // Check if email exists and get security question
   async checkEmail(email) {
     try {
-      const response = await fetch(`${API_BASE_URL}/users/check-email`, {
+      const response = await fetch(buildApiUrl(API_ENDPOINTS.AUTH.CHECK_EMAIL), {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: DEFAULT_HEADERS,
         body: JSON.stringify({ email }),
       });
       
@@ -27,11 +25,9 @@ export const authService = {
   // Verify security question answer
   async verifySecurityAnswer(email, answer) {
     try {
-      const response = await fetch(`${API_BASE_URL}/users/verify-security-answer`, {
+      const response = await fetch(buildApiUrl(API_ENDPOINTS.AUTH.VERIFY_SECURITY_ANSWER), {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: DEFAULT_HEADERS,
         body: JSON.stringify({ email, answer }),
       });
       
@@ -50,11 +46,9 @@ export const authService = {
   // Reset password
   async resetPassword(email, newPassword, resetToken) {
     try {
-      const response = await fetch(`${API_BASE_URL}/users/reset-password`, {
+      const response = await fetch(buildApiUrl(API_ENDPOINTS.AUTH.RESET_PASSWORD), {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: DEFAULT_HEADERS,
         body: JSON.stringify({ email, newPassword, resetToken }),
       });
       
@@ -73,11 +67,9 @@ export const authService = {
   // Login
   async login(emailOrPhone, password) {
     try {
-      const response = await fetch(`${API_BASE_URL}/users/login`, {
+      const response = await fetch(buildApiUrl(API_ENDPOINTS.AUTH.LOGIN), {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: DEFAULT_HEADERS,
         body: JSON.stringify({ emailOrPhone, password }),
       });
       
@@ -96,11 +88,9 @@ export const authService = {
   // Register
   async register(userData) {
     try {
-      const response = await fetch(`${API_BASE_URL}/users/signup`, {
+      const response = await fetch(buildApiUrl(API_ENDPOINTS.AUTH.SIGNUP), {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: DEFAULT_HEADERS,
         body: JSON.stringify(userData),
       });
       
@@ -108,6 +98,47 @@ export const authService = {
       
       if (!response.ok) {
         throw new Error(data.message || 'Registration failed');
+      }
+      
+      return data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Get user profile (requires authentication)
+  async getProfile(token) {
+    try {
+      const response = await fetch(buildApiUrl(API_ENDPOINTS.AUTH.PROFILE), {
+        method: 'GET',
+        headers: getAuthHeaders(token),
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to get profile');
+      }
+      
+      return data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Update user profile (requires authentication)
+  async updateProfile(token, profileData) {
+    try {
+      const response = await fetch(buildApiUrl(API_ENDPOINTS.AUTH.UPDATE_PROFILE), {
+        method: 'PUT',
+        headers: getAuthHeaders(token),
+        body: JSON.stringify(profileData),
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to update profile');
       }
       
       return data;

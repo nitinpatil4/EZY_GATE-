@@ -79,7 +79,8 @@ const Signup = () => {
           securityAnswer: form.securityAnswer,
           role: 'resident' // Default role
         };
-        
+
+        // Use the configured authService for signup
         const response = await authService.register(userData);
         
         setSuccess('Account created successfully! Redirecting to login...');
