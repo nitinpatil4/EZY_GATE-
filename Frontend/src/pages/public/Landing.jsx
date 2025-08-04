@@ -1,226 +1,505 @@
-import React, { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import MainLayout from '../../layout/MainLayout';
-import lottie from 'lottie-web';
 
 const Landing = () => {
-  useEffect(() => {
-    const animation = lottie.loadAnimation({
-      container: document.querySelector("#hero-lottie"),
-      renderer: 'svg',
-      loop: true,
-      autoplay: true,
-      path: 'https://assets7.lottiefiles.com/private_files/lf30_jtkhraf7.json'
-    });
-
-    // Cleanup function to destroy animation on unmount
-    return () => {
-      animation.destroy();
-    };
-  }, []);
+  const [currentTestimonial, setCurrentTestimonial] = useState(0);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Add form submission logic here
     console.log('Form submitted');
   };
 
+  const clientLogos = [
+    "Brigade Gateway", "Prestige Lakeside", "Sobha Dreams", "Godrej Properties",
+    "Mantri Developers", "Phoenix Mills", "Embassy Group", "Salarpuria"
+  ];
+
+  const testimonials = [
+    { quote: 'Our society communication has never been this smooth! EzyGate transformed how we manage our community.', name: 'Aditi S.', role: 'Society Secretary', company: 'Brigade Gateway' },
+    { quote: 'I love how easy it is to post notices and get updates. The interface is intuitive and beautiful.', name: 'Rahul K.', role: 'Resident', company: 'Prestige Lakeside' },
+    { quote: 'Visitor tracking and complaint resolution are a breeze! Everything is so well organized.', name: 'Meena P.', role: 'Treasurer', company: 'Sobha Dreams' }
+  ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [testimonials.length]);
+
   return (
     <MainLayout>
-      <div className="text-gray-900 space-y-0">
+      <div className="bg-[#072524]">
         {/* HERO SECTION */}
-        <section className="relative min-h-screen flex flex-col md:flex-row items-center justify-center md:justify-start text-left px-8 overflow-hidden">
-          {/* Animated background gradient */}
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.1),transparent_50%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(139,92,246,0.08),transparent_50%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(59,130,246,0.08),transparent_50%)]" />
-          </div>
-          
-          <div id="hero-lottie" className="absolute top-0 left-0 w-full h-full z-0 opacity-10" />
-          
-          {/* Floating elements */}
-          <div className="absolute top-20 left-20 w-72 h-72 bg-blue-200/20 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-20 right-20 w-96 h-96 bg-purple-200/20 rounded-full blur-3xl animate-pulse delay-1000" />
-
-          <div className="relative z-20 max-w-4xl md:ml-20 space-y-8">
-            <div className="inline-flex items-center px-4 py-2 bg-white/80 backdrop-blur-sm border border-blue-200 rounded-full text-sm font-medium text-blue-700 mb-4 shadow-sm">
-              <span className="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span>
-              Now available for residential communities
+        <section className="relative min-h-screen flex items-center justify-center px-6 bg-[#072524]">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-8">
+              <div className="inline-flex items-center px-3 py-1 bg-[#e2f89c]/20 text-[#e2f89c] text-sm font-medium rounded-full">
+                <span className="w-2 h-2 bg-[#e2f89c] rounded-full mr-2"></span>
+                Community Management Software
+              </div>
+              
+              <h1 className="text-5xl lg:text-6xl font-bold text-neutral-100 leading-tight">
+                Residential management for communities who hate wasting time
+              </h1>
+              
+              <p className="text-xl text-neutral-400 leading-relaxed max-w-lg">
+                We help residential communities streamline visitor management, enhance communication, and optimize operations to save time and improve living experiences.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-4">
+                <a href="/signup" className="px-8 py-4 bg-[#e2f89c] text-black font-semibold rounded-lg hover:bg-[#d4f08a] transition-colors text-center">
+                  Get Started
+                </a>
+                <a href="#demo" className="px-8 py-4 border border-[#e2f89c]/30 text-neutral-300 font-semibold rounded-lg hover:bg-[#e2f89c]/10 transition-colors text-center">
+                  Schedule Demo
+                </a>
+              </div>
             </div>
             
-            <h1 className="text-6xl md:text-7xl font-bold leading-tight bg-gradient-to-r from-gray-900 via-blue-800 to-purple-800 bg-clip-text text-transparent">
-              Revolutionize Society Living with <span className="text-transparent bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text">EzyGate</span>
+            <div className="relative">
+              <div className="bg-[#0a2f2e] rounded-2xl p-8 shadow-2xl shadow-[#e2f89c]/10">
+                <div className="bg-[#0d3a39] rounded-xl p-6 shadow-sm mb-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-semibold text-neutral-100">Notice Board</h3>
+                    <span className="text-xs bg-[#e2f89c]/20 text-[#e2f89c] px-2 py-1 rounded-full">Live</span>
+                  </div>
+                  <div className="space-y-3">
+                    <div className="flex items-start space-x-3">
+                      <div className="w-8 h-8 bg-[#e2f89c] rounded-full flex items-center justify-center text-black text-sm font-bold">A</div>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-neutral-200">Admin</p>
+                        <p className="text-xs text-neutral-400">Pool maintenance scheduled for tomorrow</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="w-8 h-8 bg-sky-500 rounded-full flex items-center justify-center text-black text-sm font-bold">M</div>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-neutral-200">Management</p>
+                        <p className="text-xs text-neutral-400">New visitor policy effective immediately</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-[#0d3a39] rounded-xl p-6 shadow-sm">
+                  <h3 className="font-semibold text-neutral-100 mb-4">Visitor Dashboard</h3>
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center py-2 border-b border-[#0a2f2e]">
+                      <span className="text-sm text-neutral-300">Active Visitors</span>
+                      <span className="font-semibold text-[#e2f89c]">12</span>
+                    </div>
+                    <div className="flex justify-between items-center py-2 border-b border-[#0a2f2e]">
+                      <span className="text-sm text-neutral-300">Today's Entries</span>
+                      <span className="font-semibold text-[#e2f89c]">47</span>
+                    </div>
+                    <div className="flex justify-between items-center py-2">
+                      <span className="text-sm text-neutral-300">Pending Approvals</span>
+                      <span className="font-semibold text-amber-400">3</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CLIENT LOGOS */}
+        <section className="py-16 bg-[#072524]">
+          <div className="max-w-6xl mx-auto px-6">
+            <p className="text-center text-neutral-400 mb-8">Partnering with 50+ residential communities across India</p>
+            <div className="flex flex-wrap justify-center items-center gap-8">
+              {clientLogos.map((logo, idx) => (
+                <div key={idx} className="text-neutral-500 font-medium text-sm px-4 py-2 border border-[#0a2f2e] rounded-lg">
+                  {logo}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* PROBLEM/SOLUTION SECTION */}
+        <section className="my-8 py-24 bg-gradient-to-br from-white to-neutral-100 relative overflow-hidden mx-4 md:mx-16 lg:mx-32 rounded-3xl">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 opacity-10 pointer-events-none">
+        <div className="absolute top-20 left-10 w-32 h-32 bg-lime-100 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 right-10 w-48 h-48 bg-lime-200 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/2 left-1/3 w-24 h-24 bg-teal-100 rounded-full blur-2xl"></div>
+      </div>
+      
+      <div className="max-w-7xl mx-auto px-6 relative">
+        <div className="grid lg:grid-cols-2 gap-16 items-start">
+          
+          {/* Left Column - Challenge */}
+          <div className="bg-white/80 backdrop-blur-sm rounded-3xl p-8 border border-neutral-200">
+            <div className="text-xs font-semibold text-lime-700 mb-3 tracking-widest uppercase">
+              Today's Challenge
+            </div>
+            <h1 className="text-4xl lg:text-5xl font-bold text-neutral-900 mb-6 leading-tight">
+              The Pressure Is Real—<br />
+              But So Are the<br />
+              Solutions
             </h1>
-            
-            <p className="text-xl md:text-2xl text-gray-600 leading-relaxed max-w-2xl">
-              A smarter, secure and connected way to manage your residential community. From visitor control to notice boards—empowering every resident.
+            <p className="text-lg text-neutral-600 leading-relaxed">
+              Culinary teams are navigating rising costs, plastic waste, and growing sustainability demands—all while trying to keep operations running smoothly. Topanga's tools help culinary teams overcome these challenges for real impact.
             </p>
-            
-            <div className="flex flex-wrap gap-4 mt-8">
-              <a href="/signup" className="group relative px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 hover:from-blue-500 hover:to-purple-500">
-                <span className="relative z-10">Get Started</span>
-              </a>
-              <a href="#about" className="group px-8 py-4 border border-gray-300 text-gray-700 font-semibold rounded-xl bg-white/80 backdrop-blur-sm hover:bg-white hover:border-gray-400 transition-all duration-300 transform hover:scale-105 shadow-sm">
-                Learn More
-                <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>
-              </a>
-            </div>
           </div>
-        </section>
 
-        {/* ABOUT SECTION */}
-        <section id="about" className="relative py-24 px-8 bg-gradient-to-b from-white to-gray-50">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center px-4 py-2 bg-blue-100 border border-blue-200 rounded-full text-sm font-medium text-blue-700 mb-8">
-              About EzyGate
+          {/* Right Column - Problem & Solution */}
+          <div className="space-y-8">
+            
+            {/* Problem Section */}
+            <div className="bg-white/80 backdrop-blur-sm rounded-sm p-6 border border-neutral-200 rounded-sm">
+              <div className="text-xs font-semibold text-neutral-400 mb-3 tracking-widest uppercase">
+                Problem
+              </div>
+              <h2 className="text-2xl font-bold text-neutral-900 mb-6">
+                What culinary teams are up against
+              </h2>
+              <div className="space-y-4">
+                <div className="flex items-start space-x-4">
+                  <span className="mt-1 flex-shrink-0">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                      <rect x="2" y="2" width="14" height="14" rx="3" fill="#fca5a5"/>
+                      <path d="M6 9.5L8 11.5L12 7.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </span>
+                  <p className="text-neutral-600">Rising food costs are unpredictable and hard to control</p>
+                </div>
+                <div className="flex items-start space-x-4">
+                  <span className="mt-1 flex-shrink-0">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                      <rect x="2" y="2" width="14" height="14" rx="3" fill="#fca5a5"/>
+                      <path d="M6 9.5L8 11.5L12 7.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </span>
+                  <p className="text-neutral-600">Single-use plastics are everywhere—and avoidable</p>
+                </div>
+                <div className="flex items-start space-x-4">
+                  <span className="mt-1 flex-shrink-0">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                      <rect x="2" y="2" width="14" height="14" rx="3" fill="#fca5a5"/>
+                      <path d="M6 9.5L8 11.5L12 7.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </span>
+                  <p className="text-neutral-600">Consumers want sustainability, but not at the cost of convenience</p>
+                </div>
+              </div>
             </div>
-            <h2 className="text-5xl font-bold mb-8 bg-gradient-to-r from-gray-900 to-blue-800 bg-clip-text text-transparent">
-              Built for modern communities
-            </h2>
-            <p className="text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto">
-              EzyGate is a cutting-edge community management platform designed to simplify residential life.
-              Seamlessly manage visitors, announcements, and complaints with modern digital tools built for trust and convenience.
-            </p>
+
+            {/* Solution Section */}
+            <div className="bg-[#e2f89c] rounded-none p-6 border-1 rounded-sm border-lime-400/30 relative overflow-hidden">
+              <div className="relative">
+                <div className="text-xs font-semibold text-lime-700 mb-3 tracking-widest uppercase">
+                  Solution
+                </div>
+                <h2 className="text-2xl font-bold text-neutral-900 mb-6">
+                  What smarter culinary teams are doing instead
+                </h2>
+                <div className="space-y-4">
+                  <div className="flex items-start space-x-4">
+                    <span className="mt-1.5 flex-shrink-0">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <rect x="2" y="2" width="12" height="12" rx="2" fill="#262626"/>
+                        <path d="M5 8.5L7 10.5L11 6.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </span>
+                    <p className="text-neutral-800">Cutting costs by acting on StreamLine's robust, accurate production data</p>
+                  </div>
+                  <div className="flex items-start space-x-4">
+                    <span className="mt-1.5 flex-shrink-0">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <rect x="2" y="2" width="12" height="12" rx="2" fill="#262626"/>
+                        <path d="M5 8.5L7 10.5L11 6.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </span>
+                    <p className="text-neutral-800">Swapping single-use for a seamless and trackable ReusePass reusables program</p>
+                  </div>
+                  <div className="flex items-start space-x-4">
+                    <span className="mt-1.5 flex-shrink-0">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <rect x="2" y="2" width="12" height="12" rx="2" fill="#262626"/>
+                        <path d="M5 8.5L7 10.5L11 6.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </span>
+                    <p className="text-neutral-800">Hitting sustainability goals without sacrificing convenience and ease</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </section>
+          
+        </div>
+      </div>
+    </section>
 
         {/* FEATURES SECTION */}
-        <section id="features" className="relative py-24 px-8 bg-gradient-to-b from-gray-50 to-white">
-          <div className="max-w-7xl mx-auto">
+        <section className="py-24 bg-[#072524]">
+          <div className="max-w-6xl mx-auto px-6">
             <div className="text-center mb-16">
-              <div className="inline-flex items-center px-4 py-2 bg-blue-100 border border-blue-200 rounded-full text-sm font-medium text-blue-700 mb-8">
-                Features
-              </div>
-              <h2 className="text-5xl font-bold mb-8 bg-gradient-to-r from-gray-900 to-blue-800 bg-clip-text text-transparent">
-                Everything you need to manage your community
+              <h2 className="text-4xl font-bold text-neutral-100 mb-4">
+                Smarter Operations, Without the Learning Curve
               </h2>
+              <p className="text-xl text-neutral-400 max-w-3xl mx-auto">
+                EzyGate's integrated platform makes community management effortless—intuitive, seamless solutions that fit right into your daily workflow.
+              </p>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[
-                { 
-                  title: 'Notice Board', 
-                  desc: 'Instantly post and view society-wide notices and announcements with real-time updates.',
-                  icon: '📢',
-                  gradient: 'from-blue-500 to-cyan-500'
-                },
-                { 
-                  title: 'Visitor Logs', 
-                  desc: 'Track every visitor with real-time secure digital logs and automated notifications.',
-                  icon: '👥',
-                  gradient: 'from-purple-500 to-pink-500'
-                },
-                { 
-                  title: 'Complaint System', 
-                  desc: 'Log, track, and resolve complaints with built-in transparency and status updates.',
-                  icon: '✅',
-                  gradient: 'from-green-500 to-emerald-500'
-                }
-              ].map((feature, idx) => (
-                <div key={idx} className="group relative p-8 bg-white border border-gray-200 rounded-2xl hover:border-gray-300 hover:shadow-lg transition-all duration-500 transform hover:scale-105 shadow-sm">
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-r ${feature.gradient} flex items-center justify-center text-2xl mb-6 shadow-sm`}>
-                    {feature.icon}
+            <div className="space-y-24">
+              <div className="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                  <h3 className="text-3xl font-bold text-neutral-100 mb-4">Simple, accurate visitor tracking</h3>
+                  <p className="text-lg text-neutral-400 mb-6">
+                    Trustworthy visitor data is just a scan—not a logbook—away. Real-time notifications keep residents informed and security tight.
+                  </p>
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-5 h-5 bg-[#e2f89c]/20 text-[#e2f89c] rounded-full flex items-center justify-center text-xs">✓</div>
+                      <span className="text-neutral-300">QR code-based check-in/check-out</span>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <div className="w-5 h-5 bg-[#e2f89c]/20 text-[#e2f89c] rounded-full flex items-center justify-center text-xs">✓</div>
+                      <span className="text-neutral-300">Real-time resident notifications</span>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <div className="w-5 h-5 bg-[#e2f89c]/20 text-[#e2f89c] rounded-full flex items-center justify-center text-xs">✓</div>
+                      <span className="text-neutral-300">Digital visitor logs and reports</span>
+                    </div>
                   </div>
-                  <h3 className="text-2xl font-bold mb-4 text-gray-900">{feature.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{feature.desc}</p>
-                  <div className="absolute inset-0 bg-gradient-to-r from-blue-50/30 to-purple-50/30 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 </div>
-              ))}
+                <div className="bg-[#0d3a39] rounded-2xl p-8">
+                  <div className="bg-[#0a2f2e] rounded-xl p-6 shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="font-semibold text-neutral-100">Visitor Check-in</h4>
+                      <div className="w-12 h-12 bg-[#e2f89c]/20 rounded-full flex items-center justify-center">
+                        <span className="text-[#e2f89c] text-xl">📱</span>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <input className="w-full p-3 bg-[#072524] border border-[#0a2f2e] rounded-lg text-neutral-200" placeholder="Visitor Name" defaultValue="John Doe" readOnly />
+                      <input className="w-full p-3 bg-[#072524] border border-[#0a2f2e] rounded-lg text-neutral-200" placeholder="Visiting" defaultValue="Apt 402 - Sharma" readOnly />
+                      <button className="w-full bg-[#e2f89c] text-black py-3 rounded-lg font-medium">
+                        Generate Entry Pass
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="grid md:grid-cols-2 gap-12 items-center">
+                <div className="md:order-2">
+                  <h3 className="text-3xl font-bold text-neutral-100 mb-4">Instant community communication</h3>
+                  <p className="text-lg text-neutral-400 mb-6">
+                    Keep everyone connected with our digital notice board. Post announcements, share updates, and ensure everyone stays informed.
+                  </p>
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-5 h-5 bg-[#e2f89c]/20 text-[#e2f89c] rounded-full flex items-center justify-center text-xs">✓</div>
+                      <span className="text-neutral-300">Instant push notifications</span>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <div className="w-5 h-5 bg-[#e2f89c]/20 text-[#e2f89c] rounded-full flex items-center justify-center text-xs">✓</div>
+                      <span className="text-neutral-300">Rich media support</span>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <div className="w-5 h-5 bg-[#e2f89c]/20 text-[#e2f89c] rounded-full flex items-center justify-center text-xs">✓</div>
+                      <span className="text-neutral-300">Scheduled announcements</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="md:order-1 bg-[#0d3a39] rounded-2xl p-8">
+                  <div className="bg-[#0a2f2e] rounded-xl p-6 shadow-sm">
+                    <h4 className="font-semibold text-neutral-100 mb-4">Community Updates</h4>
+                    <div className="space-y-4">
+                      <div className="p-3 bg-sky-900/20 border-l-4 border-sky-500 rounded">
+                        <p className="text-sm font-medium text-sky-200">Pool Maintenance</p>
+                        <p className="text-xs text-sky-400">Tomorrow 10 AM - 2 PM</p>
+                      </div>
+                      <div className="p-3 bg-[#e2f89c]/10 border-l-4 border-[#e2f89c] rounded">
+                        <p className="text-sm font-medium text-[#e2f89c]">Society Meeting</p>
+                        <p className="text-xs text-[#e2f89c]/70">Sunday 6 PM - Clubhouse</p>
+                      </div>
+                      <div className="p-3 bg-amber-900/20 border-l-4 border-amber-500 rounded">
+                        <p className="text-sm font-medium text-amber-200">Power Outage</p>
+                        <p className="text-xs text-amber-400">Saturday 9 AM - 11 AM</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                  <h3 className="text-3xl font-bold text-neutral-100 mb-4">Streamlined complaint resolution</h3>
+                  <p className="text-lg text-neutral-400 mb-6">
+                    Track and resolve complaints efficiently with our built-in management system. Complete transparency from submission to resolution.
+                  </p>
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-5 h-5 bg-[#e2f89c]/20 text-[#e2f89c] rounded-full flex items-center justify-center text-xs">✓</div>
+                      <span className="text-neutral-300">Priority-based ticketing</span>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <div className="w-5 h-5 bg-[#e2f89c]/20 text-[#e2f89c] rounded-full flex items-center justify-center text-xs">✓</div>
+                      <span className="text-neutral-300">Status tracking</span>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <div className="w-5 h-5 bg-[#e2f89c]/20 text-[#e2f89c] rounded-full flex items-center justify-center text-xs">✓</div>
+                      <span className="text-neutral-300">Automated updates</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-[#0d3a39] rounded-2xl p-8">
+                  <div className="bg-[#0a2f2e] rounded-xl p-6 shadow-sm">
+                    <h4 className="font-semibold text-neutral-100 mb-4">Complaint Dashboard</h4>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-3 bg-red-900/20 rounded-lg">
+                        <div>
+                          <p className="text-sm font-medium text-red-200">Elevator Issue - B Block</p>
+                          <p className="text-xs text-neutral-400">#EG-2024-001</p>
+                        </div>
+                        <span className="text-xs bg-red-500/30 text-red-300 px-2 py-1 rounded-full">High</span>
+                      </div>
+                      <div className="flex items-center justify-between p-3 bg-yellow-900/20 rounded-lg">
+                        <div>
+                          <p className="text-sm font-medium text-yellow-200">Water Pressure - A-402</p>
+                          <p className="text-xs text-neutral-400">#EG-2024-002</p>
+                        </div>
+                        <span className="text-xs bg-yellow-500/30 text-yellow-300 px-2 py-1 rounded-full">Medium</span>
+                      </div>
+                      <div className="flex items-center justify-between p-3 bg-[#e2f89c]/10 rounded-lg">
+                        <div>
+                          <p className="text-sm font-medium text-[#e2f89c]">Parking Issue - C Block</p>
+                          <p className="text-xs text-neutral-400">#EG-2024-003</p>
+                        </div>
+                        <span className="text-xs bg-[#e2f89c]/30 text-[#e2f89c] px-2 py-1 rounded-full">Resolved</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* TESTIMONIALS SECTION */}
-        <section id="testimonials" className="relative py-24 px-8 bg-gradient-to-b from-white to-gray-50">
-          <div className="max-w-6xl mx-auto">
+        {/* TESTIMONIALS */}
+        <section className="py-24 bg-[#0a2f2e]">
+          <div className="max-w-4xl mx-auto px-6">
             <div className="text-center mb-16">
-              <div className="inline-flex items-center px-4 py-2 bg-blue-100 border border-blue-200 rounded-full text-sm font-medium text-blue-700 mb-8">
-                Testimonials
-              </div>
-              <h2 className="text-5xl font-bold mb-8 bg-gradient-to-r from-gray-900 to-blue-800 bg-clip-text text-transparent">
-                Loved by communities nationwide
-              </h2>
+              <h2 className="text-4xl font-bold text-neutral-100 mb-4">What our communities say</h2>
+              <p className="text-xl text-neutral-400">Industry-leading results and insights from actual users.</p>
             </div>
             
-            <div className="grid md:grid-cols-3 gap-8">
-              {[
-                { quote: 'Our society communication has never been this smooth! EzyGate transformed how we manage our community.', name: 'Aditi S.', role: 'Society Secretary' },
-                { quote: 'I love how easy it is to post notices and get updates. The interface is intuitive and beautiful.', name: 'Rahul K.', role: 'Resident' },
-                { quote: 'Visitor tracking and complaint resolution are a breeze! Everything is so well organized.', name: 'Meena P.', role: 'Treasurer' }
-              ].map((t, idx) => (
-                <div key={idx} className="group p-8 bg-white border border-gray-200 rounded-2xl hover:border-gray-300 hover:shadow-lg transition-all duration-500 transform hover:scale-105 shadow-sm">
-                  <div className="flex items-center mb-6">
-                    <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg mr-4 shadow-sm">
-                      {t.name.charAt(0)}
-                    </div>
-                    <div>
-                      <p className="font-semibold text-gray-900">{t.name}</p>
-                      <p className="text-sm text-gray-500">{t.role}</p>
-                    </div>
-                  </div>
-                  <p className="text-gray-600 leading-relaxed italic">"{t.quote}"</p>
+            <div className="bg-[#0d3a39] rounded-2xl p-12 shadow-sm text-center">
+              <div className="mb-8">
+                <div className="w-16 h-16 bg-[#e2f89c] rounded-full flex items-center justify-center text-black text-2xl font-bold mx-auto mb-4">
+                  {testimonials[currentTestimonial].name.charAt(0)}
                 </div>
-              ))}
+                <h4 className="font-semibold text-neutral-100">{testimonials[currentTestimonial].name}</h4>
+                <p className="text-neutral-400">{testimonials[currentTestimonial].role}, {testimonials[currentTestimonial].company}</p>
+              </div>
+              
+              <blockquote className="text-xl text-neutral-300 italic mb-8 max-w-2xl mx-auto">
+                "{testimonials[currentTestimonial].quote}"
+              </blockquote>
+              
+              <div className="flex justify-center space-x-2">
+                {testimonials.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setCurrentTestimonial(idx)}
+                    className={`w-2 h-2 rounded-full transition-colors ${
+                      idx === currentTestimonial ? 'bg-[#e2f89c]' : 'bg-[#0a2f2e]'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* CONTACT SECTION */}
-        <section id="contact" className="relative py-24 px-8 bg-gradient-to-b from-gray-50 to-white">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center px-4 py-2 bg-blue-100 border border-blue-200 rounded-full text-sm font-medium text-blue-700 mb-8">
-              Contact
-            </div>
-            <h2 className="text-5xl font-bold mb-8 bg-gradient-to-r from-gray-900 to-blue-800 bg-clip-text text-transparent">
-              Ready to get started?
+        {/* CTA SECTION */}
+        <section className="py-24 bg-[#072524]">
+          <div className="max-w-4xl mx-auto px-6 text-center">
+            <h2 className="text-4xl font-bold text-neutral-100 mb-4">
+              Schedule a demo to see how much time you could save
             </h2>
-            <p className="text-xl text-gray-600 mb-12 max-w-2xl mx-auto">
-              Have questions or want to schedule a demo? Reach out to us and we'll get back to you within 24 hours.
+            <p className="text-xl text-neutral-400 mb-12">
+              We're proud to have earned the trust of leading residential communities while also supporting smaller housing societies.
             </p>
             
-            <div className="max-w-2xl mx-auto bg-white border border-gray-200 p-12 rounded-3xl shadow-lg">
-              <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="max-w-2xl mx-auto bg-[#0d3a39] p-12 rounded-2xl">
+              <div className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-6">
                   <input 
                     type="text" 
-                    name="name"
                     placeholder="Your Name" 
-                    required
-                    className="w-full p-4 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-500 transition-all duration-300" 
+                    className="w-full p-4 bg-[#072524] text-neutral-200 border border-[#0a2f2e] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e2f89c] focus:border-transparent" 
                   />
                   <input 
                     type="email" 
-                    name="email"
                     placeholder="Your Email" 
-                    required
-                    className="w-full p-4 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-500 transition-all duration-300" 
+                    className="w-full p-4 bg-[#072524] text-neutral-200 border border-[#0a2f2e] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e2f89c] focus:border-transparent" 
                   />
                 </div>
+                <input 
+                  type="text" 
+                  placeholder="Society/Community Name" 
+                  className="w-full p-4 bg-[#072524] text-neutral-200 border border-[#0a2f2e] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e2f89c] focus:border-transparent" 
+                />
                 <textarea 
-                  name="message"
-                  placeholder="Tell us about your community and how we can help..." 
-                  rows="4" 
-                  required
-                  className="w-full p-4 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-500 transition-all duration-300 resize-none"
-                ></textarea>
+                  placeholder="Tell us about your community management challenges..." 
+                  rows={4}
+                  className="w-full p-4 bg-[#072524] text-neutral-200 border border-[#0a2f2e] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e2f89c] focus:border-transparent resize-none"
+                />
                 <button 
-                  type="submit" 
-                  className="w-full px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 hover:from-blue-500 hover:to-purple-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-white"
+                  onClick={handleSubmit}
+                  className="w-full px-8 py-4 bg-[#e2f89c] text-black font-semibold rounded-lg hover:bg-[#d4f08a] transition-colors"
                 >
-                  Send Message
+                  Schedule Demo
                 </button>
-              </form>
+              </div>
             </div>
           </div>
         </section>
 
         {/* FOOTER */}
-        <footer className="relative py-12 px-8 bg-white border-t border-gray-200">
-          <div className="max-w-6xl mx-auto text-center">
-            <div className="flex items-center justify-center mb-6">
-              <span className="text-xl font-bold text-gray-900">EzyGate</span>
+        <footer className="py-12 bg-[#072524]">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="grid md:grid-cols-4 gap-8">
+              <div>
+                <h3 className="text-xl font-bold text-neutral-100 mb-4">EzyGate</h3>
+                <p className="text-neutral-400">Making residential community management effortless and secure.</p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-neutral-200 mb-4">Product</h4>
+                <div className="space-y-2 text-neutral-400">
+                  <p>Visitor Management</p>
+                  <p>Notice Board</p>
+                  <p>Complaint System</p>
+                  <p>Mobile App</p>
+                </div>
+              </div>
+              <div>
+                <h4 className="font-semibold text-neutral-200 mb-4">Company</h4>
+                <div className="space-y-2 text-neutral-400">
+                  <p>About Us</p>
+                  <p>Careers</p>
+                  <p>Contact</p>
+                  <p>Support</p>
+                </div>
+              </div>
+              <div>
+                <h4 className="font-semibold text-neutral-200 mb-4">Legal</h4>
+                <div className="space-y-2 text-neutral-400">
+                  <p>Privacy Policy</p>
+                  <p>Terms of Service</p>
+                  <p>Security</p>
+                </div>
+              </div>
             </div>
-            <p className="text-gray-500">© 2025 EzyGate. All rights reserved.</p>
+            <div className="border-t border-[#0a2f2e] mt-12 pt-8 text-center text-neutral-400">
+              <p>© 2025 EzyGate. All rights reserved.</p>
+            </div>
           </div>
         </footer>
       </div>
