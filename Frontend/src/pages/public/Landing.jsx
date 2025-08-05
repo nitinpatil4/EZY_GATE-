@@ -31,8 +31,15 @@ const Landing = () => {
     <MainLayout>
       <div className="bg-[#072524]">
         {/* HERO SECTION */}
-        <section className="relative min-h-screen flex items-center justify-center px-6 bg-[#072524]">
-          <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+        <section className="relative min-h-screen flex items-center justify-center px-6 bg-[#072524]" style={{
+          backgroundImage: 'url(/Hero.png)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat'
+        }}>
+          {/* Overlay for better text readability */}
+          <div className="absolute inset-0 bg-[#072524]/80"></div>
+          <div className="relative z-10 max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8">
               <div className="inline-flex items-center px-3 py-1 bg-[#e2f89c]/20 text-[#e2f89c] text-sm font-medium rounded-full">
                 <span className="w-2 h-2 bg-[#e2f89c] rounded-full mr-2"></span>
@@ -118,7 +125,7 @@ const Landing = () => {
         </section>
 
         {/* PROBLEM/SOLUTION SECTION */}
-        <section className="my-8 py-24 bg-gradient-to-br from-white to-neutral-100 relative overflow-hidden mx-4 md:mx-16 lg:mx-32 rounded-3xl">
+        <section className="my-8 py-24 bg-gradient-to-br from-white to-neutral-100 relative overflow-hidden mx-4 md:mx-16 lg:mx-32 rounded-xl">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10 pointer-events-none">
         <div className="absolute top-20 left-10 w-32 h-32 bg-lime-100 rounded-full blur-3xl"></div>
