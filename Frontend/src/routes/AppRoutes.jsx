@@ -7,7 +7,7 @@ import Contact from '../pages/public/Contact'
 import ForgotPassword from '../pages/public/ForgotPassword'
 import SecurityQuestion from '../pages/public/SecurityQuestion'
 import ResetPassword from '../pages/public/ResetPassword'
-import Testing from '../pages/Testing'
+import Testing from '../pages/public/Testing'
 const AppRoutes = () => { 
   return (
     <Routes>
