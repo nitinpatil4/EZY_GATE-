@@ -7,7 +7,8 @@ import Contact from '../pages/public/Contact'
 import ForgotPassword from '../pages/public/ForgotPassword'
 import SecurityQuestion from '../pages/public/SecurityQuestion'
 import ResetPassword from '../pages/public/ResetPassword'
-const AppRoutes = () => {
+import Testing from '../pages/Testing'
+const AppRoutes = () => { 
   return (
     <Routes>
         <Route path="/" element={<Landing />} />
@@ -17,7 +18,8 @@ const AppRoutes = () => {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/security-question" element={<SecurityQuestion />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-    </Routes>
+        <Route path="/testing" element={<Testing />} />
+    </Routes> 
   )
 }
 
