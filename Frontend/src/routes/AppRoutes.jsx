@@ -12,18 +12,13 @@ import Role from "../pages/auth/Role";
 const AppRoutes = () => {
   return (
     <Routes>
-      {/* Public Routes */}
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/security-question" element={<SecurityQuestion />} />
-
-      <Route path="/signup/:id" element={<Signup />} />
-      <Route path="/role" element={<Role />} />
-
-      {/* Resident Routes */}
+      <Route path="/reset-password" element={<ResetPassword />} />
     </Routes>
   );
 };
