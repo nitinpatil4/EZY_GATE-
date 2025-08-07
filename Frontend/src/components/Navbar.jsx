@@ -137,7 +137,6 @@ const Navbar = () => {
         <div className="flex items-center space-x-4">
           <Link to="/login">
             <button
-              onClick={() => (window.location.href = "/login")}
               className="hidden md:inline-flex text-neutral-100 hover:text-[#e2f89c] text-sm font-medium transition-colors tracking-wide"
               type="button"
             >
@@ -147,7 +146,6 @@ const Navbar = () => {
 
           <Link to="/role">
             <button
-              onClick={() => (window.location.href = "/demo")}
               className="inline-flex items-center px-6 py-2 text-sm font-medium text-black bg-[#e2f89c] hover:bg-[#d4f08a] rounded-full transition-colors tracking-wide"
               type="button"
             >
