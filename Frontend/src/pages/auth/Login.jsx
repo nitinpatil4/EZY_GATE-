@@ -1,13 +1,17 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { authService } from "../../services/authService";
+import { useDispatch, useSelector } from "react-redux";
+import { loginUser } from "../../features/AuthSlice";
 
 const Login = () => {
   const [form, setForm] = useState({ emailOrPhone: "", password: "" });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
-  const [success, setSuccess] = useState("");
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { isLoading, isError, errorMessage, user } = useSelector(
+    (state) => state.auth
+  );
 
   const validate = () => {
     const newErrors = {};
@@ -36,6 +40,24 @@ const Login = () => {
     setErrors({ ...errors, [e.target.name]: validationErrors[e.target.name] });
   };
 
+  useEffect(() => {
+    if (user) {
+      if (user.role == "resident") {
+        navigate("/r-dashboard");
+      }
+      if (user.role == "guard") {
+        navigate("/g-dashboard");
+      }
+      if (user.role == "society_admin") {
+        if (user.hasSociety) {
+          navigate("/sa-dashboard");
+        } else {
+          navigate("/sa-societycreationform");
+        }
+      }
+    }
+  }, [user, navigate]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
@@ -43,33 +65,9 @@ const Login = () => {
     setTouched({ emailOrPhone: true, password: true });
 
     if (Object.keys(validationErrors).length === 0) {
-      setIsLoading(true);
-      setSuccess("");
-
-      try {
-        const response = await authService.login(
-          form.emailOrPhone,
-          form.password
-        );
-
-        // Store token and user data
-        localStorage.setItem("token", response.data.token);
-        localStorage.setItem("user", JSON.stringify(response.data.user));
-
-        setSuccess("Login successful! Redirecting...");
-
-        // Redirect to dashboard or home page
-        setTimeout(() => {
-          window.location.href = "/dashboard"; // or wherever you want to redirect
-        }, 1500);
-      } catch (error) {
-        setErrors({
-          submit:
-            error.message || "Login failed. Please check your credentials.",
-        });
-      } finally {
-        setIsLoading(false);
-      }
+      dispatch(
+        loginUser({ emailOrPhone: form.emailOrPhone, password: form.password })
+      );
     }
   };
 
@@ -95,21 +93,21 @@ const Login = () => {
         </div>
 
         {/* Success Message */}
-        {success && (
+        {user && !isError && (
           <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
             <p className="text-green-700 text-sm flex items-center">
               <span className="mr-2">✅</span>
-              {success}
+              Login successful! Redirecting...
             </p>
           </div>
         )}
 
         {/* Submit Error Message */}
-        {errors.submit && (
+        {isError && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
             <p className="text-red-700 text-sm flex items-center">
               <span className="mr-2">⚠️</span>
-              {errors.submit}
+              {errorMessage}
             </p>
           </div>
         )}
