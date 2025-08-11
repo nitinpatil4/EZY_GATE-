@@ -1,40 +1,53 @@
-const User = require('../models/user.model');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const User = require("../models/user.model");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 // Helper function to generate JWT token
 const generateToken = (userId) => {
-  return jwt.sign({ userId }, process.env.JWT_SECRET || 'your-secret-key', {
-    expiresIn: '7d'
+  return jwt.sign({ userId }, process.env.JWT_SECRET || "your-secret-key", {
+    expiresIn: "7d",
   });
 };
 
 // Helper function to generate reset token
 const generateResetToken = (userId) => {
-  return jwt.sign({ userId, type: 'reset' }, process.env.JWT_SECRET || 'your-secret-key', {
-    expiresIn: '15m' // 15 minutes for security
-  });
+  return jwt.sign(
+    { userId, type: "reset" },
+    process.env.JWT_SECRET || "your-secret-key",
+    {
+      expiresIn: "15m", // 15 minutes for security
+    }
+  );
 };
 
 // Signup controller
 const signup = async (req, res) => {
   try {
-    const { name, emailOrPhone, password, securityQuestion, securityAnswer, role, societyId } = req.body;
+    const {
+      name,
+      email,
+      password,
+      securityQuestion,
+      securityAnswer,
+      role,
+      societyId,
+    } = req.body;
 
     // Validate required fields
-    if (!name || !emailOrPhone || !password || !securityQuestion || !securityAnswer) {
+    if (!name || !email || !password || !securityQuestion || !securityAnswer) {
       return res.status(400).json({
         success: false,
-        message: 'Name, email/phone, password, security question, and security answer are required'
+        message:
+          "Name, email/phone, password, security question, and security answer are required",
       });
     }
 
     // Check if user already exists
-    const existingUser = await User.findOne({ emailOrPhone });
+    const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({
         success: false,
-        message: 'User with this email/phone already exists'
+        message: "User with this email/phone already exists",
       });
     }
 
@@ -43,17 +56,20 @@ const signup = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, saltRounds);
 
     // Hash security answer
-    const hashedSecurityAnswer = await bcrypt.hash(securityAnswer.toLowerCase().trim(), saltRounds);
+    const hashedSecurityAnswer = await bcrypt.hash(
+      securityAnswer.toLowerCase().trim(),
+      saltRounds
+    );
 
     // Create new user
     const newUser = new User({
       name,
-      emailOrPhone,
+      email,
       password: hashedPassword,
       securityQuestion,
       securityAnswer: hashedSecurityAnswer,
-      role: role || 'resident',
-      societyId
+      role: role || "resident",
+      societyId,
     });
 
     await newUser.save();
@@ -61,31 +77,37 @@ const signup = async (req, res) => {
     // Generate token
     const token = generateToken(newUser._id);
 
-    // Return user data (without password and security answer) and token
+    // Set token in HTTP-only cookie
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      sameSite: "strict",
+    });
+
+    // Return user data (without password and security answer)
     const userResponse = {
       _id: newUser._id,
       name: newUser.name,
-      emailOrPhone: newUser.emailOrPhone,
+      email: newUser.email,
       role: newUser.role,
       societyId: newUser.societyId,
-      createdAt: newUser.createdAt
+      createdAt: newUser.createdAt,
     };
 
     res.status(201).json({
       success: true,
-      message: 'User registered successfully',
+      message: "User registered successfully",
       data: {
         user: userResponse,
-        token
-      }
+      },
     });
-
   } catch (error) {
-    console.error('Signup error:', error);
+    console.error("Signup error:", error);
     res.status(500).json({
       success: false,
-      message: 'Internal server error',
-      error: error.message
+      message: "Internal server error",
+      error: error.message,
     });
   }
 };
@@ -93,22 +115,22 @@ const signup = async (req, res) => {
 // Login controller
 const login = async (req, res) => {
   try {
-    const { emailOrPhone, password } = req.body;
+    const { email, password } = req.body;
 
     // Validate required fields
-    if (!emailOrPhone || !password) {
+    if (!email || !password) {
       return res.status(400).json({
         success: false,
-        message: 'Email/phone and password are required'
+        message: "Email and password are required",
       });
     }
 
     // Find user by email/phone
-    const user = await User.findOne({ emailOrPhone });
+    const user = await User.findOne({ email });
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid credentials'
+        message: "Invalid credentials",
       });
     }
 
@@ -117,38 +139,43 @@ const login = async (req, res) => {
     if (!isPasswordValid) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid credentials'
+        message: "Invalid credentials",
       });
     }
 
     // Generate token
     const token = generateToken(user._id);
 
-    // Return user data (without password) and token
+    // Set token in HTTP-only cookie
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      sameSite: "strict",
+    });
+
+    // Prepare user response (without password)
     const userResponse = {
       _id: user._id,
       name: user.name,
-      emailOrPhone: user.emailOrPhone,
+      email: user.email,
       role: user.role,
       societyId: user.societyId,
-      createdAt: user.createdAt
+      hasSociety: !!user.societyId,
+      createdAt: user.createdAt,
     };
 
     res.status(200).json({
       success: true,
-      message: 'Login successful',
-      data: {
-        user: userResponse,
-        token
-      }
+      message: "Login successful",
+      data: { user: userResponse },
     });
-
   } catch (error) {
-    console.error('Login error:', error);
+    console.error("Login error:", error);
     res.status(500).json({
       success: false,
-      message: 'Internal server error',
-      error: error.message
+      message: "Internal server error",
+      error: error.message,
     });
   }
 };
@@ -156,26 +183,25 @@ const login = async (req, res) => {
 // Get current user profile
 const getProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.userId).select('-password');
-    
+    const user = await User.findById(req.userId).select("-password");
+
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
     res.status(200).json({
       success: true,
-      data: { user }
+      data: { user },
     });
-
   } catch (error) {
-    console.error('Get profile error:', error);
+    console.error("Get profile error:", error);
     res.status(500).json({
       success: false,
-      message: 'Internal server error',
-      error: error.message
+      message: "Internal server error",
+      error: error.message,
     });
   }
 };
@@ -183,52 +209,50 @@ const getProfile = async (req, res) => {
 // Update user profile
 const updateProfile = async (req, res) => {
   try {
-    const { name, emailOrPhone } = req.body;
+    const { name, email } = req.body;
     const updateData = {};
 
     if (name) updateData.name = name;
-    if (emailOrPhone) {
+    if (email) {
       // Check if email/phone is already taken by another user
-      const existingUser = await User.findOne({ 
-        emailOrPhone, 
-        _id: { $ne: req.userId } 
+      const existingUser = await User.findOne({
+        email,
+        _id: { $ne: req.userId },
       });
-      
+
       if (existingUser) {
         return res.status(400).json({
           success: false,
-          message: 'Email/phone is already taken'
+          message: "Email is already taken",
         });
       }
-      
-      updateData.emailOrPhone = emailOrPhone;
+
+      updateData.email = email;
     }
 
-    const updatedUser = await User.findByIdAndUpdate(
-      req.userId,
-      updateData,
-      { new: true, runValidators: true }
-    ).select('-password');
+    const updatedUser = await User.findByIdAndUpdate(req.userId, updateData, {
+      new: true,
+      runValidators: true,
+    }).select("-password");
 
     if (!updatedUser) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
     res.status(200).json({
       success: true,
-      message: 'Profile updated successfully',
-      data: { user: updatedUser }
+      message: "Profile updated successfully",
+      data: { user: updatedUser },
     });
-
   } catch (error) {
-    console.error('Update profile error:', error);
+    console.error("Update profile error:", error);
     res.status(500).json({
       success: false,
-      message: 'Internal server error',
-      error: error.message
+      message: "Internal server error",
+      error: error.message,
     });
   }
 };
@@ -241,33 +265,32 @@ const checkEmail = async (req, res) => {
     if (!email) {
       return res.status(400).json({
         success: false,
-        message: 'Email is required'
+        message: "Email is required",
       });
     }
 
     // Find user by email
-    const user = await User.findOne({ emailOrPhone: email });
+    const user = await User.findOne({ email });
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'Email not found. Please check your email address.'
+        message: "Email not found. Please check your email address.",
       });
     }
 
     res.status(200).json({
       success: true,
-      message: 'Email found',
+      message: "Email found",
       data: {
-        securityQuestion: user.securityQuestion
-      }
+        securityQuestion: user.securityQuestion,
+      },
     });
-
   } catch (error) {
-    console.error('Check email error:', error);
+    console.error("Check email error:", error);
     res.status(500).json({
       success: false,
-      message: 'Internal server error',
-      error: error.message
+      message: "Internal server error",
+      error: error.message,
     });
   }
 };
@@ -280,25 +303,28 @@ const verifySecurityAnswer = async (req, res) => {
     if (!email || !answer) {
       return res.status(400).json({
         success: false,
-        message: 'Email and answer are required'
+        message: "Email and answer are required",
       });
     }
 
     // Find user by email
-    const user = await User.findOne({ emailOrPhone: email });
+    const user = await User.findOne({ email });
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'Email not found'
+        message: "Email not found",
       });
     }
 
     // Verify security answer
-    const isAnswerValid = await bcrypt.compare(answer.toLowerCase().trim(), user.securityAnswer);
+    const isAnswerValid = await bcrypt.compare(
+      answer.toLowerCase().trim(),
+      user.securityAnswer
+    );
     if (!isAnswerValid) {
       return res.status(401).json({
         success: false,
-        message: 'Incorrect answer. Please try again.'
+        message: "Incorrect answer. Please try again.",
       });
     }
 
@@ -307,18 +333,17 @@ const verifySecurityAnswer = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Security answer verified successfully',
+      message: "Security answer verified successfully",
       data: {
-        resetToken
-      }
+        resetToken,
+      },
     });
-
   } catch (error) {
-    console.error('Verify security answer error:', error);
+    console.error("Verify security answer error:", error);
     res.status(500).json({
       success: false,
-      message: 'Internal server error',
-      error: error.message
+      message: "Internal server error",
+      error: error.message,
     });
   }
 };
@@ -331,30 +356,33 @@ const resetPassword = async (req, res) => {
     if (!email || !newPassword || !resetToken) {
       return res.status(400).json({
         success: false,
-        message: 'Email, new password, and reset token are required'
+        message: "Email, new password, and reset token are required",
       });
     }
 
     // Verify reset token
     let decoded;
     try {
-      decoded = jwt.verify(resetToken, process.env.JWT_SECRET || 'your-secret-key');
-      if (decoded.type !== 'reset') {
-        throw new Error('Invalid token type');
+      decoded = jwt.verify(
+        resetToken,
+        process.env.JWT_SECRET || "your-secret-key"
+      );
+      if (decoded.type !== "reset") {
+        throw new Error("Invalid token type");
       }
     } catch (error) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid or expired reset token'
+        message: "Invalid or expired reset token",
       });
     }
 
     // Find user
     const user = await User.findById(decoded.userId);
-    if (!user || user.emailOrPhone !== email) {
+    if (!user || user.email !== email) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
@@ -368,25 +396,36 @@ const resetPassword = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Password reset successfully'
+      message: "Password reset successfully",
     });
-
   } catch (error) {
-    console.error('Reset password error:', error);
+    console.error("Reset password error:", error);
     res.status(500).json({
       success: false,
-      message: 'Internal server error',
-      error: error.message
+      message: "Internal server error",
+      error: error.message,
     });
   }
+};
+
+// Logout controller
+const logout = (req, res) => {
+  res.cookie("token", "", {
+    httpOnly: true,
+    expires: new Date(0),
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+  });
+  res.status(200).json({ success: true, message: "Logged out successfully" });
 };
 
 module.exports = {
   signup,
   login,
+  logout,
   getProfile,
   updateProfile,
   checkEmail,
   verifySecurityAnswer,
-  resetPassword
+  resetPassword,
 };

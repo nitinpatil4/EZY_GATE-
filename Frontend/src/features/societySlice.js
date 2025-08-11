@@ -4,11 +4,15 @@ import axios from "axios";
 // Include credentials for cookie-based auth
 axios.defaults.withCredentials = true;
 
+//Society Admin Apis
 export const createSociety = createAsyncThunk(
   "society/createSociety",
   async (formData, { rejectWithValue }) => {
     try {
-      const res = await axios.post("/api/societies", formData);
+      const res = await axios.post(
+        "/api/society-admin/create-society",
+        formData
+      );
       return res.data; // created society
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || "Creation failed");
@@ -16,6 +20,7 @@ export const createSociety = createAsyncThunk(
   }
 );
 
+// Admin apis
 export const fetchSocietyByCode = createAsyncThunk(
   "society/fetchSocietyByCode",
   async (code, { rejectWithValue }) => {

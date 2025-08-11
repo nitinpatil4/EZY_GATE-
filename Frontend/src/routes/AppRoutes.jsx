@@ -22,6 +22,7 @@ import ResidentDashboard from "../pages/resident/ResidentDashboard";
 const AppRoutes = () => {
   return (
     <Routes>
+      {/* Public */}
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup/:role" element={<Signup />} />

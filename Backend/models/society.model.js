@@ -22,7 +22,15 @@ const societySchema = new mongoose.Schema(
       type: Number,
       default: 1,
     },
+    numberOfBuildings: {
+      type: Number,
+      default: 1,
+    },
+    totalFlats: {
+      type: Number,
+    },
   },
+
   { timestamps: true }
 );
 

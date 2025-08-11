@@ -1,9 +1,12 @@
 const express = require("express");
 const cors = require("cors");
+const cookieParser = require("cookie-parser");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
 const userRoutes = require("./routes/user.routes");
+const societyAdminRoutes = require("./routes/society_admin.routes.js");
+const { auth, authorize } = require("./middlewares/auth.js");
 
 const app = express();
 
@@ -14,9 +17,16 @@ connectDB();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 // Routes
 app.use("/api/users", userRoutes);
+app.use(
+  "/api/society-admin",
+  auth,
+  authorize("society_admin"),
+  societyAdminRoutes
+);
 
 // Basic route
 app.get("/", (req, res) => {
@@ -31,8 +41,8 @@ app.get("/", (req, res) => {
       updateProfile: "PUT /api/users/profile",
       checkEmail: "POST /api/users/check-email",
       verifySecurityAnswer: "POST /api/users/verify-security-answer",
-      resetPassword: "POST /api/users/reset-password"
-    }
+      resetPassword: "POST /api/users/reset-password",
+    },
   });
 });
 
@@ -40,7 +50,7 @@ app.get("/", (req, res) => {
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: "Route not found"
+    message: "Route not found",
   });
 });
 
@@ -50,7 +60,10 @@ app.use((error, req, res, next) => {
   res.status(500).json({
     success: false,
     message: "Internal server error",
-    error: process.env.NODE_ENV === "development" ? error.message : "Something went wrong"
+    error:
+      process.env.NODE_ENV === "development"
+        ? error.message
+        : "Something went wrong",
   });
 });
 

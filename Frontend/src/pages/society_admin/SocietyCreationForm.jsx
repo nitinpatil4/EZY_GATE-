@@ -1,6 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  createSociety,
+  clearCreatedSociety,
+} from "../../features/societySlice";
 
 const SocietyCreationForm = () => {
+  const dispatch = useDispatch();
+  const { isLoading, isError, errorMessage, createdSociety } = useSelector(
+    (state) => state.society
+  );
+
   const [formData, setFormData] = useState({
     name: "",
     address: "",
@@ -25,29 +35,30 @@ const SocietyCreationForm = () => {
     }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Submitting:", formData);
-
-    // Example with fetch
-    try {
-      const res = await fetch("/api/societies", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      if (!res.ok) throw new Error("Failed to create society");
-      const data = await res.json();
-      console.log("Created:", data);
-      alert("Society created successfully!");
-    } catch (err) {
-      console.error(err);
-      alert("Error creating society.");
-    }
+    dispatch(createSociety(formData));
   };
+
+  useEffect(() => {
+    if (createdSociety) {
+      alert("Society created successfully!");
+      // Optionally reset form or redirect
+      setFormData({
+        name: "",
+        address: "",
+        city: "",
+        pincode: "",
+        gateCount: 1,
+        numberOfBuildings: 1,
+        totalFlats: "",
+      });
+      dispatch(clearCreatedSociety()); // Clear the created society from state
+    }
+    if (isError) {
+      alert(`Error: ${errorMessage}`);
+    }
+  }, [createdSociety, isError, errorMessage, dispatch]);
 
   return (
     <form
@@ -86,9 +97,10 @@ const SocietyCreationForm = () => {
 
       <button
         type="submit"
-        className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition"
+        disabled={isLoading}
+        className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition disabled:bg-gray-400"
       >
-        Submit
+        {isLoading ? "Submitting..." : "Submit"}
       </button>
     </form>
   );
