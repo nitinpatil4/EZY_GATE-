@@ -1,26 +1,26 @@
-import { Routes, Route } from 'react-router-dom';
-import Landing from '../pages/public/Landing';
-import Contact from '../pages/public/Contact';
-import Login from '../pages/auth/Login';
-import Signup from '../pages/auth/Signup';
-import ForgotPassword from '../pages/auth/ForgotPassword';
-import SecurityQuestion from '../pages/auth/SecurityQuestion';
-import ResetPassword from '../pages/auth/ResetPassword';
-import Role from '../pages/auth/Role';
+import { Routes, Route } from "react-router-dom";
+import Landing from "../pages/public/Landing";
+import Contact from "../pages/public/Contact";
+import Login from "../pages/auth/Login";
+import Signup from "../pages/auth/Signup";
+import ForgotPassword from "../pages/auth/ForgotPassword";
+import SecurityQuestion from "../pages/auth/SecurityQuestion";
+import ResetPassword from "../pages/auth/ResetPassword";
+import Role from "../pages/auth/Role";
 
 // Society Admin Components
-import SocietyAdminDashboard from '../pages/society_admin/SocietyAdminDashBoard';
-import SocietyCreationForm from '../pages/society_admin/SocietyCreationForm';
-import VisitorsDirectory from '../pages/society_admin/VisitorsDirectory';
-import ResidentsDirectory from '../pages/society_admin/ResidentsDirectory';
-import GuardsDirectory from '../pages/society_admin/GuardsDirectory';
-import FinancialSummary from '../pages/society_admin/FinancialSummary';
-import OccupancyTracker from '../pages/society_admin/OccupancyTracker';
-import CreatePublishNotices from '../pages/society_admin/CreatePublishNotices';
-import PollsSurveys from '../pages/society_admin/PollsSurveys';
+import SocietyAdminDashboard from "../pages/society_admin/SocietyAdminDashBoard";
+import SocietyCreationForm from "../pages/society_admin/SocietyCreationForm";
+import VisitorsDirectory from "../pages/society_admin/VisitorsDirectory";
+import ResidentsDirectory from "../pages/society_admin/ResidentsDirectory";
+import GuardsDirectory from "../pages/society_admin/GuardsDirectory";
+import FinancialSummary from "../pages/society_admin/FinancialSummary";
+import OccupancyTracker from "../pages/society_admin/OccupancyTracker";
+import CreatePublishNotices from "../pages/society_admin/CreatePublishNotices";
+import PollsSurveys from "../pages/society_admin/PollsSurveys";
 
 // Resident Components
-import ResidentDashboard from '../pages/resident/ResidentDashboard';
+import ResidentDashboard from "../pages/resident/ResidentDashboard";
 
 const AppRoutes = () => {
   return (
