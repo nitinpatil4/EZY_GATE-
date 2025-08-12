@@ -7,8 +7,6 @@ import Contact from '../pages/public/Contact'
 import ForgotPassword from '../pages/public/ForgotPassword'
 import SecurityQuestion from '../pages/public/SecurityQuestion'
 import ResetPassword from '../pages/public/ResetPassword'
-import Testing from '../pages/public/Testing'
-
 const AppRoutes = () => {
   return (
     <Routes>
@@ -19,9 +17,8 @@ const AppRoutes = () => {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/security-question" element={<SecurityQuestion />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/testing" element={<Testing />} />
     </Routes>
-  )
-}
+  );
+};
 
-export default AppRoutes
+export default AppRoutes;

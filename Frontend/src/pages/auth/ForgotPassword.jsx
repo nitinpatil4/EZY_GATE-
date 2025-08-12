@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { authService } from '../../services/authService';
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 const ForgotPassword = () => {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const navigate = useNavigate();
 
   const validateEmail = (email) => {
@@ -15,16 +14,16 @@ const ForgotPassword = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
+    setError("");
+    setSuccess("");
 
     if (!email) {
-      setError('Email is required.');
+      setError("Email is required.");
       return;
     }
 
     if (!validateEmail(email)) {
-      setError('Please enter a valid email address.');
+      setError("Please enter a valid email address.");
       return;
     }
 
@@ -32,17 +31,19 @@ const ForgotPassword = () => {
 
     try {
       const response = await authService.checkEmail(email);
-      setSuccess('Email found! Redirecting to security question...');
-      
+      setSuccess("Email found! Redirecting to security question...");
+
       // Store email in sessionStorage for the next step
-      sessionStorage.setItem('resetEmail', email);
-      
+      sessionStorage.setItem("resetEmail", email);
+
       // Redirect to security question page after a short delay
       setTimeout(() => {
-        navigate('/security-question');
+        navigate("/security-question");
       }, 1500);
     } catch (error) {
-      setError(error.message || 'Email not found. Please check your email address.');
+      setError(
+        error.message || "Email not found. Please check your email address."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -92,7 +93,10 @@ const ForgotPassword = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Email */}
           <div>
-            <label htmlFor="email" className="block text-gray-700 mb-1 font-semibold text-xs">
+            <label
+              htmlFor="email"
+              className="block text-gray-700 mb-1 font-semibold text-xs"
+            >
               Email Address
             </label>
             <input
@@ -118,7 +122,7 @@ const ForgotPassword = () => {
                 Checking...
               </div>
             ) : (
-              'Continue'
+              "Continue"
             )}
           </button>
         </form>
@@ -134,4 +138,4 @@ const ForgotPassword = () => {
   );
 };
 
-export default ForgotPassword; 
+export default ForgotPassword;

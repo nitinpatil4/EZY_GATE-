@@ -1,4 +1,5 @@
-import React from 'react';
+import React from "react";
+import { Link } from "react-router-dom";
 
 const Navbar = () => {
   return (
@@ -8,15 +9,23 @@ const Navbar = () => {
         <div className="flex items-center">
           {/* Icon similar to Topanga's */}
           <div className="w-6 h-6 mr-3 flex items-center justify-center">
-            <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-[#e2f89c]">
-              <path d="M12 2L2 7V10C2 16 6 20.5 12 22C18 20.5 22 16 22 10V7L12 2Z" 
-                    stroke="currentColor" 
-                    strokeWidth="2" 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="w-5 h-5 text-[#e2f89c]"
+            >
+              <path
+                d="M12 2L2 7V10C2 16 6 20.5 12 22C18 20.5 22 16 22 10V7L12 2Z"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </div>
-          <h1 className="text-xl font-bold text-neutral-100 tracking-tight">EzyGate</h1>
+          <h1 className="text-xl font-bold text-neutral-100 tracking-tight">
+            EzyGate
+          </h1>
         </div>
 
         {/* Center Navigation Links with Dropdowns */}
@@ -24,48 +33,101 @@ const Navbar = () => {
           <div className="relative group">
             <button className="text-neutral-400 hover:text-neutral-100 text-sm font-medium transition-colors flex items-center">
               Solutions
-              <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <svg
+                className="w-4 h-4 ml-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
               </svg>
             </button>
           </div>
-          
+
           <div className="relative group">
             <button className="text-neutral-400 hover:text-neutral-100 text-sm font-medium transition-colors flex items-center">
               Who we serve
-              <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <svg
+                className="w-4 h-4 ml-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
               </svg>
             </button>
           </div>
-          
+
           <div className="relative group">
             <button className="text-neutral-400 hover:text-neutral-100 text-sm font-medium transition-colors flex items-center">
               Resources
-              <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <svg
+                className="w-4 h-4 ml-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
               </svg>
             </button>
           </div>
-          
-          <a href="/customers" className="text-neutral-400 hover:text-neutral-100 text-sm font-medium transition-colors">
+
+          <a
+            href="/customers"
+            className="text-neutral-400 hover:text-neutral-100 text-sm font-medium transition-colors"
+          >
             Customers
           </a>
-          
+
           <div className="relative group">
             <button className="text-neutral-400 hover:text-neutral-100 text-sm font-medium transition-colors flex items-center">
               Company
-              <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <svg
+                className="w-4 h-4 ml-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
               </svg>
             </button>
           </div>
-          
+
           <div className="relative group">
             <button className="text-neutral-400 hover:text-neutral-100 text-sm font-medium transition-colors flex items-center">
               Pricing
-              <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <svg
+                className="w-4 h-4 ml-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
               </svg>
             </button>
           </div>
@@ -73,20 +135,38 @@ const Navbar = () => {
 
         {/* Right Side - LOGIN and BOOK A DEMO */}
         <div className="flex items-center space-x-4">
-          <a href="/login" className="hidden md:inline-flex text-neutral-100 hover:text-[#e2f89c] text-sm font-medium transition-colors tracking-wide">
-            LOGIN
-          </a>
-          <a 
-            href="/demo" 
-            className="inline-flex items-center px-6 py-2 text-sm font-medium text-black bg-[#e2f89c] hover:bg-[#d4f08a] rounded-full transition-colors tracking-wide"
-          >
-            BOOK A DEMO
-          </a>
-          
+          <Link to="/login">
+            <button
+              className="hidden md:inline-flex text-neutral-100 hover:text-[#e2f89c] text-sm font-medium transition-colors tracking-wide"
+              type="button"
+            >
+              LOGIN
+            </button>
+          </Link>
+
+          <Link to="/role">
+            <button
+              className="inline-flex items-center px-6 py-2 text-sm font-medium text-black bg-[#e2f89c] hover:bg-[#d4f08a] rounded-full transition-colors tracking-wide"
+              type="button"
+            >
+              SIGN UP
+            </button>
+          </Link>
+
           {/* Mobile Menu Button */}
           <button className="md:hidden p-2 text-neutral-400 hover:text-neutral-100">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 6h16M4 12h16M4 18h16"
+              />
             </svg>
           </button>
         </div>

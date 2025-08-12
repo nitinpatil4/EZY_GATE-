@@ -1,20 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { authService } from '../../services/authService';
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 const SecurityQuestion = () => {
-  const [answer, setAnswer] = useState('');
-  const [securityQuestion, setSecurityQuestion] = useState('');
+  const [answer, setAnswer] = useState("");
+  const [securityQuestion, setSecurityQuestion] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
     // Get email from sessionStorage
-    const email = sessionStorage.getItem('resetEmail');
+    const email = sessionStorage.getItem("resetEmail");
     if (!email) {
-      navigate('/forgot-password');
+      navigate("/forgot-password");
       return;
     }
 
@@ -24,7 +23,7 @@ const SecurityQuestion = () => {
         const response = await authService.checkEmail(email);
         setSecurityQuestion(response.data.securityQuestion);
       } catch (error) {
-        setError('Failed to load security question. Please try again.');
+        setError("Failed to load security question. Please try again.");
       }
     };
 
@@ -33,39 +32,42 @@ const SecurityQuestion = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
+    setError("");
+    setSuccess("");
 
     if (!answer.trim()) {
-      setError('Please answer the security question.');
+      setError("Please answer the security question.");
       return;
     }
 
     setIsLoading(true);
 
     try {
-      const email = sessionStorage.getItem('resetEmail');
-      const response = await authService.verifySecurityAnswer(email, answer.trim());
-      
-      setSuccess('Answer verified! Redirecting to password reset...');
-      
+      const email = sessionStorage.getItem("resetEmail");
+      const response = await authService.verifySecurityAnswer(
+        email,
+        answer.trim()
+      );
+
+      setSuccess("Answer verified! Redirecting to password reset...");
+
       // Store reset token for the next step
-      sessionStorage.setItem('resetToken', response.data.resetToken);
-      
+      sessionStorage.setItem("resetToken", response.data.resetToken);
+
       // Redirect to reset password page after a short delay
       setTimeout(() => {
-        navigate('/reset-password');
+        navigate("/reset-password");
       }, 1500);
     } catch (error) {
-      setError(error.message || 'Incorrect answer. Please try again.');
+      setError(error.message || "Incorrect answer. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleBack = () => {
-    sessionStorage.removeItem('resetEmail');
-    navigate('/forgot-password');
+    sessionStorage.removeItem("resetEmail");
+    navigate("/forgot-password");
   };
 
   return (
@@ -117,14 +119,17 @@ const SecurityQuestion = () => {
             </label>
             <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
               <p className="text-gray-800 text-sm font-medium">
-                {securityQuestion || 'Loading security question...'}
+                {securityQuestion || "Loading security question..."}
               </p>
             </div>
           </div>
 
           {/* Answer */}
           <div>
-            <label htmlFor="answer" className="block text-gray-700 mb-1 font-semibold text-xs">
+            <label
+              htmlFor="answer"
+              className="block text-gray-700 mb-1 font-semibold text-xs"
+            >
               Your Answer
             </label>
             <input
@@ -150,7 +155,7 @@ const SecurityQuestion = () => {
                 Verifying...
               </div>
             ) : (
-              'Verify Answer'
+              "Verify Answer"
             )}
           </button>
         </form>
@@ -169,4 +174,4 @@ const SecurityQuestion = () => {
   );
 };
 
-export default SecurityQuestion; 
+export default SecurityQuestion;
