@@ -185,23 +185,23 @@ const SocietyAdminDashboard = () => {
 
   const getStatusColor = (status) => {
     switch(status) {
-      case 'approved': return '#22C55E';
-      case 'pending': return '#FACC15';
-      case 'rejected': return '#EF4444';
-      case 'completed': return '#22C55E';
-      case 'published': return '#22C55E';
-      default: return '#6B7280';
+      case 'approved': return '#2e4b3b';
+      case 'pending': return '#866340';
+      case 'rejected': return '#866340';
+      case 'completed': return '#2e4b3b';
+      case 'published': return '#2e4b3b';
+      default: return '#866340';
     }
   };
 
   const getStatusBg = (status) => {
     switch(status) {
-      case 'approved': return '#DCFCE7';
-      case 'pending': return '#FEF3C7';
-      case 'rejected': return '#FEE2E2';
-      case 'completed': return '#DCFCE7';
-      case 'published': return '#DCFCE7';
-      default: return '#F3F4F6';
+      case 'approved': return '#e0f89a';
+      case 'pending': return '#e2f99d';
+      case 'rejected': return '#f9f9f8';
+      case 'completed': return '#e0f89a';
+      case 'published': return '#e0f89a';
+      default: return '#f9f9f8';
     }
   };
 
