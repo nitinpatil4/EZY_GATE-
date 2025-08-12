@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { signupUser } from "../../features/authSlice";
+import { signupUser } from "../../features/AuthSlice";
 
 const countries = [
   { code: "US", name: "United States", flag: "🇺🇸" },
