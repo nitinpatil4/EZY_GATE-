@@ -146,7 +146,7 @@ const Navbar = () => {
 
           <Link to="/role">
             <button
-              className="inline-flex items-center px-6 py-2 text-sm font-medium text-black bg-[#e2f89c] hover:bg-[#d4f08a] rounded-full transition-colors tracking-wide"
+              className="inline-flex items-center px-6 py-2 text-sm font-medium text-white bg-[#e2f99d] hover:bg-[#d4f08a] rounded-full transition-colors tracking-wide shadow-lg hover:shadow-xl"
               type="button"
             >
               SIGN UP
