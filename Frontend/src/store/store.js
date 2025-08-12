@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import authReducer from "../features/authSlice";
+import authReducer from "../features/AuthSlice";
 import userSlice from "../features/userSlice";
 import societySlice from "../features/societySlice";
 

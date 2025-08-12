@@ -1,12 +1,12 @@
 import React from 'react'
 import { Routes, Route } from 'react-router-dom'  
 import Landing from '../pages/public/Landing'
-import Login from '../pages/public/Login'
-import Signup from '../pages/public/Signup'
 import Contact from '../pages/public/Contact'
-import ForgotPassword from '../pages/public/ForgotPassword'
-import SecurityQuestion from '../pages/public/SecurityQuestion'
-import ResetPassword from '../pages/public/ResetPassword'
+import Login from '../pages/auth/Login'
+import Signup from '../pages/auth/Signup'
+import ForgotPassword from '../pages/auth/ForgotPassword'
+import SecurityQuestion from '../pages/auth/SecurityQuestion'
+import ResetPassword from '../pages/auth/ResetPassword'
 const AppRoutes = () => {
   return (
     <Routes>
