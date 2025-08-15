@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import {
   createSociety,
   clearCreatedSociety,
@@ -7,6 +8,8 @@ import {
 
 const SocietyCreationForm = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   const { isLoading, isError, errorMessage, createdSociety } = useSelector(
     (state) => state.society
   );
@@ -23,15 +26,11 @@ const SocietyCreationForm = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
     setFormData((prev) => ({
       ...prev,
-      [name]:
-        name === "gateCount" ||
-        name === "numberOfBuildings" ||
-        name === "totalFlats"
-          ? parseInt(value) || ""
-          : value,
+      [name]: ["gateCount", "numberOfBuildings", "totalFlats"].includes(name)
+        ? parseInt(value) || ""
+        : value,
     }));
   };
 
@@ -43,22 +42,31 @@ const SocietyCreationForm = () => {
   useEffect(() => {
     if (createdSociety) {
       alert("Society created successfully!");
-      // Optionally reset form or redirect
-      setFormData({
-        name: "",
-        address: "",
-        city: "",
-        pincode: "",
-        gateCount: 1,
-        numberOfBuildings: 1,
-        totalFlats: "",
-      });
-      dispatch(clearCreatedSociety()); // Clear the created society from state
+      dispatch(clearCreatedSociety());
+      navigate("/sa-dashboard");
     }
+  }, [createdSociety, dispatch, navigate]);
+
+  useEffect(() => {
     if (isError) {
       alert(`Error: ${errorMessage}`);
     }
-  }, [createdSociety, isError, errorMessage, dispatch]);
+  }, [isError, errorMessage]);
+
+  const fields = [
+    { label: "Society Name", name: "name", type: "text" },
+    { label: "Address", name: "address", type: "text" },
+    { label: "City", name: "city", type: "text" },
+    { label: "Pincode", name: "pincode", type: "text" },
+    { label: "Number of Gates", name: "gateCount", type: "number", min: 1 },
+    {
+      label: "Number of Buildings",
+      name: "numberOfBuildings",
+      type: "number",
+      min: 1,
+    },
+    { label: "Total Flats", name: "totalFlats", type: "number", min: 0 },
+  ];
 
   return (
     <form
@@ -67,20 +75,7 @@ const SocietyCreationForm = () => {
     >
       <h2 className="text-2xl font-bold mb-4 text-center">Add New Society</h2>
 
-      {[
-        { label: "Society Name", name: "name", type: "text" },
-        { label: "Address", name: "address", type: "text" },
-        { label: "City", name: "city", type: "text" },
-        { label: "Pincode", name: "pincode", type: "text" },
-        { label: "Number of Gates", name: "gateCount", type: "number", min: 1 },
-        {
-          label: "Number of Buildings",
-          name: "numberOfBuildings",
-          type: "number",
-          min: 1,
-        },
-        { label: "Total Flats", name: "totalFlats", type: "number", min: 0 },
-      ].map((field) => (
+      {fields.map((field) => (
         <div key={field.name} className="flex flex-col">
           <label htmlFor={field.name} className="mb-1 font-medium">
             {field.label}

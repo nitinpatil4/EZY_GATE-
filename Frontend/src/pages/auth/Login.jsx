@@ -13,6 +13,12 @@ const Login = () => {
     (state) => state.auth
   );
 
+  useEffect(() => {
+    if (user?.societyId) {
+      console.log("Society ID:", user.societyId);
+    }
+  }, [user]);
+
   const validate = () => {
     const newErrors = {};
     if (!form.emailOrPhone) {
@@ -49,7 +55,9 @@ const Login = () => {
         navigate("/g-dashboard");
       }
       if (user.role == "society_admin") {
-        if (user.hasSociety) {
+        console.log(user.societyId);
+
+        if (user.societyId) {
           navigate("/sa-dashboard");
         } else {
           navigate("/sa-societycreationform");

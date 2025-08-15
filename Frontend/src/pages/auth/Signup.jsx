@@ -22,6 +22,7 @@ const Signup = () => {
   const [touched, setTouched] = useState({});
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
   const { isLoading, isError, errorMessage, user } = useSelector(
     (state) => state.auth
   );

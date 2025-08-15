@@ -132,7 +132,6 @@ const initialState = {
   isLoading: false,
   isError: false,
   errorMessage: "",
-  // State for password reset flow
   securityQuestion: null,
   resetToken: null,
 };
@@ -141,7 +140,11 @@ const initialState = {
 const authSlice = createSlice({
   name: "auth",
   initialState,
-  reducers: {},
+  reducers: {
+    setUser: (state, action) => {
+      state.user = action.payload;
+    },
+  },
   extraReducers: (builder) => {
     // Shared reducer for login & signup
     const handleAuthSuccess = (state, action) => {
@@ -259,5 +262,5 @@ const authSlice = createSlice({
       });
   },
 });
-
+export const { setUser } = authSlice.actions;
 export default authSlice.reducer;
