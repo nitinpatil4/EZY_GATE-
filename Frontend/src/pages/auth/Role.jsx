@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Building, Home, Shield, ArrowRight, CheckCircle } from "lucide-react";
 
-const Role = () => {
+const Role = () => { 
   const navigate = useNavigate();
   const [selectedRole, setSelectedRole] = useState(null);
   const [isHovered, setIsHovered] = useState(null);
