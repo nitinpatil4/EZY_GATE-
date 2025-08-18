@@ -4,8 +4,6 @@ const {
   signup,
   login,
   logout,
-  getProfile,
-  updateProfile,
   checkEmail,
   verifySecurityAnswer,
   resetPassword,
@@ -21,8 +19,6 @@ router.post("/verify-security-answer", verifySecurityAnswer);
 router.post("/reset-password", resetPassword);
 
 // Protected routes (authentication required)
-router.get("/profile", auth, getProfile);
-router.put("/profile", auth, updateProfile);
 
 // Admin only routes
 router.get("/admin/users", auth, authorize("admin"), (req, res) => {

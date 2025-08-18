@@ -1,12 +1,16 @@
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "../features/AuthSlice";
-import userSlice from "../features/userSlice";
-import societySlice from "../features/societySlice";
+import societySlice from "../features/SocietySlice";
+import societyAdminProfileReducer from "../features/SocietyAdminProfile";
+import guardProfileReducer from "../features/GuardProfile";
+import residentProfileReducer from "../features/ResidentProfile";
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
-    user: userSlice,
     society: societySlice,
+    societyAdminProfile: societyAdminProfileReducer,
+    guardProfile: guardProfileReducer,
+    residentProfile: residentProfileReducer,
   },
 });

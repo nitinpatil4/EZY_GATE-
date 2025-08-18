@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { setUser } from "./authSlice";
+import { setUser } from "./AuthSlice";
 
 import axios from "axios";
 

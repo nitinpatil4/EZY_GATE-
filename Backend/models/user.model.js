@@ -11,8 +11,20 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["society_admin", "resident", "guard", "admin"],
       default: "resident",
+      required: true,
     },
-    societyId: { type: mongoose.Schema.Types.ObjectId, ref: "Society" },
+    societyId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Society",
+    },
+    profile: {
+      type: mongoose.Schema.Types.ObjectId,
+      refPath: "roleProfileModel", // dynamic reference to profile
+    },
+    roleProfileModel: {
+      type: String,
+      enum: ["SocietyAdminProfile", "ResidentProfile", "GuardProfile"],
+    },
   },
   { timestamps: true }
 );

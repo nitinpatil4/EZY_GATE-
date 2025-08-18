@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import {
   createSociety,
   clearCreatedSociety,
-} from "../../features/societySlice";
+} from "../../features/SocietySlice";
 
 const SocietyCreationForm = () => {
   const dispatch = useDispatch();

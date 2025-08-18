@@ -19,9 +19,9 @@ import OccupancyTracker from "../pages/society_admin/OccupancyTracker";
 import CreatePublishNotices from "../pages/society_admin/CreatePublishNotices";
 import PollsSurveys from "../pages/society_admin/PollsSurveys";
 
-
 // Resident Components
 import ResidentDashboard from "../pages/resident/ResidentDashboard";
+import MaintenanceRequest from "../pages/society_admin/MaintenanceRequest";
 
 const AppRoutes = () => {
   return (
@@ -45,7 +45,7 @@ const AppRoutes = () => {
       <Route path="/sa-financial-summary" element={<FinancialSummary />} />
       <Route path="/sa-occupancy-tracker" element={<OccupancyTracker />} />
       <Route path="/sa-create-notices" element={<CreatePublishNotices />} />
-      
+      <Route path="/sa-maintenance" element={<MaintenanceRequest />} />
       <Route path="/sa-polls-surveys" element={<PollsSurveys />} />
 
       {/* Resident */}

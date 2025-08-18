@@ -1,23 +1,22 @@
 const User = require("../models/user.model");
+const GuardProfile = require("../models/guardProfile.model");
+const ResidentProfile = require("../models/residentProfile.model");
+const Society = require("../models/society.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 // Helper function to generate JWT token
 const generateToken = (userId) => {
-  return jwt.sign({ userId }, process.env.JWT_SECRET || "your-secret-key", {
+  return jwt.sign({ userId }, process.env.JWT_SECRET, {
     expiresIn: "7d",
   });
 };
 
 // Helper function to generate reset token
 const generateResetToken = (userId) => {
-  return jwt.sign(
-    { userId, type: "reset" },
-    process.env.JWT_SECRET || "your-secret-key",
-    {
-      expiresIn: "15m", // 15 minutes for security
-    }
-  );
+  return jwt.sign({ userId, type: "reset" }, process.env.JWT_SECRET, {
+    expiresIn: "15m", // 15 minutes for security
+  });
 };
 
 // Signup controller
@@ -38,7 +37,7 @@ const signup = async (req, res) => {
       return res.status(400).json({
         success: false,
         message:
-          "Name, email/phone, password, security question, and security answer are required",
+          "Name, email, password, security question, and security answer are required",
       });
     }
 
@@ -74,6 +73,28 @@ const signup = async (req, res) => {
 
     await newUser.save();
 
+    if (societyId) {
+      const societyExists = await Society.findById(societyId);
+      if (!societyExists) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid society ID",
+        });
+      }
+    }
+
+    if (role === "resident") {
+      await ResidentProfile.create({
+        societyId,
+        residentId: newUser._id,
+      });
+    } else if (role === "guard") {
+      await GuardProfile.create({
+        societyId,
+        guardId: newUser._id,
+      });
+    }
+
     // Generate token
     const token = generateToken(newUser._id);
 
@@ -87,7 +108,7 @@ const signup = async (req, res) => {
 
     // Return user data (without password and security answer)
     const userResponse = {
-      _id: newUser._id,
+      id: newUser._id,
       name: newUser.name,
       email: newUser.email,
       role: newUser.role,
@@ -156,12 +177,11 @@ const login = async (req, res) => {
 
     // Prepare user response (without password)
     const userResponse = {
-      _id: user._id,
+      id: user._id,
       name: user.name,
       email: user.email,
       role: user.role,
-      societyId: user.societyId,
-      hasSociety: !!user.societyId,
+      societyId: user.societyId || null,
       createdAt: user.createdAt,
     };
 
@@ -172,83 +192,6 @@ const login = async (req, res) => {
     });
   } catch (error) {
     console.error("Login error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-      error: error.message,
-    });
-  }
-};
-
-// Get current user profile
-const getProfile = async (req, res) => {
-  try {
-    const user = await User.findById(req.userId).select("-password");
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      data: { user },
-    });
-  } catch (error) {
-    console.error("Get profile error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-      error: error.message,
-    });
-  }
-};
-
-// Update user profile
-const updateProfile = async (req, res) => {
-  try {
-    const { name, email } = req.body;
-    const updateData = {};
-
-    if (name) updateData.name = name;
-    if (email) {
-      // Check if email/phone is already taken by another user
-      const existingUser = await User.findOne({
-        email,
-        _id: { $ne: req.userId },
-      });
-
-      if (existingUser) {
-        return res.status(400).json({
-          success: false,
-          message: "Email is already taken",
-        });
-      }
-
-      updateData.email = email;
-    }
-
-    const updatedUser = await User.findByIdAndUpdate(req.userId, updateData, {
-      new: true,
-      runValidators: true,
-    }).select("-password");
-
-    if (!updatedUser) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Profile updated successfully",
-      data: { user: updatedUser },
-    });
-  } catch (error) {
-    console.error("Update profile error:", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",
@@ -423,8 +366,7 @@ module.exports = {
   signup,
   login,
   logout,
-  getProfile,
-  updateProfile,
+
   checkEmail,
   verifySecurityAnswer,
   resetPassword,
