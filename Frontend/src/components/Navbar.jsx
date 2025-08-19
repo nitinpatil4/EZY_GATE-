@@ -9,19 +9,11 @@ const Navbar = () => {
         <div className="flex items-center">
           {/* Icon similar to Topanga's */}
           <div className="w-6 h-6 mr-3 flex items-center justify-center">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
+            <img
+              src="/EzyGate_Logo.png"
+              alt="EzyGate"
               className="w-5 h-5 text-[#e2f89c]"
-            >
-              <path
-                d="M12 2L2 7V10C2 16 6 20.5 12 22C18 20.5 22 16 22 10V7L12 2Z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            />
           </div>
           <h1 className="text-xl font-bold text-neutral-100 tracking-tight">
             EzyGate
@@ -146,7 +138,7 @@ const Navbar = () => {
 
           <Link to="/role">
             <button
-              className="inline-flex items-center px-6 py-2 text-sm font-medium text-white bg-[#e2f99d] hover:bg-[#d4f08a] rounded-full transition-colors tracking-wide shadow-lg hover:shadow-xl"
+              className="inline-flex items-center px-6 py-2 text-sm font-medium  bg-[#e2f99d] hover:bg-[#d4f08a] text-black rounded-full transition-colors tracking-wide shadow-lg hover:shadow-xl"
               type="button"
             >
               SIGN UP
