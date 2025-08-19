@@ -8,7 +8,7 @@ import SecurityQuestion from "../pages/auth/SecurityQuestion";
 import ResetPassword from "../pages/auth/ResetPassword";
 import Role from "../pages/auth/Role";
 
-// Society Admin Components
+// Society Admin Pages
 import SocietyAdminDashboard from "../pages/society_admin/SocietyAdminDashBoard";
 import SocietyCreationForm from "../pages/society_admin/SocietyCreationForm";
 import VisitorsDirectory from "../pages/society_admin/VisitorsDirectory";
@@ -19,13 +19,20 @@ import OccupancyTracker from "../pages/society_admin/OccupancyTracker";
 import CreatePublishNotices from "../pages/society_admin/CreatePublishNotices";
 import PollsSurveys from "../pages/society_admin/PollsSurveys";
 
-// Resident Components
+// Resident Pages
 import ResidentDashboard from "../pages/resident/ResidentDashboard";
 import ImportantContacts from "../pages/resident/ImportantContacts";
 import MyProfile from "../pages/resident/MyProfile";
 import MyHousehold from "../pages/resident/MyHousehold";
 import MaintenanceRequest from "../pages/society_admin/MaintenanceRequest";
 import R_ResidentDirectory from "../pages/resident/R_ResidentsDirectory";
+
+//Guard Pages
+import VisitorVerificationDashboard from "../pages/guardPortal/VisitorVerificationDashboard";
+import G_ResidentDirectory from "../pages/guardPortal/G_ResidentDirectory";
+import PanicAlert from "../pages/guardPortal/PanicAlert";
+import GuardDashboard from "../pages/guardPortal/GuardDashboard";
+import VisitorLog from "../pages/resident/VisitorLog";
 
 const AppRoutes = () => {
   return (
@@ -58,6 +65,16 @@ const AppRoutes = () => {
       <Route path="/r-my-profile" element={<MyProfile />} />
       <Route path="/r-my-household" element={<MyHousehold />} />
       <Route path="r-resident-directory" element={<R_ResidentDirectory />} />
+
+      {/* Guard Portal */}
+      <Route path="/g-dashboard" element={<GuardDashboard />} />
+      <Route path="/r-visitor-log" element={<VisitorLog />} />
+      <Route
+        path="/g-visitor-verification"
+        element={<VisitorVerificationDashboard />}
+      />
+      <Route path="/g-resident-directory" element={<G_ResidentDirectory />} />
+      <Route path="/g-panic-alert" element={<PanicAlert />} />
     </Routes>
   );
 };
