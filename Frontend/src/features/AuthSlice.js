@@ -1,10 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import api from "../config/api";
 
-// Configure axios to send cookies with requests
-axios.defaults.withCredentials = true;
-
-const BASE_URL = "/api/users";
+const BASE_URL = "/users";
 
 // ====== Async Thunks ======
 
@@ -12,9 +9,12 @@ export const signupUser = createAsyncThunk(
   "auth/signupUser",
   async (formData, { rejectWithValue }) => {
     try {
-      const res = await axios.post(`${BASE_URL}/signup`, formData);
+      const res = await api.post(`${BASE_URL}/signup`, formData);
+
       return res.data.data.user; // token is stored in HTTP-only cookie
     } catch (err) {
+      console.log(err);
+
       return rejectWithValue(err.response?.data?.message || "Signup failed");
     }
   }
@@ -25,7 +25,7 @@ export const loginUser = createAsyncThunk(
   async (credentials, { rejectWithValue }) => {
     try {
       const { emailOrPhone, password } = credentials;
-      const res = await axios.post(`${BASE_URL}/login`, {
+      const res = await api.post(`${BASE_URL}/login`, {
         email: emailOrPhone,
         password,
       });
@@ -40,7 +40,7 @@ export const logoutUser = createAsyncThunk(
   "auth/logoutUser",
   async (_, { rejectWithValue }) => {
     try {
-      await axios.post(`${BASE_URL}/logout`);
+      await api.post(`${BASE_URL}/logout`);
       return true;
     } catch (err) {
       return rejectWithValue("Logout failed");
@@ -52,7 +52,7 @@ export const fetchCurrentUser = createAsyncThunk(
   "auth/fetchCurrentUser",
   async (_, { rejectWithValue }) => {
     try {
-      const res = await axios.get(`${BASE_URL}/profile`);
+      const res = await api.get(`${BASE_URL}/profile`);
       return res.data.data.user;
     } catch (err) {
       return rejectWithValue("Not logged in");
@@ -64,7 +64,7 @@ export const checkEmail = createAsyncThunk(
   "auth/checkEmail",
   async (email, { rejectWithValue }) => {
     try {
-      const res = await axios.post(`${BASE_URL}/check-email`, { email });
+      const res = await api.post(`${BASE_URL}/check-email`, { email });
       return res.data;
     } catch (err) {
       return rejectWithValue(
@@ -78,7 +78,7 @@ export const verifySecurityAnswer = createAsyncThunk(
   "auth/verifySecurityAnswer",
   async ({ email, answer }, { rejectWithValue }) => {
     try {
-      const res = await axios.post(`${BASE_URL}/verify-security-answer`, {
+      const res = await api.post(`${BASE_URL}/verify-security-answer`, {
         email,
         answer,
       });
@@ -95,7 +95,7 @@ export const resetPassword = createAsyncThunk(
   "auth/resetPassword",
   async ({ email, newPassword, resetToken }, { rejectWithValue }) => {
     try {
-      const res = await axios.post(`${BASE_URL}/reset-password`, {
+      const res = await api.post(`${BASE_URL}/reset-password`, {
         email,
         newPassword,
         resetToken,
@@ -115,7 +115,7 @@ export const updateProfile = createAsyncThunk(
     try {
       const { emailOrPhone, ...rest } = profileData;
       const updatedProfileData = { email: emailOrPhone, ...rest };
-      const res = await axios.put(`${BASE_URL}/profile`, updatedProfileData);
+      const res = await api.put(`${BASE_URL}/profile`, updatedProfileData);
       return res.data.data.user;
     } catch (err) {
       return rejectWithValue(

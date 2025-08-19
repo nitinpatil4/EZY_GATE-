@@ -1,20 +1,14 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { setUser } from "./AuthSlice";
+import api from "../config/api";
 
-import axios from "axios";
+const BASE_URL = "/society-admin";
 
-// Include credentials for cookie-based auth
-axios.defaults.withCredentials = true;
-
-//Society Admin Apis
 export const createSociety = createAsyncThunk(
   "society/createSociety",
   async (formData, { dispatch, rejectWithValue }) => {
     try {
-      const res = await axios.post(
-        "/api/society-admin/create-society",
-        formData
-      );
+      const res = await api.post(`${BASE_URL}/create-society`, formData);
       const { user } = res.data.data; //Axios wraps it in the data object
 
       await dispatch(setUser(user));
@@ -31,7 +25,7 @@ export const fetchSocietyByCode = createAsyncThunk(
   "society/fetchSocietyByCode",
   async (code, { rejectWithValue }) => {
     try {
-      const res = await axios.get(`/api/societies/${code}`);
+      const res = await api.get(`/societies/${code}`);
       return res.data; // society object
     } catch (err) {
       return rejectWithValue("Invalid society code");
@@ -43,7 +37,7 @@ export const fetchAllSocieties = createAsyncThunk(
   "society/fetchAllSocieties",
   async (_, { rejectWithValue }) => {
     try {
-      const res = await axios.get("/api/societies");
+      const res = await api.get("/societies");
       return res.data; // array of societies
     } catch (err) {
       return rejectWithValue("Failed to load societies");

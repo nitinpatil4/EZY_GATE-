@@ -44,7 +44,6 @@ const publishNotice = async (req, res) => {
       data: newNotice,
     });
   } catch (error) {
-    console.error("Publish Notice Error:", error);
     res.status(500).json({
       success: false,
       message: "An error occurred while publishing the notice.",
@@ -131,7 +130,6 @@ const societyCreation = async (req, res) => {
       data: { newSociety, user: userResponse },
     });
   } catch (error) {
-    console.error("Society Creation Error:", error);
     res.status(500).json({
       success: false,
       message: "An error occurred while creating the society.",

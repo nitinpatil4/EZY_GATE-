@@ -21,7 +21,11 @@ import PollsSurveys from "../pages/society_admin/PollsSurveys";
 
 // Resident Components
 import ResidentDashboard from "../pages/resident/ResidentDashboard";
+import ImportantContacts from "../pages/resident/ImportantContacts";
+import MyProfile from "../pages/resident/MyProfile";
+import MyHousehold from "../pages/resident/MyHousehold";
 import MaintenanceRequest from "../pages/society_admin/MaintenanceRequest";
+import R_ResidentDirectory from "../pages/resident/R_ResidentsDirectory";
 
 const AppRoutes = () => {
   return (
@@ -50,6 +54,10 @@ const AppRoutes = () => {
 
       {/* Resident */}
       <Route path="/r-dashboard" element={<ResidentDashboard />} />
+      <Route path="/r-important-contacts" element={<ImportantContacts />} />
+      <Route path="/r-my-profile" element={<MyProfile />} />
+      <Route path="/r-my-household" element={<MyHousehold />} />
+      <Route path="r-resident-directory" element={<R_ResidentDirectory />} />
     </Routes>
   );
 };
