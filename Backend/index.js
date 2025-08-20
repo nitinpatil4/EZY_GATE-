@@ -25,9 +25,10 @@ app.use(
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
 app.use(cookieParser());
 
-// Routes
+// Routesnj
 app.use("/api/users", userRoutes);
 app.use(
   "/api/society-admin",

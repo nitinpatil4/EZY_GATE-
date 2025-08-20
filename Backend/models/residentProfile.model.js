@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 const residentProfileSchema = new mongoose.Schema(
   {
@@ -34,4 +34,4 @@ const residentProfileSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("ResidentProfile", residentProfileSchema);
+module.exports = mongoose.model("ResidentProfile", residentProfileSchema);
