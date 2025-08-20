@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 const guardProfileSchema = new mongoose.Schema(
   {
@@ -29,4 +29,4 @@ const guardProfileSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("GuardProfile", guardProfileSchema);
+module.exports = mongoose.model("GuardProfile", guardProfileSchema);

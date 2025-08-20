@@ -9,12 +9,27 @@ export const signupUser = createAsyncThunk(
   "auth/signupUser",
   async (formData, { rejectWithValue }) => {
     try {
+<<<<<<< HEAD
       const res = await api.post(`${BASE_URL}/signup`, formData);
 
       return res.data.data.user; // token is stored in HTTP-only cookie
     } catch (err) {
       console.log(err);
 
+=======
+      console.log("Signup response:");
+
+      const res = await axios.post(`${BASE_URL}/signup`, formData,{
+         withCredentials: true,
+          headers: { "Content-Type": "application/json" }
+      });
+
+      
+      return res.data.data.user; // token is stored in HTTP-only cookies
+    } catch (err) {
+      console.log("Signup error:", err);
+      
+>>>>>>> efbac2b (changes)
       return rejectWithValue(err.response?.data?.message || "Signup failed");
     }
   }
