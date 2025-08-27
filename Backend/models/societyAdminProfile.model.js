@@ -13,10 +13,18 @@ const societyAdminProfileSchema = new mongoose.Schema(
       ref: "Society",
       required: true,
     },
+
     notices: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Notice",
+      },
+    ],
+
+    polls: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Poll",
       },
     ],
   },

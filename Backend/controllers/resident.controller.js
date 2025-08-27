@@ -1,0 +1,224 @@
+const ResidentProfile = require("../models/residentProfile.model");
+const Society = require("../models/society.model");
+const Visitor = require("../models/visitor.model");
+const Poll = require("../models/poll.model");
+
+const joinSociety = async (req, res) => {
+  const { societyName, flatNumber, wing, familyMembers } = req.body;
+
+  try {
+    // Find society by name
+    const society = await Society.findOne({ name: societyName });
+    if (!society) {
+      return res.status(404).json({
+        success: false,
+        message: "Society not found",
+      });
+    }
+
+    // Create resident profile linked to the society
+    const newResident = new ResidentProfile({
+      society: society._id,
+      flatNumber,
+      wing,
+      familyMembers,
+    });
+
+    await newResident.save();
+    res.status(201).json({
+      success: true,
+      message: "Resident joined society successfully",
+      resident: newResident,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to join society",
+      error: error.message,
+    });
+  }
+};
+
+const getVisitorRequests = async (req, res) => {
+  const residentId = req.userId;
+
+  try {
+    const residentProfile = await ResidentProfile.findOne({
+      resident: residentId,
+    });
+
+    if (!residentProfile) {
+      return res.status(404).json({
+        success: false,
+        message: "Resident profile not found",
+      });
+    }
+
+    const requests = await Visitor.find({
+      residentName: residentProfile.name,
+      flatNumber: residentProfile.flatNumber,
+      wing: residentProfile.wing,
+    }).sort({ createdAt: -1 }); // newest first
+
+    if (requests.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No requests found",
+      });
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: "Requests found successfully",
+      requests,
+    });
+  } catch (error) {
+    console.error("Error fetching visitor requests:", error);
+    return res.status(500).json({
+      success: false,
+
+      message: "Internal Server Error",
+      error: error.message,
+    });
+  }
+};
+
+const votePoll = async (req, res) => {
+  try {
+    const { pollId } = req.params;
+    const { selectedOption } = req.body;
+    const residentId = req.userId;
+
+    // Validate input
+    if (!selectedOption) {
+      return res.status(400).json({
+        success: false,
+        message: "Selected option is required",
+      });
+    }
+
+    // Find the poll
+    const poll = await Poll.findById(pollId);
+    if (!poll) {
+      return res.status(404).json({
+        success: false,
+        message: "Poll not found",
+      });
+    }
+
+    // Check if poll has expired
+    if (poll.expiresAt && new Date() > poll.expiresAt) {
+      return res.status(400).json({
+        success: false,
+        message: "Poll has expired",
+      });
+    }
+
+    // Validate selected option index
+    if (selectedOption < 0 || selectedOption >= poll.options.length) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid option selected",
+      });
+    }
+
+    // Check if resident has already voted
+    const existingVote = poll.responses.find(
+      (response) => response.resident.toString() === residentId
+    );
+
+    if (existingVote) {
+      return res.status(400).json({
+        success: false,
+        message: "You have already voted on this poll",
+      });
+    }
+
+    // Add the vote to responses array
+    poll.responses.push({
+      resident: residentId,
+      selectedOption: selectedOption,
+    });
+
+    // Increment vote count for the selected option
+    poll.options[selectedOption].votes += 1;
+
+    // Save the updated poll
+    await poll.save();
+
+    // Return success response with updated poll data
+    res.status(200).json({
+      success: true,
+      message: "Vote recorded successfully",
+      data: {
+        pollId: poll._id,
+        selectedOption: selectedOption,
+        optionText: poll.options[selectedOption].text,
+        totalVotes: poll.options[selectedOption].votes,
+      },
+    });
+  } catch (error) {
+    console.error("Error in votePoll controller:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
+    });
+  }
+};
+
+const approveVisitor = async (req, res) => {
+  const { visitorId } = req.params;
+  try {
+    const visitor = await Visitor.findById(visitorId);
+
+    if (!visitor) {
+      return res.status(404).json({ message: "Visitor not found" });
+    }
+
+    visitor.status = "approved";
+    await visitor.save();
+
+    return res.status(200).json({
+      message: "Visitor approved successfully",
+      visitor,
+    });
+  } catch (error) {
+    console.error("Error approving visitor:", error);
+    return res
+      .status(500)
+      .json({ message: "Internal Server Error", error: error.message });
+  }
+};
+
+const rejectVisitor = async (req, res) => {
+  const { visitorId } = req.params;
+
+  try {
+    const visitor = await Visitor.findById(visitorId);
+    if (!visitor) {
+      return res.status(404).json({ message: "Visitor not found" });
+    }
+
+    visitor.status = "rejected";
+    await visitor.save();
+
+    return res.status(200).json({
+      message: "Visitor rejected successfully",
+      visitor,
+    });
+  } catch (error) {
+    console.error("Error rejecting visitor:", error);
+    return res
+      .status(500)
+      .json({ message: "Internal Server Error", error: error.message });
+  }
+};
+
+module.exports = {
+  joinSociety,
+  approveVisitor,
+  getVisitorRequests,
+  rejectVisitor,
+  votePoll,
+};

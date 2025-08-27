@@ -6,6 +6,8 @@ require("dotenv").config();
 const connectDB = require("./config/db");
 const userRoutes = require("./routes/user.routes");
 const societyAdminRoutes = require("./routes/society_admin.routes.js");
+const guardRoutes = require("./routes/guard.routes.js");
+const residentRoutes = require("./routes/resident.routes.js");
 const { auth, authorize } = require("./middlewares/auth.js");
 
 const app = express();
@@ -25,11 +27,12 @@ app.use(
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
 app.use(cookieParser());
 
-// Routesnj
+// Routes
 app.use("/api/users", userRoutes);
+
+//Society Admin Routes
 app.use(
   "/api/society-admin",
   auth,
@@ -37,21 +40,18 @@ app.use(
   societyAdminRoutes
 );
 
+//Guard Routes
+app.use("/api/guard", auth, authorize("guard"), guardRoutes);
+
+//Resdient Routes
+app.use("/api/resident", auth, authorize("resident"), residentRoutes);
+
 // Basic route
 app.get("/", (req, res) => {
   res.json({
     message: "EzyGate API is running!",
     version: "1.0.0",
-    endpoints: {
-      auth: "/api/users",
-      signup: "POST /api/users/signup",
-      login: "POST /api/users/login",
-      profile: "GET /api/users/profile",
-      updateProfile: "PUT /api/users/profile",
-      checkEmail: "POST /api/users/check-email",
-      verifySecurityAnswer: "POST /api/users/verify-security-answer",
-      resetPassword: "POST /api/users/reset-password",
-    },
+    status: "active",
   });
 });
 

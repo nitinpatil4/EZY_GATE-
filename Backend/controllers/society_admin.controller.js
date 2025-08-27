@@ -2,6 +2,7 @@ const Society = require("../models/society.model");
 const SocietyAdminProfile = require("../models/societyAdminProfile.model");
 const Notice = require("../models/notice.model");
 const User = require("../models/user.model");
+const Poll = require("../models/poll.model");
 
 const publishNotice = async (req, res) => {
   try {
@@ -14,7 +15,7 @@ const publishNotice = async (req, res) => {
       });
     }
 
-    // Find the society admin profile to get the society ID
+    // Find the society admin profile to get the societyAdmin ID
     const societyAdminProfile = await SocietyAdminProfile.findOne({
       societyAdmin: req.userId,
     });
@@ -138,7 +139,65 @@ const societyCreation = async (req, res) => {
   }
 };
 
+const publishPoll = async (req, res) => {
+  try {
+    const { question, options } = req.body;
+
+    const profile = await SocietyAdminProfile.findOne({
+      societyAdmin: req.userId,
+    });
+
+    const newPoll = await Poll.create({
+      question: question,
+      options: options,
+      societyAdminProfile: profile._id,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Poll published successfully.",
+      data: newPoll,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "An error occurred while publishing the poll.",
+      error: error.message,
+    });
+  }
+};
+
+const getResidentDirectory = async (req, res) => {
+  try {
+    const { societyId } = req.params; // societyId should come from route params
+
+    if (!societyId) {
+      return res.status(400).json({ message: "Society ID is required" });
+    }
+
+    const residents = await ResidentProfile.find({ society: societyId })
+      .populate("resident", "name email phone") // populate basic user details
+      .populate("society", "name address city"); // optional society info
+
+    if (!residents || residents.length === 0) {
+      return res
+        .status(404)
+        .json({ message: "No residents found for this society" });
+    }
+
+    res.status(200).json({
+      message: "Resident directory fetched successfully",
+      residents,
+    });
+  } catch (error) {
+    console.error("Error fetching resident directory:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
 module.exports = {
   societyCreation,
   publishNotice,
+  publishPoll,
+  getResidentDirectory,
 };

@@ -23,7 +23,7 @@ const generateResetToken = (userId) => {
 const signup = async (req, res) => {
   try {
     console.log("hello");
-    
+
     const {
       name,
       email,
@@ -192,7 +192,6 @@ const login = async (req, res) => {
       message: "Login successful",
       data: { user: userResponse },
     });
-
   } catch (error) {
     console.error("Login error:", error);
     res.status(500).json({

@@ -2,12 +2,12 @@ const mongoose = require("mongoose");
 
 const guardProfileSchema = new mongoose.Schema(
   {
-    societyId: {
+    society: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Society",
       required: true,
     },
-    guardId: {
+    guard: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
@@ -15,11 +15,9 @@ const guardProfileSchema = new mongoose.Schema(
     shift: {
       type: String,
       enum: ["morning", "evening", "night"],
-      required: true,
     },
     assignedGate: {
       type: String,
-      required: true,
     },
     contactNumber: {
       type: String,

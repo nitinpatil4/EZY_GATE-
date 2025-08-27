@@ -9,30 +9,28 @@ const pollSchema = new mongoose.Schema(
     },
     options: [
       {
-        text: { type: String, required: true },   // Option text
-        votes: { type: Number, default: 0 },      // Count of votes
+        text: { type: String, required: true }, // Option text
+        votes: { type: Number, default: 0 }, // Count of votes
       },
     ],
     createdBy: {
       type: mongoose.Schema.Types.ObjectId, // Reference to Admin
-      ref: "User",
+      ref: "SocietyAdminProfile",
       required: true,
     },
     responses: [
       {
-        user: {
+        resident: {
           type: mongoose.Schema.Types.ObjectId,
-          ref: "User",
-          required: true,
+          ref: "ResidentProfile",
         },
         selectedOption: {
-          type: Number, // stores index of chosen option (0-3)
-          required: true,
+          type: Number,
         },
       },
     ],
     expiresAt: {
-      type: Date, // Optional expiry date for poll
+      type: Date,
     },
   },
   { timestamps: true }

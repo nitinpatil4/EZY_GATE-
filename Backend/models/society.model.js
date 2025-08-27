@@ -29,8 +29,23 @@ const societySchema = new mongoose.Schema(
     totalFlats: {
       type: Number,
     },
-  },
 
+    // Reference to related Polls
+    polls: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Poll",
+      },
+    ],
+
+    // Reference to related Notices
+    notices: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Notice",
+      },
+    ],
+  },
   { timestamps: true }
 );
 
