@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom";
-import Landing from "../pages/public/Landing";
-import Contact from "../pages/public/Contact";
+import Landing from "../pages/publicPortal/Landing";
+import Contact from "../pages/publicPortal/Contact";
 import Login from "../pages/auth/Login";
 import Signup from "../pages/auth/Signup";
 import ForgotPassword from "../pages/auth/ForgotPassword";
@@ -8,31 +8,31 @@ import SecurityQuestion from "../pages/auth/SecurityQuestion";
 import ResetPassword from "../pages/auth/ResetPassword";
 import Role from "../pages/auth/Role";
 
-// Society Admin Pages
-import SocietyAdminDashboard from "../pages/society_admin/SocietyAdminDashBoard";
-import SocietyCreationForm from "../pages/society_admin/SocietyCreationForm";
-import VisitorsDirectory from "../pages/society_admin/VisitorsDirectory";
-import ResidentsDirectory from "../pages/society_admin/ResidentsDirectory";
-import GuardsDirectory from "../pages/society_admin/GuardsDirectory";
-import FinancialSummary from "../pages/society_admin/FinancialSummary";
-import OccupancyTracker from "../pages/society_admin/OccupancyTracker";
-import CreatePublishNotices from "../pages/society_admin/CreatePublishNotices";
-import PollsSurveys from "../pages/society_admin/PollsSurveys";
+// Society Admin Pagess
+import SocietyAdminDashboard from "../pages/society_adminPortal/SocietyAdminDashBoard";
+import SocietyCreationForm from "../pages/society_adminPortal/SocietyCreationForm";
+import VisitorsDirectory from "../pages/society_adminPortal/VisitorsDirectory";
+import ResidentsDirectory from "../pages/society_adminPortal/ResidentsDirectory";
+import GuardsDirectory from "../pages/society_adminPortal/GuardsDirectory";
+import FinancialSummary from "../pages/society_adminPortal/FinancialSummary";
+import OccupancyTracker from "../pages/society_adminPortal/OccupancyTracker";
+import CreatePublishNotices from "../pages/society_adminPortal/CreatePublishNotices";
+import PollsSurveys from "../pages/society_adminPortal/PollsSurveys";
 
 // Resident Pages
-import ResidentDashboard from "../pages/resident/ResidentDashboard";
-import ImportantContacts from "../pages/resident/ImportantContacts";
-import MyProfile from "../pages/resident/MyProfile";
-import MyHousehold from "../pages/resident/MyHousehold";
-import MaintenanceRequest from "../pages/society_admin/MaintenanceRequest";
-import R_ResidentDirectory from "../pages/resident/R_ResidentsDirectory";
+import ResidentDashboard from "../pages/residentPortal/ResidentDashboard";
+import ImportantContacts from "../pages/residentPortal/ImportantContacts";
+import MyProfile from "../pages/residentPortal/MyProfile";
+import MyHousehold from "../pages/residentPortal/MyHousehold";
+import MaintenanceRequest from "../pages/society_adminPortal/MaintenanceRequest";
+import R_ResidentDirectory from "../pages/residentPortal/R_ResidentsDirectory";
 
 //Guard Pages
 import VisitorVerificationDashboard from "../pages/guardPortal/VisitorVerificationDashboard";
 import G_ResidentDirectory from "../pages/guardPortal/G_ResidentDirectory";
 import PanicAlert from "../pages/guardPortal/PanicAlert";
 import GuardDashboard from "../pages/guardPortal/GuardDashboard";
-import VisitorLog from "../pages/resident/VisitorLog";
+import VisitorLog from "../pages/residentPortal/VisitorLog";
 
 const AppRoutes = () => {
   return (

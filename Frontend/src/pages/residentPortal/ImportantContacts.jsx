@@ -1,13 +1,3 @@
-// import React from "react";
-
-// const ImportantContacts = () => {
-//   return <div>ImportantContacts</div>;
-// };
-
-// export default ImportantContacts;
-
-
-
 import React from "react";
 import { Phone, Mail } from "lucide-react";
 
@@ -24,17 +14,41 @@ const ImportantContacts = () => {
     {
       category: "Society Contacts",
       list: [
-        { name: "Society Manager", phone: "9876543210", email: "manager@society.com" },
-        { name: "Security Head", phone: "9876501234", email: "security@society.com" },
-        { name: "Maintenance Incharge", phone: "9876512345", email: "maintenance@society.com" },
+        {
+          name: "Society Manager",
+          phone: "9876543210",
+          email: "manager@society.com",
+        },
+        {
+          name: "Security Head",
+          phone: "9876501234",
+          email: "security@society.com",
+        },
+        {
+          name: "Maintenance Incharge",
+          phone: "9876512345",
+          email: "maintenance@society.com",
+        },
       ],
     },
     {
       category: "Healthcare",
       list: [
-        { name: "City Hospital", phone: "9876523456", email: "info@cityhospital.com" },
-        { name: "Nearby Clinic", phone: "9876534567", email: "clinic@health.com" },
-        { name: "24x7 Pharmacy", phone: "9876545678", email: "pharmacy@meds.com" },
+        {
+          name: "City Hospital",
+          phone: "9876523456",
+          email: "info@cityhospital.com",
+        },
+        {
+          name: "Nearby Clinic",
+          phone: "9876534567",
+          email: "clinic@health.com",
+        },
+        {
+          name: "24x7 Pharmacy",
+          phone: "9876545678",
+          email: "pharmacy@meds.com",
+        },
       ],
     },
   ];
@@ -88,7 +102,8 @@ const ImportantContacts = () => {
 
         {/* Footer Note */}
         <p className="text-center text-gray-500 text-sm mt-10">
-          ⚠️ Please use emergency contacts responsibly. For urgent help, call the relevant number immediately.
+          ⚠️ Please use emergency contacts responsibly. For urgent help, call
+          the relevant number immediately.
         </p>
       </div>
     </div>
