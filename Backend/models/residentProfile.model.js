@@ -5,7 +5,7 @@ const residentProfileSchema = new mongoose.Schema(
     society: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Society",
-      required: true,
+      //required: true,
     },
     resident: {
       type: mongoose.Schema.Types.ObjectId,
@@ -14,7 +14,7 @@ const residentProfileSchema = new mongoose.Schema(
     },
     flatNumber: {
       type: String,
-      required: true,
+      //required: true,
       trim: true,
     },
     wing: {
@@ -24,7 +24,7 @@ const residentProfileSchema = new mongoose.Schema(
     familyMembers: {
       type: Number,
       default: 1,
-      required: true,
+      //required: true,
     },
     vehicles: [
       {

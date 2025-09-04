@@ -85,17 +85,17 @@ const signup = async (req, res) => {
       }
     }
 
-    if (role === "resident") {
-      await ResidentProfile.create({
-        societyId,
-        residentId: newUser._id,
-      });
-    } else if (role === "guard") {
-      await GuardProfile.create({
-        societyId,
-        guardId: newUser._id,
-      });
-    }
+    // if (role === "resident") {
+    //   await ResidentProfile.create({
+    //     societyId,
+    //     residentId: newUser._id,
+    //   });
+    // } else if (role === "guard") {
+    //   await GuardProfile.create({
+    //     societyId,
+    //     guardId: newUser._id,
+    //   });
+    // }
 
     // Generate token
     const token = generateToken(newUser._id);
