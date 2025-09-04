@@ -5,7 +5,8 @@ const Poll = require("../models/poll.model");
 
 const joinSociety = async (req, res) => {
   const { societyName, flatNumber, wing, familyMembers } = req.body;
-
+  
+  
   try {
     // Find society by name
     const society = await Society.findOne({ name: societyName });
@@ -18,6 +19,7 @@ const joinSociety = async (req, res) => {
 
     // Create resident profile linked to the society
     const newResident = new ResidentProfile({
+      resident: req.userId,
       society: society._id,
       flatNumber,
       wing,

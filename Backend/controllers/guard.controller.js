@@ -4,6 +4,7 @@ const Visitor = require("../models/visitor.model");
 
 const joinSociety = async (req, res) => {
   const { contactNumber, societyName } = req.body;
+  console.log(req.userId);
 
   try {
     const society = await Society.findOne({ name: societyName });
@@ -12,6 +13,7 @@ const joinSociety = async (req, res) => {
     }
 
     const newGuard = new GuardProfile({
+      guard: req.userId,
       contactNumber,
       society: society._id,
     });
