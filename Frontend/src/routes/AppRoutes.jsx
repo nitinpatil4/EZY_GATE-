@@ -26,6 +26,7 @@ import MyProfile from "../pages/residentPortal/MyProfile";
 import MyHousehold from "../pages/residentPortal/MyHousehold";
 import MaintenanceRequest from "../pages/society_adminPortal/MaintenanceRequest";
 import R_ResidentDirectory from "../pages/residentPortal/R_ResidentsDirectory";
+import JoinASociety from "../pages/residentPortal/JoinASociety";
 
 //Guard Pages
 import VisitorVerificationDashboard from "../pages/guardPortal/VisitorVerificationDashboard";
@@ -33,6 +34,7 @@ import G_ResidentDirectory from "../pages/guardPortal/G_ResidentDirectory";
 import PanicAlert from "../pages/guardPortal/PanicAlert";
 import GuardDashboard from "../pages/guardPortal/GuardDashboard";
 import VisitorLog from "../pages/residentPortal/VisitorLog";
+import AssociateSociety from "../pages/guardPortal/AssociateSociety";
 
 const AppRoutes = () => {
   return (
@@ -65,6 +67,7 @@ const AppRoutes = () => {
       <Route path="/r-my-profile" element={<MyProfile />} />
       <Route path="/r-my-household" element={<MyHousehold />} />
       <Route path="r-resident-directory" element={<R_ResidentDirectory />} />
+      <Route path="/r-joinsociety" element={<JoinASociety />} />
 
       {/* Guard Portal */}
       <Route path="/g-dashboard" element={<GuardDashboard />} />
@@ -75,6 +78,7 @@ const AppRoutes = () => {
       />
       <Route path="/g-resident-directory" element={<G_ResidentDirectory />} />
       <Route path="/g-panic-alert" element={<PanicAlert />} />
+      <Route path="/g-associatesociety" element={<AssociateSociety />} />
     </Routes>
   );
 };

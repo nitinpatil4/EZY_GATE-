@@ -1,12 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { publishNotice } from "../../features/SocietyAdminProfile";
+import { publishNotice } from "../../features/SocietyAdminSlice";
 
 const CreatePublishNotices = () => {
-  const { loading, error, notice } = useSelector(
-    (state) => state.societyAdminProfile
-  );
+  const { loading, error, notice } = useSelector((state) => state.societyAdmin);
   // Form state
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");

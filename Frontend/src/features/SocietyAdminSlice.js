@@ -4,7 +4,7 @@ import api from "../config/api";
 const BASE_URL = "/society-admin";
 // Async thunk for publishing a notice
 export const publishNotice = createAsyncThunk(
-  "societyAdminProfile/publishNotice",
+  "societyAdmin/publishNotice",
   async (noticeData, { rejectWithValue }) => {
     try {
       const response = await api.post(`${BASE_URL}/publish-notice`, noticeData);
@@ -23,7 +23,7 @@ const initialState = {
 };
 
 const societyAdminProfileSlice = createSlice({
-  name: "societyAdminProfile",
+  name: "societyAdmin",
   initialState,
   reducers: {},
   extraReducers: (builder) => {

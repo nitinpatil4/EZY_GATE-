@@ -9,16 +9,16 @@ export const signupUser = createAsyncThunk(
   "auth/signupUser",
   async (formData, { rejectWithValue }) => {
     try {
-      console.log("Signup response:");
-
-      const res = await axios.post(`${BASE_URL}/signup`, formData, {
+      const res = await api.post(`${BASE_URL}/signup`, formData, {
         withCredentials: true,
         headers: { "Content-Type": "application/json" },
       });
+      console.log("Signup API called successfully ");
 
-      return res.data.data.user; // token is stored in HTTP-only cookies
+      return res.data.user; // token is stored in HTTP-only cookies
     } catch (err) {
-      console.log("Signup error:", err);
+      console.log("Error in Signup API call ");
+      console.log(err);
 
       return rejectWithValue(err.response?.data?.message || "Signup failed");
     }
@@ -29,12 +29,12 @@ export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async (credentials, { rejectWithValue }) => {
     try {
-      const { emailOrPhone, password } = credentials;
+      const { email, password } = credentials;
       const res = await api.post(`${BASE_URL}/login`, {
-        email: emailOrPhone,
+        email: email,
         password,
       });
-      return res.data.data.user;
+      return res.data.user;
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || "Login failed");
     }
@@ -134,6 +134,7 @@ export const updateProfile = createAsyncThunk(
 const initialState = {
   user: null,
   role: null,
+  societyId: null,
   isLoading: false,
   isError: false,
   errorMessage: "",
@@ -155,6 +156,7 @@ const authSlice = createSlice({
     const handleAuthSuccess = (state, action) => {
       state.isLoading = false;
       state.user = action.payload;
+      state.societyId = action.payload.societyId;
       state.role = action.payload?.role || null;
       state.isError = false;
     };
