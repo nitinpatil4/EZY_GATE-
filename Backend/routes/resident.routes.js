@@ -12,4 +12,6 @@ router.put("/reject", residentController.rejectVisitor);
 
 router.post("/vote/:pollId", residentController.votePoll);
 
+router.get("/getnotices", residentController.getNotices);
+
 module.exports = router;

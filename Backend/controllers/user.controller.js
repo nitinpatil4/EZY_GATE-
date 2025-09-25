@@ -1,9 +1,8 @@
 const User = require("../models/user.model");
-const GuardProfile = require("../models/guardProfile.model");
-const ResidentProfile = require("../models/residentProfile.model");
 const Society = require("../models/society.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { use } = require("../routes/guard.routes");
 
 // Helper function to generate JWT token
 const generateToken = (userId) => {
@@ -22,8 +21,6 @@ const generateResetToken = (userId) => {
 // Signup controller
 const signup = async (req, res) => {
   try {
-    console.log("hello");
-
     const {
       name,
       email,
@@ -85,18 +82,6 @@ const signup = async (req, res) => {
       }
     }
 
-    // if (role === "resident") {
-    //   await ResidentProfile.create({
-    //     societyId,
-    //     residentId: newUser._id,
-    //   });
-    // } else if (role === "guard") {
-    //   await GuardProfile.create({
-    //     societyId,
-    //     guardId: newUser._id,
-    //   });
-    // }
-
     // Generate token
     const token = generateToken(newUser._id);
 
@@ -118,12 +103,12 @@ const signup = async (req, res) => {
       createdAt: newUser.createdAt,
     };
 
+    console.log(userResponse);
+
     res.status(201).json({
       success: true,
       message: "User registered successfully",
-      data: {
-        user: userResponse,
-      },
+      user: userResponse,
     });
   } catch (error) {
     console.error("Signup error:", error);
@@ -190,7 +175,7 @@ const login = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "Login successful",
-      data: { user: userResponse },
+      user: userResponse,
     });
   } catch (error) {
     console.error("Login error:", error);

@@ -5,8 +5,7 @@ const Poll = require("../models/poll.model");
 
 const joinSociety = async (req, res) => {
   const { societyName, flatNumber, wing, familyMembers } = req.body;
-  
-  
+
   try {
     // Find society by name
     const society = await Society.findOne({ name: societyName });
@@ -32,6 +31,8 @@ const joinSociety = async (req, res) => {
       message: "Resident joined society successfully",
       resident: newResident,
     });
+
+    console.log(newResident);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -217,10 +218,41 @@ const rejectVisitor = async (req, res) => {
   }
 };
 
+const getNotices = async (req, res) => {
+  try {
+    const notices = await Notice.find()
+      .populate("societyAdmin", "name email")
+      .populate("societyAdminProfile", "designation")
+      .populate("society", "name address city") // optional
+      .sort({ date: -1 });
+
+    if (!notices || notices.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No notices found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      count: notices.length,
+      data: notices,
+    });
+  } catch (error) {
+    console.error("Error fetching notices:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error while fetching notices",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   joinSociety,
   approveVisitor,
   getVisitorRequests,
   rejectVisitor,
+  getNotices,
   votePoll,
 };
