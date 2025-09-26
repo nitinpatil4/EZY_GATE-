@@ -2,6 +2,11 @@ const mongoose = require("mongoose");
 
 const pollSchema = new mongoose.Schema(
   {
+    society: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Society",
+      required: true,
+    },
     question: {
       type: String,
       required: true,
@@ -13,7 +18,12 @@ const pollSchema = new mongoose.Schema(
         votes: { type: Number, default: 0 }, // Count of votes
       },
     ],
-    createdBy: {
+    societyAdmin: {
+      type: mongoose.Schema.Types.ObjectId, // Reference to Admin
+      ref: "SocietyAdminProfile",
+      required: true,
+    },
+    societyAdminProfile: {
       type: mongoose.Schema.Types.ObjectId, // Reference to Admin
       ref: "SocietyAdminProfile",
       required: true,

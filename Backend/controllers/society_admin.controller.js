@@ -3,6 +3,7 @@ const SocietyAdminProfile = require("../models/societyAdminProfile.model");
 const Notice = require("../models/notice.model");
 const User = require("../models/user.model");
 const Poll = require("../models/poll.model");
+const ResidentProfile = require("../models/residentProfile.model");
 
 const publishNotice = async (req, res) => {
   try {
@@ -42,7 +43,7 @@ const publishNotice = async (req, res) => {
     res.status(201).json({
       success: true,
       message: "Notice published successfully.",
-      data: newNotice,
+      newNotice,
     });
   } catch (error) {
     res.status(500).json({
@@ -141,22 +142,38 @@ const societyCreation = async (req, res) => {
 
 const publishPoll = async (req, res) => {
   try {
-    const { question, options } = req.body;
+    const { question, options, expiresAt } = req.body;
 
+    // find admin profile (must contain society reference)
     const profile = await SocietyAdminProfile.findOne({
       societyAdmin: req.userId,
     });
 
+    if (!profile) {
+      return res.status(404).json({
+        success: false,
+        message: "Admin profile not found",
+      });
+    }
+
+    // transform options if frontend sends only strings
+    const formattedOptions = options.map((opt) =>
+      typeof opt === "string" ? { text: opt } : opt
+    );
+
     const newPoll = await Poll.create({
-      question: question,
-      options: options,
+      question,
+      options: formattedOptions,
       societyAdminProfile: profile._id,
+      societyAdmin: req.userId,
+      society: profile.society,
+      expiresAt: expiresAt || null,
     });
 
     res.status(201).json({
       success: true,
       message: "Poll published successfully.",
-      data: newPoll,
+      poll: newPoll,
     });
   } catch (error) {
     res.status(500).json({
@@ -167,26 +184,48 @@ const publishPoll = async (req, res) => {
   }
 };
 
-const getResidentDirectory = async (req, res) => {
+const getPolls = async (req, res) => {
+  const societyAdminId = req.userId;
   try {
-    const { societyId } = req.params; // societyId should come from route params
+    const polls = await Poll.find({ societyAdmin: societyAdminId });
 
-    if (!societyId) {
-      return res.status(400).json({ message: "Society ID is required" });
+    res.status(201).json({
+      success: true,
+      message: "fetched polls successfully.",
+      polls,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "An error occurred getting the polls.",
+      error: error.message,
+    });
+  }
+};
+
+const getResidentDirectory = async (req, res) => {
+  const societyAdminId = req.userId;
+
+  try {
+    // Find society admin profile
+    const societyAdmin = await SocietyAdminProfile.findOne({
+      societyAdmin: societyAdminId,
+    });
+
+    if (!societyAdmin) {
+      return res.status(404).json({ message: "Society admin not found" });
     }
 
-    const residents = await ResidentProfile.find({ society: societyId })
-      .populate("resident", "name email phone") // populate basic user details
-      .populate("society", "name address city"); // optional society info
+    const societyId = societyAdmin.society;
 
-    if (!residents || residents.length === 0) {
-      return res
-        .status(404)
-        .json({ message: "No residents found for this society" });
-    }
+    // Find residents and populate user info
+    const residents = await ResidentProfile.find({
+      society: societyId,
+    }).populate("resident", "name"); // choose which fields you want
 
     res.status(200).json({
-      message: "Resident directory fetched successfully",
+      success: true,
+      message: "Successfully fetched resident list",
       residents,
     });
   } catch (error) {
@@ -195,9 +234,46 @@ const getResidentDirectory = async (req, res) => {
   }
 };
 
+const getNotices = async (req, res) => {
+  const societyAdminId = req.userId;
+  try {
+    const societyAdmin = await SocietyAdminProfile.findOne({
+      societyAdmin: societyAdminId,
+    });
+
+    const societyId = societyAdmin.society;
+
+    const notices = await Notice.find({ society: societyId }).sort({
+      date: -1,
+    });
+
+    if (!notices || notices.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No notices found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      count: notices.length,
+      notices,
+    });
+  } catch (error) {
+    console.error("Error fetching notices:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error while fetching notices",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   societyCreation,
   publishNotice,
   publishPoll,
   getResidentDirectory,
+  getNotices,
+  getPolls,
 };

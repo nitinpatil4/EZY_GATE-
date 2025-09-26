@@ -2,6 +2,7 @@ const ResidentProfile = require("../models/residentProfile.model");
 const Society = require("../models/society.model");
 const Visitor = require("../models/visitor.model");
 const Poll = require("../models/poll.model");
+const Notice = require("../models/notice.model");
 
 const joinSociety = async (req, res) => {
   const { societyName, flatNumber, wing, familyMembers } = req.body;
@@ -219,12 +220,15 @@ const rejectVisitor = async (req, res) => {
 };
 
 const getNotices = async (req, res) => {
+  const residentId = req.userId;
+
   try {
-    const notices = await Notice.find()
-      .populate("societyAdmin", "name email")
-      .populate("societyAdminProfile", "designation")
-      .populate("society", "name address city") // optional
-      .sort({ date: -1 });
+    const resident = await ResidentProfile.findOne({ resident: residentId });
+
+    const societyId = resident.society;
+    const notices = await Notice.find({ society: societyId }).sort({
+      date: -1,
+    });
 
     if (!notices || notices.length === 0) {
       return res.status(404).json({

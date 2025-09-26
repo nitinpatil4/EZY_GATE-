@@ -1,17 +1,19 @@
 const express = require("express");
 const router = express.Router();
-const residentController = require("../controllers/resident.controller");
+const {
+  joinSociety,
+  getVisitorRequests,
+  approveVisitor,
+  rejectVisitor,
+  votePoll,
+  getNotices,
+} = require("../controllers/resident.controller");
 
-router.post("/join", residentController.joinSociety);
-
-router.get("/requests", residentController.getVisitorRequests);
-
-router.put("/approve/:visitorId", residentController.approveVisitor);
-
-router.put("/reject", residentController.rejectVisitor);
-
-router.post("/vote/:pollId", residentController.votePoll);
-
-router.get("/getnotices", residentController.getNotices);
+router.post("/join", joinSociety);
+router.get("/requests", getVisitorRequests);
+router.put("/approve/:visitorId", approveVisitor);
+router.put("/reject", rejectVisitor);
+router.post("/vote/:pollId", votePoll);
+router.get("/getnotices", getNotices);
 
 module.exports = router;
