@@ -18,6 +18,8 @@ import FinancialSummary from "../pages/society_adminPortal/FinancialSummary";
 import OccupancyTracker from "../pages/society_adminPortal/OccupancyTracker";
 import CreatePublishNotices from "../pages/society_adminPortal/CreatePublishNotices";
 import PollsSurveys from "../pages/society_adminPortal/PollsSurveys";
+import ViewNotices from "../pages/society_adminPortal/ViewNotices";
+import ViewPolls from "../pages/society_adminPortal/ViewPolls";
 
 // Resident Pages
 import ResidentDashboard from "../pages/residentPortal/ResidentDashboard";
@@ -58,8 +60,10 @@ const AppRoutes = () => {
       <Route path="/sa-financial-summary" element={<FinancialSummary />} />
       <Route path="/sa-occupancy-tracker" element={<OccupancyTracker />} />
       <Route path="/sa-create-notices" element={<CreatePublishNotices />} />
+      <Route path="/sa-view-notices" element={<ViewNotices />} />
       <Route path="/sa-maintenance" element={<MaintenanceRequest />} />
       <Route path="/sa-polls-surveys" element={<PollsSurveys />} />
+      <Route path="/sa-view-polls" element={<ViewPolls />} />
 
       {/* Resident */}
       <Route path="/r-dashboard" element={<ResidentDashboard />} />

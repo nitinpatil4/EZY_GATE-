@@ -11,9 +11,15 @@
 
 // export default G_ResidentDirectory;
 
-
 import React from "react";
-import { Users, Home, Phone, Shield, Search, AlertTriangle } from "lucide-react";
+import {
+  Users,
+  Home,
+  Phone,
+  Shield,
+  Search,
+  AlertTriangle,
+} from "lucide-react";
 
 const G_ResidentDirectory = () => {
   const residents = [
@@ -58,7 +64,6 @@ const G_ResidentDirectory = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 py-10 px-6 flex justify-center">
       <div className="w-full max-w-7xl bg-white shadow-2xl rounded-3xl border border-slate-200 overflow-hidden">
-        
         {/* Header */}
         <div className="bg-gradient-to-r from-slate-700 via-slate-800 to-slate-900 text-white p-10">
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
@@ -122,4 +127,3 @@ const G_ResidentDirectory = () => {
 };
 
 export default G_ResidentDirectory;
-
