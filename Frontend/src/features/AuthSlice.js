@@ -13,7 +13,6 @@ export const signupUser = createAsyncThunk(
         withCredentials: true,
         headers: { "Content-Type": "application/json" },
       });
-      console.log("Signup API called successfully ");
 
       return res.data.user; // token is stored in HTTP-only cookies
     } catch (err) {
@@ -154,9 +153,11 @@ const authSlice = createSlice({
   extraReducers: (builder) => {
     // Shared reducer for login & signup
     const handleAuthSuccess = (state, action) => {
+      console.log(action.payload);
+
       state.isLoading = false;
       state.user = action.payload;
-      state.societyId = action.payload.societyId;
+      state.societyId = action.payload.society;
       state.role = action.payload?.role || null;
       state.isError = false;
     };

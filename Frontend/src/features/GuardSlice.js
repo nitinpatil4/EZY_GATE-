@@ -11,6 +11,7 @@ export const createGuardProfile = createAsyncThunk(
         withCredentials: true,
         headers: { "Content-Type": "application/json" },
       });
+
       return res.data.guard;
     } catch (err) {
       return rejectWithValue(
@@ -20,8 +21,40 @@ export const createGuardProfile = createAsyncThunk(
   }
 );
 
+export const getResidentDirectory = createAsyncThunk(
+  "guard/getResidentDirectory",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`${BASE_URL}/getResidents`);
+      console.log(response.data);
+
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch resident directory"
+      );
+    }
+  }
+);
+
+export const checkInVisitor = createAsyncThunk(
+  "guard/checkInVisitor",
+  async (visitorData, { rejectWithValue }) => {
+    try {
+      const response = await api.put(`${BASE_URL}/checkInVisitor`, visitorData);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to check in visitor"
+      );
+    }
+  }
+);
+
 const initialState = {
   profile: null,
+  residents: [],
+  visitor: null,
   loading: false,
   error: null,
 };
@@ -30,15 +63,49 @@ const guardProfileSlice = createSlice({
   name: "guard",
   initialState,
   reducers: {},
-});
+  extraReducers: (builder) => {
+    builder
+      // --- createGuardProfile ---
+      .addCase(createGuardProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(createGuardProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.profile = action.payload;
+      })
+      .addCase(createGuardProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // --- getResidentDirectory ---
+      .addCase(getResidentDirectory.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getResidentDirectory.fulfilled, (state, action) => {
+        state.loading = false;
 
-export const {
-  getProfileStart,
-  getProfileSuccess,
-  getProfileFailure,
-  updateProfileStart,
-  updateProfileSuccess,
-  updateProfileFailure,
-} = guardProfileSlice.actions;
+        state.residents = action.payload.residents;
+      })
+      .addCase(getResidentDirectory.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // --- checkInVisitor ---
+      .addCase(checkInVisitor.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(checkInVisitor.fulfilled, (state, action) => {
+        state.loading = false;
+        state.visitor = action.payload.visitor;
+      })
+      .addCase(checkInVisitor.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      });
+  },
+});
 
 export default guardProfileSlice.reducer;

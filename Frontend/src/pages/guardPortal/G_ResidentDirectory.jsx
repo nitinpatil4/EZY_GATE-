@@ -1,17 +1,6 @@
-// import React from "react";
-
-// const G_ResidentDirectory = () => {
-//   return (
-//     <div>
-//       <h1>Resident Directory</h1>
-//       <p>View and manage resident information here.</p>
-//     </div>
-//   );
-// };
-
-// export default G_ResidentDirectory;
-
-import React from "react";
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { getResidentDirectory } from "../../features/GuardSlice";
 import {
   Users,
   Home,
@@ -22,44 +11,13 @@ import {
 } from "lucide-react";
 
 const G_ResidentDirectory = () => {
-  const residents = [
-    {
-      id: 1,
-      name: "Rajesh Sharma",
-      flat: "A-101",
-      contact: "9876543210",
-      type: "Owner",
-      status: "Active",
-      emergency: true,
-    },
-    {
-      id: 2,
-      name: "Sneha Kapoor",
-      flat: "B-202",
-      contact: "9865321470",
-      type: "Tenant",
-      status: "Active",
-      emergency: false,
-    },
-    {
-      id: 3,
-      name: "Arjun Mehta",
-      flat: "C-305",
-      contact: "9123456780",
-      type: "Owner",
-      status: "Inactive",
-      emergency: false,
-    },
-    {
-      id: 4,
-      name: "Meera Joshi",
-      flat: "D-404",
-      contact: "9988776655",
-      type: "Tenant",
-      status: "Active",
-      emergency: true,
-    },
-  ];
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(getResidentDirectory());
+  }, [dispatch]);
+
+  const { residents, loading, error } = useSelector((state) => state.guard);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 py-10 px-6 flex justify-center">
@@ -88,32 +46,41 @@ const G_ResidentDirectory = () => {
 
         {/* Resident Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-8">
+          {loading && <p>Loading...</p>}
+          {error && <p>{error}</p>}
           {residents.map((r) => (
             <div
-              key={r.id}
+              key={r._id}
               className="p-6 bg-gradient-to-br from-white to-slate-50 rounded-2xl border border-slate-200 shadow-md hover:shadow-lg transition"
             >
+              {/* Resident Name */}
               <h3 className="text-xl font-semibold text-slate-800 flex items-center gap-2">
-                <Users size={20} className="text-slate-600" /> {r.name}
+                <Users size={20} className="text-slate-600" />{" "}
+                {r.resident?.name || "Unknown"}
               </h3>
+
+              {/* Flat & Wing */}
               <p className="text-slate-600 flex items-center gap-2 mt-2">
-                <Home size={18} className="text-emerald-600" /> Flat {r.flat}
-              </p>
-              <p className="text-slate-600 flex items-center gap-2 mt-1">
-                <Phone size={18} className="text-teal-600" /> {r.contact}
-              </p>
-              <p className="text-sm text-slate-500 mt-2">
-                Type: <span className="font-medium">{r.type}</span>
-              </p>
-              <p
-                className={`mt-1 text-sm font-medium ${
-                  r.status === "Active" ? "text-emerald-600" : "text-rose-600"
-                }`}
-              >
-                Status: {r.status}
+                <Home size={18} className="text-emerald-600" /> Flat{" "}
+                {r.flatNumber}, Wing {r.wing}
               </p>
 
-              {r.emergency && (
+              {/* Phone (only if you populate it later) */}
+              {r.resident?.phone && (
+                <p className="text-slate-600 flex items-center gap-2 mt-1">
+                  <Phone size={18} className="text-teal-600" />{" "}
+                  {r.resident.phone}
+                </p>
+              )}
+
+              {/* Family Members */}
+              <p className="text-sm text-slate-500 mt-2">
+                Family Members:{" "}
+                <span className="font-medium">{r.familyMembers}</span>
+              </p>
+
+              {/* Emergency Contact Example */}
+              {r.isEmergencyContact && (
                 <div className="mt-3 flex items-center gap-2 text-red-600 text-sm font-semibold">
                   <AlertTriangle size={18} /> Emergency Contact
                 </div>

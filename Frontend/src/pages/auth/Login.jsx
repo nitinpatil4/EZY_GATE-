@@ -7,13 +7,10 @@ const Login = () => {
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // Get auth state from Redux
-  const societyId = useSelector((state) => state.auth.societyId);
-  const role = useSelector((state) => state.auth.role);
+  const { isLoading, errorMessage } = useSelector((state) => state.auth);
 
   const validate = () => {
     const newErrors = {};
@@ -31,15 +28,8 @@ const Login = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prevForm) => ({ ...prevForm, [name]: value }));
-
-    // Clear specific field error when user starts typing
     if (errors[name]) {
       setErrors((prevErrors) => ({ ...prevErrors, [name]: "" }));
-    }
-
-    // Clear general error when user interacts with form
-    if (errors.message) {
-      setErrors((prevErrors) => ({ ...prevErrors, message: "" }));
     }
   };
 
@@ -57,6 +47,8 @@ const Login = () => {
   };
 
   const navigateBasedOnRole = (userRole, userSocietyId) => {
+    console.log("userSocietyId: ", userSocietyId);
+
     if (userSocietyId) {
       // User has a society, go to dashboard
       const dashboardRoutes = {
@@ -85,31 +77,15 @@ const Login = () => {
 
     if (Object.keys(validationErrors).length > 0) return;
 
-    setIsLoading(true);
-    // Clear any previous errors
-    setErrors({});
-
     try {
       const result = await dispatch(loginUser(form)).unwrap();
-
       if (result) {
-        // Use the returned user data or current Redux state
-        const userRole = result.role || role;
-        const userSocietyId = result.societyId || societyId;
-
-        navigateBasedOnRole(userRole, userSocietyId);
-      } else {
-        setErrors({ message: "Login failed. Please check your credentials." });
+        const userRole = result.role;
+        const society_id = result.society;
+        navigateBasedOnRole(userRole, society_id);
       }
     } catch (err) {
       console.error("Login error:", err);
-      setErrors({
-        message:
-          err.message ||
-          "Login failed. Please check your credentials and try again.",
-      });
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -135,7 +111,7 @@ const Login = () => {
           </div>
 
           {/* Error Message */}
-          {errors.message && (
+          {errorMessage && (
             <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
               <div className="flex items-center gap-2 text-red-800">
                 <svg
@@ -148,7 +124,7 @@ const Login = () => {
                     d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
                   />
                 </svg>
-                <span className="text-sm font-medium">{errors.message}</span>
+                <span className="text-sm font-medium">{errorMessage}</span>
               </div>
             </div>
           )}

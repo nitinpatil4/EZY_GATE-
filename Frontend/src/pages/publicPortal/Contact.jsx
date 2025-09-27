@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 
 const countries = [
-  { code: 'IN', name: 'India' },
-  { code: 'US', name: 'United States' },
-  { code: 'CA', name: 'Canada' },
-  { code: 'GB', name: 'United Kingdom' },
-  { code: 'AU', name: 'Australia' },
+  { code: "IN", name: "India" },
+  { code: "US", name: "United States" },
+  { code: "CA", name: "Canada" },
+  { code: "GB", name: "United Kingdom" },
+  { code: "AU", name: "Australia" },
   // Add more countries as needed
 ];
 
 const Contact = () => {
   const [form, setForm] = useState({
-    email: '',
-    country: 'India',
+    email: "",
+    country: "India",
   });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
@@ -20,9 +20,9 @@ const Contact = () => {
   const validate = () => {
     const newErrors = {};
     if (!form.email) {
-      newErrors.email = 'Work email is required.';
+      newErrors.email = "Work email is required.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = 'Enter a valid email address.';
+      newErrors.email = "Enter a valid email address.";
     }
     return newErrors;
   };
@@ -43,7 +43,7 @@ const Contact = () => {
     setTouched({ email: true, country: true });
     if (Object.keys(validationErrors).length === 0) {
       // Submit form logic here
-      alert('Form submitted!');
+      alert("Form submitted!");
     }
   };
 
@@ -79,13 +79,18 @@ const Contact = () => {
             <h1 className="text-xl md:text-2xl font-bold mb-2 bg-gradient-to-r from-gray-900 to-blue-800 bg-clip-text text-transparent">
               Let's get you to the right place
             </h1>
-            <p className="text-base text-gray-600">We just need a few quick details.</p>
+            <p className="text-base text-gray-600">
+              We just need a few quick details.
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="space-y-3">
             {/* Work Email */}
             <div>
-              <label htmlFor="email" className="block text-gray-700 mb-1 font-semibold text-sm">
+              <label
+                htmlFor="email"
+                className="block text-gray-700 mb-1 font-semibold text-sm"
+              >
                 Work email
               </label>
               <input
@@ -93,7 +98,9 @@ const Contact = () => {
                 id="email"
                 name="email"
                 className={`w-full px-3 py-2 bg-gray-50 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-gray-900 placeholder-gray-500 text-sm ${
-                  errors.email && touched.email ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                  errors.email && touched.email
+                    ? "border-red-500 bg-red-50"
+                    : "border-gray-300"
                 }`}
                 value={form.email}
                 onChange={handleChange}
@@ -111,7 +118,10 @@ const Contact = () => {
 
             {/* Country/Region */}
             <div>
-              <label htmlFor="country" className="block text-gray-700 mb-1 font-semibold text-sm">
+              <label
+                htmlFor="country"
+                className="block text-gray-700 mb-1 font-semibold text-sm"
+              >
                 Country/Region
               </label>
               <select
@@ -136,14 +146,20 @@ const Contact = () => {
                 <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center mr-2 mt-0.5">
                   <span className="text-white text-xs">ℹ️</span>
                 </div>
-                <h3 className="font-semibold text-gray-900 text-sm">Important Information</h3>
+                <h3 className="font-semibold text-gray-900 text-sm">
+                  Important Information
+                </h3>
               </div>
               <div className="ml-6 space-y-1 max-h-16 overflow-y-auto">
                 <p className="text-gray-700 leading-relaxed text-xs">
-                  We're now available by invite only in India, and currently only supporting businesses with a focus on international expansion.
+                  We're now available by invite only in India, and currently
+                  only supporting businesses with a focus on international
+                  expansion.
                 </p>
                 <p className="text-gray-700 leading-relaxed text-xs">
-                  Please fill out this form, and we'll reach out to you if we're able to support you. If not, we'll be in touch when we're ready to open up access more broadly soon.
+                  Please fill out this form, and we'll reach out to you if we're
+                  able to support you. If not, we'll be in touch when we're
+                  ready to open up access more broadly soon.
                 </p>
               </div>
             </div>
@@ -154,7 +170,9 @@ const Contact = () => {
               className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl px-6 py-2 font-semibold hover:from-blue-500 hover:to-purple-500 transition-all duration-300 transform hover:scale-105 flex items-center justify-center text-sm shadow-lg hover:shadow-xl group mt-4"
             >
               Continue
-              <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300 text-sm">→</span>
+              <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300 text-sm">
+                →
+              </span>
             </button>
           </form>
         </div>

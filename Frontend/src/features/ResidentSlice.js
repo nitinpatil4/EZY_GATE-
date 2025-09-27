@@ -14,7 +14,7 @@ export const createResidentProfile = createAsyncThunk(
         withCredentials: true,
         headers: { "Content-Type": "application/json" },
       });
-      console.log("create Resident Profile success");
+
       return res.data.resident;
     } catch (err) {
       console.log(
@@ -26,8 +26,51 @@ export const createResidentProfile = createAsyncThunk(
   }
 );
 
+export const getVisitorRequests = createAsyncThunk(
+  "resident/getVisitorRequests",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await api.get(`${BASE_URL}/requests`);
+      return res.data.requests;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to get visitor requests"
+      );
+    }
+  }
+);
+
+export const approveVisitor = createAsyncThunk(
+  "resident/approveVisitor",
+  async (visitorId, { rejectWithValue }) => {
+    try {
+      const res = await api.put(`${BASE_URL}/approve/${visitorId}`);
+      return res.data.visitor;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to approve visitor"
+      );
+    }
+  }
+);
+
+export const rejectVisitor = createAsyncThunk(
+  "resident/rejectVisitor",
+  async (visitorId, { rejectWithValue }) => {
+    try {
+      const res = await api.put(`${BASE_URL}/reject/${visitorId}`);
+      return res.data.visitor;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to reject visitor"
+      );
+    }
+  }
+);
+
 const initialState = {
   profile: null,
+  visitorRequests: [],
   loading: false,
   error: null,
 };
@@ -65,6 +108,62 @@ const residentProfileSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
         state.profile = null;
+      })
+      // Handle getVisitorRequests pending
+      .addCase(getVisitorRequests.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle getVisitorRequests fulfilled
+      .addCase(getVisitorRequests.fulfilled, (state, action) => {
+        state.loading = false;
+        state.visitorRequests = action.payload;
+        state.error = null;
+      })
+      // Handle getVisitorRequests rejected
+      .addCase(getVisitorRequests.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Handle approveVisitor pending
+      .addCase(approveVisitor.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle approveVisitor fulfilled
+      .addCase(approveVisitor.fulfilled, (state, action) => {
+        state.loading = false;
+        const index = state.visitorRequests.findIndex(
+          (v) => v._id === action.payload._id
+        );
+        if (index !== -1) {
+          state.visitorRequests[index] = action.payload;
+        }
+      })
+      // Handle approveVisitor rejected
+      .addCase(approveVisitor.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Handle rejectVisitor pending
+      .addCase(rejectVisitor.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle rejectVisitor fulfilled
+      .addCase(rejectVisitor.fulfilled, (state, action) => {
+        state.loading = false;
+        const index = state.visitorRequests.findIndex(
+          (v) => v._id === action.payload._id
+        );
+        if (index !== -1) {
+          state.visitorRequests[index] = action.payload;
+        }
+      })
+      // Handle rejectVisitor rejected
+      .addCase(rejectVisitor.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       });
   },
 });

@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { createGuardProfile } from "../../features/GuardSlice";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 const AssociateSociety = () => {
   const [societyName, setSocietyName] = useState("");
   const [contactNumber, setContactNumber] = useState("");
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -14,7 +16,10 @@ const AssociateSociety = () => {
       contactNumber,
     };
     //API call
-    dispatch(createGuardProfile(newGuard));
+    const result = await dispatch(createGuardProfile(newGuard));
+    if (createGuardProfile.fulfilled.match(result)) {
+      navigate("/g-dashboard");
+    }
   };
 
   return (
