@@ -1,24 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { setUser } from "./AuthSlice";
 import api from "../config/api";
 
 const BASE_URL = "/society-admin";
-
-export const createSociety = createAsyncThunk(
-  "society/createSociety",
-  async (formData, { dispatch, rejectWithValue }) => {
-    try {
-      const res = await api.post(`${BASE_URL}/create-society`, formData);
-      const { user } = res.data.data; //Axios wraps it in the data object
-
-      await dispatch(setUser(user));
-
-      return res.data.data;
-    } catch (err) {
-      return rejectWithValue(err.response?.data?.message || "Creation failed");
-    }
-  }
-);
 
 // Admin apis
 export const fetchSocietyByCode = createAsyncThunk(
@@ -63,27 +46,9 @@ const societySlice = createSlice({
     clearSelectedSociety: (state) => {
       state.selectedSociety = null;
     },
-    clearCreatedSociety: (state) => {
-      state.createdSociety = null;
-    },
   },
   extraReducers: (builder) => {
     builder
-      // CREATE
-      .addCase(createSociety.pending, (state) => {
-        state.isLoading = true;
-        state.isError = false;
-      })
-      .addCase(createSociety.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.createdSociety = action.payload.newSociety;
-      })
-      .addCase(createSociety.rejected, (state, action) => {
-        state.isLoading = false;
-        state.isError = true;
-        state.errorMessage = action.payload;
-      })
-
       // FETCH BY CODE
       .addCase(fetchSocietyByCode.pending, (state) => {
         state.isLoading = true;
@@ -117,6 +82,5 @@ const societySlice = createSlice({
 });
 
 // ===== Exports =====
-export const { clearSelectedSociety, clearCreatedSociety } =
-  societySlice.actions;
+export const { clearSelectedSociety } = societySlice.actions;
 export default societySlice.reducer;

@@ -68,9 +68,24 @@ export const rejectVisitor = createAsyncThunk(
   }
 );
 
+export const viewPolls = createAsyncThunk(
+  "resident/viewPolls",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await api.get(`${BASE_URL}/polls`);
+      return res.data.polls;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to fetch polls"
+      );
+    }
+  }
+);
+
 const initialState = {
   profile: null,
   visitorRequests: [],
+  polls: [],
   loading: false,
   error: null,
 };
@@ -162,6 +177,21 @@ const residentProfileSlice = createSlice({
       })
       // Handle rejectVisitor rejected
       .addCase(rejectVisitor.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Handle viewPolls pending
+      .addCase(viewPolls.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle viewPolls fulfilled
+      .addCase(viewPolls.fulfilled, (state, action) => {
+        state.loading = false;
+        state.polls = action.payload;
+      })
+      // Handle viewPolls rejected
+      .addCase(viewPolls.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

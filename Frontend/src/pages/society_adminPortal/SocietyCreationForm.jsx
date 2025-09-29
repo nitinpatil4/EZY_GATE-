@@ -4,14 +4,14 @@ import { useNavigate } from "react-router-dom";
 import {
   createSociety,
   clearCreatedSociety,
-} from "../../features/SocietySlice";
+} from "../../features/SocietyAdminSlice";
 
 const SocietyCreationForm = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const { isLoading, isError, errorMessage, createdSociety } = useSelector(
-    (state) => state.society
+    (state) => state.societyAdmin
   );
 
   const [formData, setFormData] = useState({

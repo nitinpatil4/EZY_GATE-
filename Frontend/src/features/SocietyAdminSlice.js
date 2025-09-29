@@ -1,9 +1,27 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { setUser } from "./AuthSlice";
 import api from "../config/api";
+import { act } from "react";
 
 const BASE_URL = "/society-admin";
 
 // ---------------- Thunks ----------------
+export const createSociety = createAsyncThunk(
+  "societyAdmin/createSociety",
+  async (formData, { dispatch, rejectWithValue }) => {
+    try {
+      const res = await api.post(`${BASE_URL}/create-society`, formData);
+      const { user } = res.data.data; //Axios wraps it in the data object
+
+      await dispatch(setUser(user));
+
+      return res.data.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || "Creation failed");
+    }
+  }
+);
+
 export const publishNotice = createAsyncThunk(
   "societyAdmin/publishNotice",
   async (noticeData, { rejectWithValue }) => {
@@ -64,6 +82,31 @@ export const getPolls = createAsyncThunk(
   }
 );
 
+export const getGuardDirectory = createAsyncThunk(
+  "societyAdmin/getGuardDirectory",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`${BASE_URL}/getGuardDirectory`);
+
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response.data);
+    }
+  }
+);
+
+export const getVisitorDirectory = createAsyncThunk(
+  "societyAdmin/getVisitorDirectory",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`${BASE_URL}/getVisitorDirectory`);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response.data);
+    }
+  }
+);
+
 // ---------------- Initial State ----------------
 const initialState = {
   profile: null,
@@ -73,15 +116,35 @@ const initialState = {
   notices: [],
   residents: [],
   polls: [],
+  guards: [],
+  visitors: [],
+  createdSociety: null,
 };
 
 // ---------------- Slice ----------------
 const societyAdminProfileSlice = createSlice({
   name: "societyAdmin",
   initialState,
-  reducers: {},
+  reducers: {
+    clearCreatedSociety: (state) => {
+      state.createdSociety = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
+      // --- createSociety ---
+      .addCase(createSociety.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(createSociety.fulfilled, (state, action) => {
+        state.loading = false;
+        state.createdSociety = action.payload.newSociety;
+      })
+      .addCase(createSociety.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
       // --- publishNotice ---
       .addCase(publishNotice.pending, (state) => {
         state.loading = true;
@@ -150,8 +213,36 @@ const societyAdminProfileSlice = createSlice({
       .addCase(getPolls.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload?.message || "Failed to fetch polls";
+      })
+
+      // --- getGuardDirectory ---
+      .addCase(getGuardDirectory.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getGuardDirectory.fulfilled, (state, action) => {
+        state.guards = action.payload.guards;
+        state.loading = false;
+      })
+      .addCase(getGuardDirectory.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload?.message || "Failed to fetch guards";
+      })
+      // --- getVisitorDirectory ---
+      .addCase(getVisitorDirectory.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getVisitorDirectory.fulfilled, (state, action) => {
+        state.loading = false;
+        state.visitors = action.payload.visitors;
+      })
+      .addCase(getVisitorDirectory.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload?.message || "Failed to fetch visitors";
       });
   },
 });
 
+export const { clearCreatedSociety } = societyAdminProfileSlice.actions;
 export default societyAdminProfileSlice.reducer;
