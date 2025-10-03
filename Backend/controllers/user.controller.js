@@ -21,15 +21,8 @@ const generateResetToken = (userId) => {
 // Signup controller
 const signup = async (req, res) => {
   try {
-    const {
-      name,
-      email,
-      password,
-      securityQuestion,
-      securityAnswer,
-      role,
-      societyId,
-    } = req.body;
+    const { name, email, password, securityQuestion, securityAnswer, role } =
+      req.body;
 
     // Validate required fields
     if (!name || !email || !password || !securityQuestion || !securityAnswer) {
@@ -67,20 +60,9 @@ const signup = async (req, res) => {
       securityQuestion,
       securityAnswer: hashedSecurityAnswer,
       role: role || "resident",
-      societyId,
     });
 
     await newUser.save();
-
-    if (societyId) {
-      const societyExists = await Society.findById(societyId);
-      if (!societyExists) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid society ID",
-        });
-      }
-    }
 
     // Generate token
     const token = generateToken(newUser._id);
@@ -99,7 +81,6 @@ const signup = async (req, res) => {
       name: newUser.name,
       email: newUser.email,
       role: newUser.role,
-      societyId: newUser.societyId,
       createdAt: newUser.createdAt,
     };
 
@@ -168,7 +149,7 @@ const login = async (req, res) => {
       name: user.name,
       email: user.email,
       role: user.role,
-      societyId: user.societyId || null,
+      society: user.society || null,
       createdAt: user.createdAt,
     };
 

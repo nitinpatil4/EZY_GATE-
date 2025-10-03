@@ -1,6 +1,7 @@
 const GuardProfile = require("../models/guardProfile.model");
 const Society = require("../models/society.model");
 const Visitor = require("../models/visitor.model");
+const ResidentProfile = require("../models/residentProfile.model");
 
 const joinSociety = async (req, res) => {
   const { contactNumber, societyName } = req.body;
@@ -72,7 +73,27 @@ const checkInVisitor = async (req, res) => {
   }
 };
 
+const getResidentDirectory = async (req, res) => {
+  const guardId = req.userId;
+  try {
+    const guardProfile = await GuardProfile.findById({ guardId });
+    const societyId = guardProfile.society;
+    const residents = await ResidentProfile.find({ society: societyId });
+
+    res.status(201).json({
+      message: "Visitor approved successfully",
+      residents,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Server error while getting residents",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   joinSociety,
   checkInVisitor,
+  getResidentDirectory,
 };

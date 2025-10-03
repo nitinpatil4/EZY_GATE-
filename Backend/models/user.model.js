@@ -13,7 +13,7 @@ const userSchema = new mongoose.Schema(
       default: "resident",
       required: true,
     },
-    societyId: {
+    society: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Society",
     },

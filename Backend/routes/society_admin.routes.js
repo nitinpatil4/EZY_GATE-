@@ -3,6 +3,8 @@ const {
   societyCreation,
   publishNotice,
   getResidentDirectory,
+  getGuardDirectory,
+  getVisitorDirectory,
   getNotices,
   publishPoll,
   getPolls,
@@ -20,5 +22,7 @@ router.get("/getNotices", getNotices);
 router.post("/publish-poll", publishPoll);
 router.get("/getPolls", getPolls);
 router.get("/getResidentDirectory", getResidentDirectory);
+router.get("/getGuardDirectory", getGuardDirectory);
+router.get("/getVisitorDirectory", getVisitorDirectory);
 
 module.exports = router;

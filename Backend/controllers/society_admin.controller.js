@@ -4,6 +4,8 @@ const Notice = require("../models/notice.model");
 const User = require("../models/user.model");
 const Poll = require("../models/poll.model");
 const ResidentProfile = require("../models/residentProfile.model");
+const GuardProfile = require("../models/guardProfile.model");
+const Visitor = require("../models/visitor.model");
 
 const publishNotice = async (req, res) => {
   try {
@@ -234,6 +236,61 @@ const getResidentDirectory = async (req, res) => {
   }
 };
 
+const getGuardDirectory = async (req, res) => {
+  const societyAdminId = req.userId;
+
+  try {
+    // Find society admin profile
+    const societyAdmin = await SocietyAdminProfile.findOne({
+      societyAdmin: societyAdminId,
+    });
+
+    if (!societyAdmin) {
+      return res.status(404).json({ message: "Society admin not found" });
+    }
+
+    const societyId = societyAdmin.society;
+
+    const guards = await GuardProfile.find({
+      society: societyId,
+    }).populate("guard");
+
+    res.status(200).json({
+      success: true,
+      message: "Successfully fetched guard list",
+      guards,
+    });
+  } catch (error) {
+    console.error("Error fetching guard directory:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+const getVisitorDirectory = async (req, res) => {
+  const societyAdminId = req.userId;
+  try {
+    const societyAdmin = await SocietyAdminProfile.findOne({
+      societyAdmin: societyAdminId,
+    });
+
+    if (!societyAdmin) {
+      return res.status(404).json({ message: "Society admin not found" });
+    }
+
+    const societyId = societyAdmin.society;
+    const visitors = await Visitor.find({ society: societyId });
+
+    res.status(200).json({
+      success: true,
+      message: "Successfully fetched visitor list",
+      visitors,
+    });
+  } catch (error) {
+    console.error("Error fetching visitor directory:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
 const getNotices = async (req, res) => {
   const societyAdminId = req.userId;
   try {
@@ -274,6 +331,8 @@ module.exports = {
   publishNotice,
   publishPoll,
   getResidentDirectory,
+  getVisitorDirectory,
+  getGuardDirectory,
   getNotices,
   getPolls,
 };
