@@ -87,6 +87,46 @@ const getVisitorRequests = async (req, res) => {
   }
 };
 
+const getPolls = async (req, res) => {
+  const residentId = req.userId;
+
+  try {
+    const residentProfile = await ResidentProfile.findOne({
+      resident: residentId,
+    });
+
+    if (!residentProfile) {
+      return res.status(404).json({
+        success: false,
+        message: "Resident profile not found",
+      });
+    }
+
+    const societyId = residentProfile.society;
+    const polls = await Poll.find({ society: societyId }).sort({ date: -1 });
+
+    if (!polls || polls.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No polls found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      count: polls.length,
+      polls,
+    });
+  } catch (error) {
+    console.error("Error fetching polls:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error while fetching polls",
+      error: error.message,
+    });
+  }
+};
+
 const votePoll = async (req, res) => {
   try {
     const { pollId } = req.params;
@@ -252,11 +292,43 @@ const getNotices = async (req, res) => {
   }
 };
 
+const getResidentProfile = async (req, res) => {
+  const residentId = req.userId;
+
+  try {
+    const residentProfile = await ResidentProfile.findOne({
+      resident: residentId,
+    }).populate("resident"); // Populate user details
+
+    if (!residentProfile) {
+      return res.status(404).json({
+        success: false,
+        message: "Resident profile not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Resident profile fetched successfully",
+      residentProfile,
+    });
+  } catch (error) {
+    console.error("Error fetching resident profile:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error while fetching resident profile",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   joinSociety,
+  getResidentProfile,
   approveVisitor,
   getVisitorRequests,
   rejectVisitor,
   getNotices,
   votePoll,
+  getPolls,
 };
