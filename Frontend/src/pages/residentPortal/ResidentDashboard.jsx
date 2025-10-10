@@ -1,15 +1,7 @@
 import React, { useState } from "react";
-import {
-  User,
-  Home,
-  Phone,
-  DoorOpen,
-  Bell,
-  Settings,
-  ChevronDown,
-} from "lucide-react";
+import { User, Home, Phone, DoorOpen, Bell, Settings } from "lucide-react";
 import ManagementCard from "../../components/sa-dashboard/ManagementCard";
-import SidebarCardItem from "../../components/sa-dashboard/SidebarCardItem";
+import ResidentSidebar from "./ResidentSidebar";
 import { useNavigate } from "react-router";
 
 const ResidentDashboard = () => {
@@ -28,6 +20,7 @@ const ResidentDashboard = () => {
       title: "My Profile",
       description: "View and update your personal information",
       icon: <User className="w-6 h-6" />,
+      color: "#FA8072",
       count: "1",
       label: "Profile",
       route: "/r-my-profile",
@@ -36,103 +29,39 @@ const ResidentDashboard = () => {
       trendDirection: "neutral",
     },
     {
-      title: "My Household",
-      description: "Manage household members and details",
-      icon: <Home className="w-6 h-6" />,
-      count: "3",
-      label: "Members",
-      route: "/r-my-household",
-      status: "active",
-      trend: "+0%",
-      trendDirection: "neutral",
-    },
-    {
-      title: "Important Contacts",
-      description: "Access emergency and key contacts",
-      icon: <Phone className="w-6 h-6" />,
-      count: "5",
-      label: "Contacts",
-      route: "/r-important-contacts",
-      status: "active",
-      trend: "+0%",
-      trendDirection: "neutral",
-    },
-    {
-      title: "Visitor Log",
-      description: "Track recent visitor entries and exits",
-      icon: <DoorOpen className="w-6 h-6" />,
-      count: "12",
-      label: "Visitors Today",
-      route: "/r-visitor-log",
-      status: "active",
-      trend: "+2",
-      trendDirection: "up",
-    },
-    {
-      title: "Notifications",
-      description: "View community announcements and alerts",
+      title: "Community Polls",
+      description: "Participate in community decision-making polls",
       icon: <Bell className="w-6 h-6" />,
-      count: "3",
+      color: "#FA8072",
+      count: "2",
+      label: "Active",
+      route: "/r-community-polls",
+      status: "active",
+      trend: "+0%",
+      trendDirection: "neutral",
+    },
+    {
+      title: "Community Notices",
+      description: "View important community announcements",
+      icon: <DoorOpen className="w-6 h-6" />,
+      color: "#FA8072",
+      count: "5",
       label: "New",
-      route: "/r-notifications",
+      route: "/r-community-notices",
       status: "active",
       trend: "+1",
       trendDirection: "up",
-    },
-    {
-      title: "Settings",
-      description: "Manage account preferences and security",
-      icon: <Settings className="w-6 h-6" />,
-      count: "0",
-      label: "Pending",
-      route: "/r-settings",
-      status: "pending",
-      trend: "-0%",
-      trendDirection: "neutral",
     },
   ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex">
-      {/* Sidebar */}
-      <div
-        className={`bg-white shadow-xl transition-all duration-300 ${
-          sidebarCollapsed ? "w-16" : "w-64"
-        }`}
-      >
-        <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-          {!sidebarCollapsed && (
-            <div>
-              <h2 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                EzyGate
-              </h2>
-              <p className="text-sm text-gray-600 mt-1">Resident Portal</p>
-            </div>
-          )}
-          <button
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-          >
-            <ChevronDown
-              className={`w-5 h-5 text-gray-600 transition-transform ${
-                sidebarCollapsed ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-        </div>
-        <nav className="p-4 space-y-2">
-          {cards.map((card, index) => (
-            <SidebarCardItem
-              key={index}
-              card={card}
-              isActive={activeRoute === card.route}
-              onClick={handleCardClick}
-              sidebarCollapsed={sidebarCollapsed}
-            />
-          ))}
-        </nav>
-      </div>
-
+      <ResidentSidebar
+        sidebarCollapsed={sidebarCollapsed}
+        setSidebarCollapsed={setSidebarCollapsed}
+        activeRoute={activeRoute}
+        handleCardClick={handleCardClick}
+      />
       {/* Main Content */}
       <div className="flex-1 overflow-auto">
         {/* Header */}

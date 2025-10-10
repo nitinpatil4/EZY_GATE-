@@ -1,7 +1,18 @@
-import React from "react";
+import React, { useState } from "react";
 import { Phone, Mail } from "lucide-react";
+import ResidentSidebar from "./ResidentSidebar";
+import { useNavigate } from "react-router";
 
 const ImportantContacts = () => {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activeRoute, setActiveRoute] = useState("");
+  const navigate = useNavigate();
+
+  const handleCardClick = (route) => {
+    setActiveRoute(route);
+    navigate(route);
+  };
+
   const contacts = [
     {
       category: "Emergency Services",
@@ -54,57 +65,65 @@ const ImportantContacts = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-5xl bg-white rounded-xl shadow-md p-6 md:p-8">
-        {/* Title */}
-        <h1 className="text-3xl font-bold text-gray-800 text-center mb-6">
-          📞 Important Contacts
-        </h1>
+    <div className="flex min-h-screen bg-gray-50">
+      <ResidentSidebar
+        sidebarCollapsed={sidebarCollapsed}
+        setSidebarCollapsed={setSidebarCollapsed}
+        activeRoute={activeRoute}
+        handleCardClick={handleCardClick}
+      />
+      <div className="flex-1 p-4 sm:p-6 md:p-8">
+        <div className="w-full max-w-5xl mx-auto bg-white rounded-xl shadow-md p-6 md:p-8">
+          {/* Title */}
+          <h1 className="text-3xl font-bold text-gray-800 text-center mb-6">
+            📞 Important Contacts
+          </h1>
 
-        {/* Categories */}
-        <div className="space-y-8">
-          {contacts.map((section, index) => (
-            <div key={index}>
-              <h2 className="text-xl font-semibold text-gray-700 mb-4">
-                {section.category}
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {section.list.map((contact, idx) => (
-                  <div
-                    key={idx}
-                    className="p-4 bg-gray-50 border rounded-lg shadow-sm hover:shadow-md transition"
-                  >
-                    <h3 className="text-lg font-bold text-gray-800">
-                      {contact.name}
-                    </h3>
-                    <p className="text-gray-600 mt-1">📞 {contact.phone}</p>
-                    <p className="text-gray-600">✉️ {contact.email}</p>
-                    <div className="mt-3 flex gap-3">
-                      <a
-                        href={`tel:${contact.phone}`}
-                        className="flex items-center gap-1 px-3 py-1 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                      >
-                        <Phone size={16} /> Call
-                      </a>
-                      <a
-                        href={`mailto:${contact.email}`}
-                        className="flex items-center gap-1 px-3 py-1 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700"
-                      >
-                        <Mail size={16} /> Email
-                      </a>
+          {/* Categories */}
+          <div className="space-y-8">
+            {contacts.map((section, index) => (
+              <div key={index}>
+                <h2 className="text-xl font-semibold text-gray-700 mb-4">
+                  {section.category}
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {section.list.map((contact, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 bg-gray-50 border rounded-lg shadow-sm hover:shadow-md transition"
+                    >
+                      <h3 className="text-lg font-bold text-gray-800">
+                        {contact.name}
+                      </h3>
+                      <p className="text-gray-600 mt-1">📞 {contact.phone}</p>
+                      <p className="text-gray-600">✉️ {contact.email}</p>
+                      <div className="mt-3 flex gap-3">
+                        <a
+                          href={`tel:${contact.phone}`}
+                          className="flex items-center gap-1 px-3 py-1 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                        >
+                          <Phone size={16} /> Call
+                        </a>
+                        <a
+                          href={`mailto:${contact.email}`}
+                          className="flex items-center gap-1 px-3 py-1 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700"
+                        >
+                          <Mail size={16} /> Email
+                        </a>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
 
-        {/* Footer Note */}
-        <p className="text-center text-gray-500 text-sm mt-10">
-          ⚠️ Please use emergency contacts responsibly. For urgent help, call
-          the relevant number immediately.
-        </p>
+          {/* Footer Note */}
+          <p className="text-center text-gray-500 text-sm mt-10">
+            ⚠️ Please use emergency contacts responsibly. For urgent help, call
+            the relevant number immediately.
+          </p>
+        </div>
       </div>
     </div>
   );

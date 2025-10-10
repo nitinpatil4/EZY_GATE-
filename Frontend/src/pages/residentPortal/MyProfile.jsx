@@ -1,204 +1,5 @@
-// // import React from "react";
-// // import { User, Phone, Mail, Home, MapPin, Shield, Calendar } from "lucide-react";
-
-// // const MyProfile = () => {
-// //   const resident = {
-// //     name: "Rohit Sharma",
-// //     email: "rohit.sharma@example.com",
-// //     phone: "+91 9876543210",
-// //     flat: "A-105",
-// //     block: "Block A",
-// //     role: "Owner",
-// //     address: "Sunrise Residency, Pune, Maharashtra",
-// //     emergencyContact: "+91 9822009988",
-// //     moveInDate: "15th Jan 2022",
-// //   };
-
-// //   return (
-// //     <div className="min-h-screen bg-gray-50 flex justify-center py-10 px-6">
-// //       <div className="w-full max-w-5xl bg-white shadow-lg rounded-2xl border border-gray-200 p-8">
-// //         {/* Header */}
-// //         <div className="flex flex-col md:flex-row items-center gap-6 mb-10">
-// //           <div className="w-32 h-32 bg-gradient-to-br from-blue-200 to-blue-400 rounded-full flex items-center justify-center text-4xl font-bold text-white">
-// //             {resident.name.charAt(0)}
-// //           </div>
-// //           <div>
-// //             <h1 className="text-3xl font-bold text-gray-800">{resident.name}</h1>
-// //             <p className="text-gray-600">{resident.role}</p>
-// //             <p className="text-gray-500">{resident.address}</p>
-// //           </div>
-// //         </div>
-
-// //         {/* Profile Info */}
-// //         <div className="grid md:grid-cols-2 gap-8 mb-12">
-// //           <div className="p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border">
-// //             <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2 mb-3">
-// //               <User size={20} /> Personal Details
-// //             </h2>
-// //             <p><span className="font-medium">Name:</span> {resident.name}</p>
-// //             <p><span className="font-medium">Role:</span> {resident.role}</p>
-// //             <p><span className="font-medium">Move-in Date:</span> {resident.moveInDate}</p>
-// //           </div>
-
-// //           <div className="p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-xl border">
-// //             <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2 mb-3">
-// //               <Phone size={20} /> Contact Information
-// //             </h2>
-// //             <p className="flex items-center gap-2"><Phone size={16} /> {resident.phone}</p>
-// //             <p className="flex items-center gap-2"><Mail size={16} /> {resident.email}</p>
-// //             <p className="flex items-center gap-2"><Shield size={16} /> Emergency: {resident.emergencyContact}</p>
-// //           </div>
-// //         </div>
-
-// //         {/* Apartment Details */}
-// //         <div className="p-6 bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl border mb-12">
-// //           <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2 mb-3">
-// //             <Home size={20} /> Apartment Details
-// //           </h2>
-// //           <p><span className="font-medium">Flat No:</span> {resident.flat}</p>
-// //           <p><span className="font-medium">Block:</span> {resident.block}</p>
-// //           <p><span className="font-medium">Address:</span> {resident.address}</p>
-// //         </div>
-
-// //         {/* Activity Summary */}
-// //         <div className="p-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl border">
-// //           <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2 mb-3">
-// //             <Calendar size={20} /> Activity Summary
-// //           </h2>
-// //           <ul className="list-disc list-inside text-gray-700 space-y-2">
-// //             <li>Last login: 2 days ago</li>
-// //             <li>Maintenance dues: ₹2,500 pending</li>
-// //             <li>2 Vehicles registered under this profile</li>
-// //             <li>Participated in 3 society polls</li>
-// //           </ul>
-// //         </div>
-// //       </div>
-// //     </div>
-// //   );
-// // };
-
-// // export default MyProfile;
-// import React from "react";
-// import {
-//   User,
-//   Phone,
-//   Mail,
-//   Home,
-//   MapPin,
-//   Shield,
-//   Calendar,
-// } from "lucide-react";
-
-// const MyProfile = () => {
-//   const resident = {
-//     name: "Rohit Sharma",
-//     email: "rohit.sharma@example.com",
-//     phone: "+91 9876543210",
-//     flat: "A-105",
-//     block: "Block A",
-//     role: "Owner",
-//     address: "Sunrise Residency, Pune, Maharashtra",
-//     emergencyContact: "+91 9822009988",
-//     moveInDate: "15th Jan 2022",
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 flex justify-center py-12 px-6">
-//       <div className="w-full max-w-5xl bg-white shadow-2xl rounded-3xl border border-slate-200 overflow-hidden">
-//         {/* Header */}
-//         <div className="bg-gradient-to-r from-indigo-600 to-indigo-800 text-white p-10 flex flex-col md:flex-row items-center gap-8">
-//           <div className="w-32 h-32 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-4xl font-bold shadow-lg">
-//             {resident.name.charAt(0)}
-//           </div>
-//           <div>
-//             <h1 className="text-4xl font-bold">{resident.name}</h1>
-//             <p className="text-indigo-200">{resident.role}</p>
-//             <p className="text-indigo-100">{resident.address}</p>
-//           </div>
-//         </div>
-
-//         <div className="p-10 space-y-10">
-//           {/* Profile Info */}
-//           <div className="grid md:grid-cols-2 gap-8">
-//             <div className="p-6 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl shadow-md border border-emerald-200">
-//               <h2 className="text-xl font-semibold text-emerald-900 flex items-center gap-2 mb-4">
-//                 <User size={22} /> Personal Details
-//               </h2>
-//               <p className="mb-2">
-//                 <span className="font-medium text-emerald-800">Name:</span>{" "}
-//                 {resident.name}
-//               </p>
-//               <p className="mb-2">
-//                 <span className="font-medium text-emerald-800">Role:</span>{" "}
-//                 {resident.role}
-//               </p>
-//               <p>
-//                 <span className="font-medium text-emerald-800">Move-in Date:</span>{" "}
-//                 {resident.moveInDate}
-//               </p>
-//             </div>
-
-//             <div className="p-6 bg-gradient-to-br from-rose-50 to-rose-100 rounded-2xl shadow-md border border-rose-200">
-//               <h2 className="text-xl font-semibold text-rose-900 flex items-center gap-2 mb-4">
-//                 <Phone size={22} /> Contact Information
-//               </h2>
-//               <p className="flex items-center gap-2 mb-2 text-rose-800">
-//                 <Phone size={16} /> {resident.phone}
-//               </p>
-//               <p className="flex items-center gap-2 mb-2 text-rose-800">
-//                 <Mail size={16} /> {resident.email}
-//               </p>
-//               <p className="flex items-center gap-2 text-rose-800">
-//                 <Shield size={16} /> Emergency: {resident.emergencyContact}
-//               </p>
-//             </div>
-//           </div>
-
-//           {/* Apartment Details */}
-//           <div className="p-6 bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl shadow-md border border-amber-200">
-//             <h2 className="text-xl font-semibold text-amber-900 flex items-center gap-2 mb-4">
-//               <Home size={22} /> Apartment Details
-//             </h2>
-//             <p className="mb-2">
-//               <span className="font-medium text-amber-800">Flat No:</span>{" "}
-//               {resident.flat}
-//             </p>
-//             <p className="mb-2">
-//               <span className="font-medium text-amber-800">Block:</span>{" "}
-//               {resident.block}
-//             </p>
-//             <p>
-//               <span className="font-medium text-amber-800">Address:</span>{" "}
-//               {resident.address}
-//             </p>
-//           </div>
-
-//           {/* Activity Summary */}
-//           <div className="p-6 bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-2xl shadow-md border border-indigo-200">
-//             <h2 className="text-xl font-semibold text-indigo-900 flex items-center gap-2 mb-4">
-//               <Calendar size={22} /> Activity Summary
-//             </h2>
-//             <ul className="list-disc list-inside text-indigo-800 space-y-2">
-//               <li>Last login: 2 days ago</li>
-//               <li>Maintenance dues: ₹2,500 pending</li>
-//               <li>2 Vehicles registered under this profile</li>
-//               <li>Participated in 3 society polls</li>
-//             </ul>
-//           </div>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default MyProfile;
-
-
-
-
-
-
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import {
   User,
   Phone,
@@ -206,100 +7,308 @@ import {
   Home,
   Shield,
   Calendar,
+  Car,
+  Users,
+  Edit2,
+  MapPin,
 } from "lucide-react";
+import ResidentSidebar from "./ResidentSidebar";
+import { useNavigate } from "react-router";
+import { getResidentProfile } from "../../features/ResidentSlice";
 
 const MyProfile = () => {
-  const resident = {
-    name: "Rohit Sharma",
-    email: "rohit.sharma@example.com",
-    phone: "+91 9876543210",
-    flat: "A-105",
-    block: "Block A",
-    role: "Owner",
-    address: "Sunrise Residency, Pune, Maharashtra",
-    emergencyContact: "+91 9822009988",
-    moveInDate: "15th Jan 2022",
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activeRoute, setActiveRoute] = useState("");
+  const navigate = useNavigate();
+
+  const handleCardClick = (route) => {
+    setActiveRoute(route);
+    navigate(route);
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 flex justify-center py-12 px-6">
-      <div className="w-full max-w-5xl bg-white shadow-2xl rounded-3xl border border-slate-200 overflow-hidden">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-teal-500 via-emerald-500 to-green-600 text-white p-10 flex flex-col md:flex-row items-center gap-8">
-          <div className="w-32 h-32 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-4xl font-bold shadow-lg">
-            {resident.name.charAt(0)}
-          </div>
-          <div>
-            <h1 className="text-4xl font-bold tracking-tight">{resident.name}</h1>
-            <p className="text-green-100 text-lg">{resident.role}</p>
-            <p className="text-green-50">{resident.address}</p>
+  const dispatch = useDispatch();
+  const { profile, loading, error } = useSelector((state) => state.resident);
+
+  useEffect(() => {
+    dispatch(getResidentProfile());
+  }, [dispatch]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen bg-gray-50">
+        <ResidentSidebar
+          sidebarCollapsed={sidebarCollapsed}
+          setSidebarCollapsed={setSidebarCollapsed}
+          activeRoute={activeRoute}
+          handleCardClick={handleCardClick}
+        />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex min-h-screen bg-gray-50">
+        <ResidentSidebar
+          sidebarCollapsed={sidebarCollapsed}
+          setSidebarCollapsed={setSidebarCollapsed}
+          activeRoute={activeRoute}
+          handleCardClick={handleCardClick}
+        />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-red-600 text-center">
+            <p className="text-xl font-semibold">Error loading profile</p>
+            <p className="text-sm mt-2">{error}</p>
           </div>
         </div>
+      </div>
+    );
+  }
 
-        {/* Main Content */}
-        <div className="p-10 space-y-10">
-          {/* Profile Info */}
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Personal Details */}
-            <div className="p-6 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl shadow-sm border border-emerald-200">
-              <h2 className="text-xl font-semibold text-emerald-900 flex items-center gap-2 mb-4">
-                <User size={22} /> Personal Details
-              </h2>
-              <p className="mb-2 text-emerald-800">
-                <span className="font-medium">Name:</span> {resident.name}
-              </p>
-              <p className="mb-2 text-emerald-800">
-                <span className="font-medium">Role:</span> {resident.role}
-              </p>
-              <p className="text-emerald-800">
-                <span className="font-medium">Move-in Date:</span> {resident.moveInDate}
-              </p>
-            </div>
+  const residentData = profile?.resident || {};
+  const memberSince = residentData.createdAt
+    ? new Date(residentData.createdAt).toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+      })
+    : "N/A";
 
-            {/* Contact Info */}
-            <div className="p-6 bg-gradient-to-br from-teal-50 to-teal-100 rounded-2xl shadow-sm border border-teal-200">
-              <h2 className="text-xl font-semibold text-teal-900 flex items-center gap-2 mb-4">
-                <Phone size={22} /> Contact Information
-              </h2>
-              <p className="flex items-center gap-2 mb-2 text-teal-800">
-                <Phone size={16} /> {resident.phone}
-              </p>
-              <p className="flex items-center gap-2 mb-2 text-teal-800">
-                <Mail size={16} /> {resident.email}
-              </p>
-              <p className="flex items-center gap-2 text-teal-800">
-                <Shield size={16} /> Emergency: {resident.emergencyContact}
-              </p>
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      <ResidentSidebar
+        sidebarCollapsed={sidebarCollapsed}
+        setSidebarCollapsed={setSidebarCollapsed}
+        activeRoute={activeRoute}
+        handleCardClick={handleCardClick}
+      />
+
+      <div
+        className={`flex-1 transition-all duration-300 ${
+          sidebarCollapsed ? "ml-20" : "ml-64"
+        }`}
+      >
+        <div className="p-6 max-w-6xl mx-auto">
+          {/* Header Section */}
+          <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <div className="flex items-start justify-between">
+              <div className="flex items-center space-x-4">
+                <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+                  {residentData.name?.charAt(0).toUpperCase() || "R"}
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-800">
+                    {residentData.name || "Resident"}
+                  </h1>
+                  <p className="text-gray-500 flex items-center mt-1">
+                    <MapPin className="w-4 h-4 mr-1" />
+                    {profile?.wing && profile?.flatNumber
+                      ? `Wing ${profile.wing}, Flat ${profile.flatNumber}`
+                      : "No address available"}
+                  </p>
+                  <p className="text-sm text-gray-400 mt-1 flex items-center">
+                    <Calendar className="w-4 h-4 mr-1" />
+                    Member since {memberSince}
+                  </p>
+                </div>
+              </div>
+              <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                <Edit2 className="w-4 h-4" />
+                <span>Edit Profile</span>
+              </button>
             </div>
           </div>
 
-          {/* Apartment Details */}
-          <div className="p-6 bg-gradient-to-br from-lime-50 to-lime-100 rounded-2xl shadow-sm border border-lime-200">
-            <h2 className="text-xl font-semibold text-lime-900 flex items-center gap-2 mb-4">
-              <Home size={22} /> Apartment Details
-            </h2>
-            <p className="mb-2 text-lime-800">
-              <span className="font-medium">Flat No:</span> {resident.flat}
-            </p>
-            <p className="mb-2 text-lime-800">
-              <span className="font-medium">Block:</span> {resident.block}
-            </p>
-            <p className="text-lime-800">
-              <span className="font-medium">Address:</span> {resident.address}
-            </p>
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div className="bg-white rounded-lg shadow-sm p-5 border-l-4 border-blue-500">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-gray-500 text-sm">Family Members</p>
+                  <p className="text-3xl font-bold text-gray-800 mt-1">
+                    {profile?.familyMembers || 0}
+                  </p>
+                </div>
+                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                  <Users className="w-6 h-6 text-blue-600" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-sm p-5 border-l-4 border-green-500">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-gray-500 text-sm">Vehicles</p>
+                  <p className="text-3xl font-bold text-gray-800 mt-1">
+                    {profile?.vehicles?.length || 0}
+                  </p>
+                </div>
+                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                  <Car className="w-6 h-6 text-green-600" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-sm p-5 border-l-4 border-purple-500">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-gray-500 text-sm">Active Notices</p>
+                  <p className="text-3xl font-bold text-gray-800 mt-1">
+                    {profile?.notices?.length || 0}
+                  </p>
+                </div>
+                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                  <Shield className="w-6 h-6 text-purple-600" />
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Activity Summary */}
-          <div className="p-6 bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl shadow-sm border border-slate-200">
-            <h2 className="text-xl font-semibold text-slate-800 flex items-center gap-2 mb-4">
-              <Calendar size={22} /> Activity Summary
+          {/* Details Section */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Personal Information */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <User className="w-5 h-5 mr-2 text-blue-600" />
+                Personal Information
+              </h2>
+              <div className="space-y-4">
+                <div className="flex items-start">
+                  <Mail className="w-5 h-5 text-gray-400 mr-3 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-gray-500">Email Address</p>
+                    <p className="text-gray-800 font-medium">
+                      {residentData.email || "Not provided"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start">
+                  <Shield className="w-5 h-5 text-gray-400 mr-3 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-gray-500">Role</p>
+                    <p className="text-gray-800 font-medium capitalize">
+                      {residentData.role || "Resident"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start">
+                  <User className="w-5 h-5 text-gray-400 mr-3 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-gray-500">Security Question</p>
+                    <p className="text-gray-800 font-medium">
+                      {residentData.securityQuestion || "Not set"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Residence Information */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <Home className="w-5 h-5 mr-2 text-blue-600" />
+                Residence Information
+              </h2>
+              <div className="space-y-4">
+                <div className="flex items-start">
+                  <Home className="w-5 h-5 text-gray-400 mr-3 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-gray-500">Wing</p>
+                    <p className="text-gray-800 font-medium">
+                      {profile?.wing || "N/A"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start">
+                  <MapPin className="w-5 h-5 text-gray-400 mr-3 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-gray-500">Flat Number</p>
+                    <p className="text-gray-800 font-medium">
+                      {profile?.flatNumber || "N/A"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start">
+                  <Users className="w-5 h-5 text-gray-400 mr-3 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-gray-500">Family Members</p>
+                    <p className="text-gray-800 font-medium">
+                      {profile?.familyMembers || 0} members
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Vehicles Section */}
+          {profile?.vehicles && profile.vehicles.length > 0 && (
+            <div className="bg-white rounded-lg shadow-sm p-6 mt-6">
+              <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <Car className="w-5 h-5 mr-2 text-blue-600" />
+                Registered Vehicles
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {profile.vehicles.map((vehicle, index) => (
+                  <div
+                    key={index}
+                    className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <Car className="w-5 h-5 text-gray-600" />
+                      <span className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">
+                        Vehicle {index + 1}
+                      </span>
+                    </div>
+                    <p className="text-gray-800 font-medium">
+                      {vehicle.number || "N/A"}
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      {vehicle.type || "Unknown type"}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Account Activity */}
+          <div className="bg-white rounded-lg shadow-sm p-6 mt-6">
+            <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+              <Calendar className="w-5 h-5 mr-2 text-blue-600" />
+              Account Activity
             </h2>
-            <ul className="list-disc list-inside text-slate-700 space-y-2">
-              <li>Last login: 2 days ago</li>
-              <li>Maintenance dues: ₹2,500 pending</li>
-              <li>2 Vehicles registered under this profile</li>
-              <li>Participated in 3 society polls</li>
-            </ul>
+            <div className="space-y-3">
+              <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                <span className="text-gray-600">Account Created</span>
+                <span className="text-gray-800 font-medium">
+                  {residentData.createdAt
+                    ? new Date(residentData.createdAt).toLocaleDateString(
+                        "en-US",
+                        {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        }
+                      )
+                    : "N/A"}
+                </span>
+              </div>
+              <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                <span className="text-gray-600">Last Updated</span>
+                <span className="text-gray-800 font-medium">
+                  {profile?.updatedAt
+                    ? new Date(profile.updatedAt).toLocaleDateString("en-US", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "N/A"}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -36,6 +36,8 @@ import PanicAlert from "../pages/guardPortal/PanicAlert";
 import GuardDashboard from "../pages/guardPortal/GuardDashboard";
 import VisitorLog from "../pages/residentPortal/VisitorLog";
 import AssociateSociety from "../pages/guardPortal/AssociateSociety";
+import CommunityPoll from "../pages/residentPortal/CommunityPolls";
+import CommunityNotices from "../pages/residentPortal/CommunityNotices";
 
 const AppRoutes = () => {
   return (
@@ -70,6 +72,8 @@ const AppRoutes = () => {
       <Route path="/r-my-household" element={<MyHousehold />} />
       <Route path="r-resident-directory" element={<R_ResidentDirectory />} />
       <Route path="/r-joinsociety" element={<JoinASociety />} />
+      <Route path="r-community-polls" element={<CommunityPoll />} />
+      <Route path="r-community-notices" element={<CommunityNotices />} />
 
       {/* Guard Portal */}
       <Route path="/g-dashboard" element={<GuardDashboard />} />

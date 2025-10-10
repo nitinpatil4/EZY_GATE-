@@ -6,6 +6,7 @@ import {
   clearError,
 } from "../../features/ResidentSlice";
 import { Home, Users, Building, Hash } from "lucide-react";
+import ResidentSidebar from "./ResidentSidebar";
 
 const JoinASociety = () => {
   const [formData, setFormData] = useState({
@@ -14,7 +15,8 @@ const JoinASociety = () => {
     familyMembers: "",
     societyName: "",
   });
-
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activeRoute, setActiveRoute] = useState("");
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { error, profile, loading } = useSelector((state) => state.resident);
@@ -42,169 +44,182 @@ const JoinASociety = () => {
     setFormData({ ...formData, [field]: value });
   };
 
+  const handleCardClick = (route) => {
+    setActiveRoute(route);
+    navigate(route);
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="mx-auto h-16 w-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-4">
-            <Building className="h-8 w-8 text-white" />
-          </div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">
-            Join Your Society
-          </h2>
-          <p className="text-gray-600">
-            Connect with your community and neighbors
-          </p>
-        </div>
-
-        {/* Form Card */}
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-          <div className="px-8 py-8">
-            {/* Error Display */}
-            {error && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-sm text-red-600">
-                  {error || "Failed to join society. Please try again."}
-                </p>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Society Name */}
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">
-                  Society Name
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Building className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <input
-                    type="text"
-                    value={formData.societyName}
-                    onChange={(e) =>
-                      handleInputChange("societyName", e.target.value)
-                    }
-                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 placeholder-gray-500"
-                    placeholder="Enter your society name"
-                    required
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-
-              {/* Wing and Flat Number Row */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Wing
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Hash className="h-5 w-5 text-gray-400" />
-                    </div>
-                    <input
-                      type="text"
-                      value={formData.wing}
-                      onChange={(e) =>
-                        handleInputChange("wing", e.target.value)
-                      }
-                      className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 placeholder-gray-500"
-                      placeholder="A, B, C..."
-                      required
-                      disabled={loading}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Flat Number
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Home className="h-5 w-5 text-gray-400" />
-                    </div>
-                    <input
-                      type="text"
-                      value={formData.flatNumber}
-                      onChange={(e) =>
-                        handleInputChange("flatNumber", e.target.value)
-                      }
-                      className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 placeholder-gray-500"
-                      placeholder="101, 102..."
-                      required
-                      disabled={loading}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Family Members */}
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">
-                  Number of Family Members
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Users className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <input
-                    type="number"
-                    min="1"
-                    max="20"
-                    value={formData.familyMembers}
-                    onChange={(e) =>
-                      handleInputChange("familyMembers", e.target.value)
-                    }
-                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 placeholder-gray-500"
-                    placeholder="Enter number of members"
-                    required
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={loading}
-                className={`w-full flex justify-center items-center px-4 py-3 border border-transparent rounded-lg shadow-sm text-base font-medium text-white transition-all duration-200 ${
-                  loading
-                    ? "bg-gray-400 cursor-not-allowed"
-                    : "bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transform hover:scale-105"
-                }`}
-              >
-                {loading ? (
-                  <>
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                    Joining Society...
-                  </>
-                ) : (
-                  <>
-                    <Building className="h-5 w-5 mr-2" />
-                    Join Society
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
-
-          {/* Footer */}
-          <div className="bg-gray-50 px-8 py-4">
-            <p className="text-xs text-gray-500 text-center">
-              By joining, you agree to connect with your society community and
-              follow community guidelines.
+    <div className="flex min-h-screen bg-gray-50">
+      <ResidentSidebar
+        sidebarCollapsed={sidebarCollapsed}
+        setSidebarCollapsed={setSidebarCollapsed}
+        activeRoute={activeRoute}
+        handleCardClick={handleCardClick}
+      />
+      <div className="flex-1 p-4 sm:p-6 md:p-8">
+        <div className="max-w-md mx-auto">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="mx-auto h-16 w-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-4">
+              <Building className="h-8 w-8 text-white" />
+            </div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">
+              Join Your Society
+            </h2>
+            <p className="text-gray-600">
+              Connect with your community and neighbors
             </p>
           </div>
-        </div>
 
-        {/* Additional Info */}
-        <div className="mt-6 text-center">
-          <p className="text-sm text-gray-600">
-            Need help? Contact your society administrator
-          </p>
+          {/* Form Card */}
+          <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+            <div className="px-8 py-8">
+              {/* Error Display */}
+              {error && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-sm text-red-600">
+                    {error || "Failed to join society. Please try again."}
+                  </p>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Society Name */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Society Name
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <Building className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <input
+                      type="text"
+                      value={formData.societyName}
+                      onChange={(e) =>
+                        handleInputChange("societyName", e.target.value)
+                      }
+                      className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 placeholder-gray-500"
+                      placeholder="Enter your society name"
+                      required
+                      disabled={loading}
+                    />
+                  </div>
+                </div>
+
+                {/* Wing and Flat Number Row */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-gray-700">
+                      Wing
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Hash className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <input
+                        type="text"
+                        value={formData.wing}
+                        onChange={(e) =>
+                          handleInputChange("wing", e.target.value)
+                        }
+                        className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 placeholder-gray-500"
+                        placeholder="A, B, C..."
+                        required
+                        disabled={loading}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-gray-700">
+                      Flat Number
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Home className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <input
+                        type="text"
+                        value={formData.flatNumber}
+                        onChange={(e) =>
+                          handleInputChange("flatNumber", e.target.value)
+                        }
+                        className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 placeholder-gray-500"
+                        placeholder="101, 102..."
+                        required
+                        disabled={loading}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Family Members */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Number of Family Members
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <Users className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <input
+                      type="number"
+                      min="1"
+                      max="20"
+                      value={formData.familyMembers}
+                      onChange={(e) =>
+                        handleInputChange("familyMembers", e.target.value)
+                      }
+                      className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 placeholder-gray-500"
+                      placeholder="Enter number of members"
+                      required
+                      disabled={loading}
+                    />
+                  </div>
+                </div>
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className={`w-full flex justify-center items-center px-4 py-3 border border-transparent rounded-lg shadow-sm text-base font-medium text-white transition-all duration-200 ${
+                    loading
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transform hover:scale-105"
+                  }`}
+                >
+                  {loading ? (
+                    <>
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                      Joining Society...
+                    </>
+                  ) : (
+                    <>
+                      <Building className="h-5 w-5 mr-2" />
+                      Join Society
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+
+            {/* Footer */}
+            <div className="bg-gray-50 px-8 py-4">
+              <p className="text-xs text-gray-500 text-center">
+                By joining, you agree to connect with your society community and
+                follow community guidelines.
+              </p>
+            </div>
+          </div>
+
+          {/* Additional Info */}
+          <div className="mt-6 text-center">
+            <p className="text-sm text-gray-600">
+              Need help? Contact your society administrator
+            </p>
+          </div>
         </div>
       </div>
     </div>

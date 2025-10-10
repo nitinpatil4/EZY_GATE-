@@ -19,12 +19,11 @@ const ManagementCard = ({
     <div className="p-6">
       {/* Card Header */}
       <div className="flex items-start justify-between mb-4">
-        <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-md">
+        <div
+          className="w-12 h-12 rounded-xl flex items-center justify-center shadow-md"
+          style={{ backgroundColor: card.color || "#4F46E5" }}
+        >
           <div className="text-white">{card.icon}</div>
-        </div>
-        <div className="text-right">
-          <div className="text-2xl font-bold text-gray-900">{card.count}</div>
-          <div className="text-xs text-gray-500">{card.label}</div>
         </div>
       </div>
 
@@ -64,7 +63,10 @@ const ManagementCard = ({
 
       {/* Action Button */}
       <div className="mt-4">
-        <button className="w-full py-2.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-sm font-medium rounded-lg hover:from-indigo-600 hover:to-purple-700 transition-all duration-200 flex items-center justify-center space-x-2 shadow-md hover:shadow-lg">
+        <button
+          className="w-full py-2.5 text-white text-sm font-medium rounded-lg transition-all duration-200 flex items-center justify-center space-x-2 shadow-md hover:shadow-lg"
+          style={{ backgroundColor: card.color || "#4F46E5" }}
+        >
           <span>Manage</span>
           <ChevronDown className="w-4 h-4" />
         </button>

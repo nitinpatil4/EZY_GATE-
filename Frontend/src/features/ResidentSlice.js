@@ -26,6 +26,24 @@ export const createResidentProfile = createAsyncThunk(
   }
 );
 
+export const getResidentProfile = createAsyncThunk(
+  "resident/getResidentProfile",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await api.get(`${BASE_URL}/profile`, {
+        withCredentials: true,
+      });
+      console.log(res.data.residentProfile);
+
+      return res.data.residentProfile;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to fetch resident profile"
+      );
+    }
+  }
+);
+
 export const getVisitorRequests = createAsyncThunk(
   "resident/getVisitorRequests",
   async (_, { rejectWithValue }) => {
@@ -68,11 +86,13 @@ export const rejectVisitor = createAsyncThunk(
   }
 );
 
-export const viewPolls = createAsyncThunk(
-  "resident/viewPolls",
+export const getPolls = createAsyncThunk(
+  "resident/getPolls",
   async (_, { rejectWithValue }) => {
     try {
-      const res = await api.get(`${BASE_URL}/polls`);
+      const res = await api.get(`${BASE_URL}/getPolls`);
+      console.log(res.data.polls);
+
       return res.data.polls;
     } catch (err) {
       return rejectWithValue(
@@ -181,17 +201,33 @@ const residentProfileSlice = createSlice({
         state.error = action.payload;
       })
       // Handle viewPolls pending
-      .addCase(viewPolls.pending, (state) => {
+      .addCase(getPolls.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      // Handle viewPolls fulfilled
-      .addCase(viewPolls.fulfilled, (state, action) => {
+      // Handle getPolls fulfilled
+      .addCase(getPolls.fulfilled, (state, action) => {
         state.loading = false;
         state.polls = action.payload;
       })
-      // Handle viewPolls rejected
-      .addCase(viewPolls.rejected, (state, action) => {
+      // Handle getPolls rejected
+      .addCase(getPolls.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Handle getResidentProfile pending
+      .addCase(getResidentProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle getResidentProfile fulfilled
+      .addCase(getResidentProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.profile = action.payload;
+        state.error = null;
+      })
+      // Handle getResidentProfile rejected
+      .addCase(getResidentProfile.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
