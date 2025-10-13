@@ -1,39 +1,43 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../config/api";
+
 const BASE_URL = "/resident";
 
-// ====== Async Thunks ======
+// Helper to get role header from Redux state
+const getRoleHeader = (getState) => {
+  const role = getState().auth.role || "resident"; // fallback
+  return { "X-User-Type": role };
+};
 
+// ---------- Create Resident Profile ----------
 export const createResidentProfile = createAsyncThunk(
   "resident/createResidentProfile",
-  async (formData, { rejectWithValue }) => {
+  async (formData, { rejectWithValue, getState }) => {
     try {
-      console.log("create Resident Profile");
-
       const res = await api.post(`${BASE_URL}/join`, formData, {
         withCredentials: true,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getRoleHeader(getState),
+        },
       });
 
       return res.data.resident;
     } catch (err) {
-      console.log(
-        "create Resident Profile error:",
-        err.response?.data?.message
-      );
       return rejectWithValue(err.response?.data?.message || "Join failed");
     }
   }
 );
 
+// ---------- Get Resident Profile ----------
 export const getResidentProfile = createAsyncThunk(
   "resident/getResidentProfile",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
       const res = await api.get(`${BASE_URL}/profile`, {
         withCredentials: true,
+        headers: getRoleHeader(getState),
       });
-      console.log(res.data.residentProfile);
 
       return res.data.residentProfile;
     } catch (err) {
@@ -44,11 +48,15 @@ export const getResidentProfile = createAsyncThunk(
   }
 );
 
+// ---------- Visitor Requests ----------
 export const getVisitorRequests = createAsyncThunk(
   "resident/getVisitorRequests",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const res = await api.get(`${BASE_URL}/requests`);
+      const res = await api.get(`${BASE_URL}/requests`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return res.data.requests;
     } catch (err) {
       return rejectWithValue(
@@ -60,9 +68,12 @@ export const getVisitorRequests = createAsyncThunk(
 
 export const approveVisitor = createAsyncThunk(
   "resident/approveVisitor",
-  async (visitorId, { rejectWithValue }) => {
+  async (visitorId, { rejectWithValue, getState }) => {
     try {
-      const res = await api.put(`${BASE_URL}/approve/${visitorId}`);
+      const res = await api.put(`${BASE_URL}/approve/${visitorId}`, null, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return res.data.visitor;
     } catch (err) {
       return rejectWithValue(
@@ -74,9 +85,12 @@ export const approveVisitor = createAsyncThunk(
 
 export const rejectVisitor = createAsyncThunk(
   "resident/rejectVisitor",
-  async (visitorId, { rejectWithValue }) => {
+  async (visitorId, { rejectWithValue, getState }) => {
     try {
-      const res = await api.put(`${BASE_URL}/reject/${visitorId}`);
+      const res = await api.put(`${BASE_URL}/reject/${visitorId}`, null, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return res.data.visitor;
     } catch (err) {
       return rejectWithValue(
@@ -86,13 +100,15 @@ export const rejectVisitor = createAsyncThunk(
   }
 );
 
+// ---------- Polls ----------
 export const getPolls = createAsyncThunk(
   "resident/getPolls",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const res = await api.get(`${BASE_URL}/getPolls`);
-      console.log(res.data.polls);
-
+      const res = await api.get(`${BASE_URL}/getPolls`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return res.data.polls;
     } catch (err) {
       return rejectWithValue(
@@ -102,13 +118,15 @@ export const getPolls = createAsyncThunk(
   }
 );
 
+// ---------- Notices ----------
 export const getNotices = createAsyncThunk(
   "resident/getNotices",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const res = await api.get(`${BASE_URL}/getnotices`);
-      console.log(res.data.notices);
-
+      const res = await api.get(`${BASE_URL}/getnotices`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return res.data.notices;
     } catch (err) {
       return rejectWithValue(

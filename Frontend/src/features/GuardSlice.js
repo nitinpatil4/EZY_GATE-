@@ -3,30 +3,43 @@ import api from "../config/api";
 
 const BASE_URL = "/guard";
 
+// Helper to get role header from Redux state
+const getRoleHeader = (getState) => {
+  const role = getState().auth.role || "resident"; // fallback to resident
+  return { "X-User-Type": role };
+};
+
+// ---------- Create Guard Profile ----------
 export const createGuardProfile = createAsyncThunk(
   "guard/createGuardProfile",
-  async (formData, { rejectWithValue }) => {
+  async (formData, { rejectWithValue, getState }) => {
     try {
       const res = await api.post(`${BASE_URL}/joinSociety`, formData, {
         withCredentials: true,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getRoleHeader(getState),
+        },
       });
 
       return res.data.guard;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Failed to joinSociety"
+        err.response?.data?.message || "Failed to join society"
       );
     }
   }
 );
 
+// ---------- Get Resident Directory ----------
 export const getResidentDirectory = createAsyncThunk(
   "guard/getResidentDirectory",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const response = await api.get(`${BASE_URL}/getResidents`);
-      console.log(response.data);
+      const response = await api.get(`${BASE_URL}/getResidents`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
 
       return response.data;
     } catch (error) {
@@ -37,11 +50,20 @@ export const getResidentDirectory = createAsyncThunk(
   }
 );
 
+// ---------- Check In Visitor ----------
 export const checkInVisitor = createAsyncThunk(
   "guard/checkInVisitor",
-  async (visitorData, { rejectWithValue }) => {
+  async (visitorData, { rejectWithValue, getState }) => {
     try {
-      const response = await api.put(`${BASE_URL}/checkInVisitor`, visitorData);
+      const response = await api.put(
+        `${BASE_URL}/checkInVisitor`,
+        visitorData,
+        {
+          withCredentials: true,
+          headers: getRoleHeader(getState),
+        }
+      );
+
       return response.data;
     } catch (error) {
       return rejectWithValue(

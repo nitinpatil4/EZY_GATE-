@@ -3,27 +3,43 @@ import api from "../config/api";
 
 const BASE_URL = "/society-admin";
 
-// Admin apis
+// Helper to get role header (if needed)
+const getRoleHeader = (getState) => {
+  const role = getState()?.auth?.role || "society-admin"; // fallback
+  return { "X-User-Type": role };
+};
+
+// Admin APIs
 export const fetchSocietyByCode = createAsyncThunk(
   "society/fetchSocietyByCode",
-  async (code, { rejectWithValue }) => {
+  async (code, { rejectWithValue, getState }) => {
     try {
-      const res = await api.get(`/societies/${code}`);
+      const res = await api.get(`${BASE_URL}/societies/${code}`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return res.data; // society object
     } catch (err) {
-      return rejectWithValue("Invalid society code");
+      return rejectWithValue(
+        err.response?.data?.message || "Invalid society code"
+      );
     }
   }
 );
 
 export const fetchAllSocieties = createAsyncThunk(
   "society/fetchAllSocieties",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const res = await api.get("/societies");
+      const res = await api.get(`${BASE_URL}/societies`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return res.data; // array of societies
     } catch (err) {
-      return rejectWithValue("Failed to load societies");
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to load societies"
+      );
     }
   }
 );

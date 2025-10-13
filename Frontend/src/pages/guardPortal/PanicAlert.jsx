@@ -1,21 +1,9 @@
-// import React from "react";
-
-// const PanicAlert = () => {
-//   return (
-//     <div>
-//       <h1>Panic Alert/Emergency Page</h1>
-//       <p>Handle emergency situations and panic alerts here.</p>
-//     </div>
-//   );
-// };
-
-// export default PanicAlert;
-
-
-import React from "react";
+import React, { useState } from "react";
 import { AlertTriangle, CheckCircle, PhoneCall, MapPin } from "lucide-react";
+import GuardSidebar from "./GuardSidebar";
 
 const PanicAlert = () => {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const alerts = [
     {
       id: 1,
@@ -43,87 +31,96 @@ const PanicAlert = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 px-6 flex justify-center">
-      <div className="w-full max-w-7xl bg-white shadow-lg rounded-2xl border border-gray-200 overflow-hidden">
-        {/* Header */}
-        <div className="px-8 py-6 border-b border-gray-200 bg-gray-50">
-          <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-3">
-            <AlertTriangle size={28} className="text-red-600" />
-            Panic Alert / Emergency
-          </h1>
-          <p className="text-gray-600 mt-1">
-            Guards can monitor and respond to emergency alerts raised by residents.
-          </p>
-        </div>
-
-        {/* Main Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-8">
-          {/* Left Section - Active Alerts */}
-          <div className="lg:col-span-2">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
-              Active & Recent Alerts
-            </h2>
-            <div className="space-y-4">
-              {alerts.map((alert) => (
-                <div
-                  key={alert.id}
-                  className="p-5 bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition"
-                >
-                  <div className="flex justify-between items-center">
-                    <h3 className="text-lg font-bold text-gray-800">
-                      {alert.resident} <span className="text-gray-500">({alert.flat})</span>
-                    </h3>
-                    <span
-                      className={`px-3 py-1 rounded-full text-sm font-medium ${
-                        alert.status === "Active"
-                          ? "bg-red-100 text-red-700"
-                          : "bg-emerald-100 text-emerald-700"
-                      }`}
-                    >
-                      {alert.status}
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1 flex items-center gap-2">
-                    <MapPin size={16} className="text-blue-500" /> {alert.location}
-                  </p>
-                  <p className="text-sm text-gray-500 mt-1">⏱ {alert.time}</p>
-
-                  {/* Actions */}
-                  {alert.status === "Active" && (
-                    <div className="mt-4 flex gap-3">
-                      <button className="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm flex items-center gap-2">
-                        <CheckCircle size={16} /> Mark as Resolved
-                      </button>
-                      <button className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center gap-2">
-                        <PhoneCall size={16} /> Call Resident
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+    <div className="min-h-screen bg-gray-50 flex">
+      <GuardSidebar
+        sidebarCollapsed={sidebarCollapsed}
+        setSidebarCollapsed={setSidebarCollapsed}
+      />
+      <div className="flex-1 overflow-auto p-6">
+        <div className="w-full max-w-7xl bg-white shadow-lg rounded-2xl border border-gray-200 overflow-hidden">
+          {/* Header */}
+          <div className="px-8 py-6 border-b border-gray-200 bg-gray-50">
+            <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-3">
+              <AlertTriangle size={28} className="text-red-600" />
+              Panic Alert / Emergency
+            </h1>
+            <p className="text-gray-600 mt-1">
+              Guards can monitor and respond to emergency alerts raised by
+              residents.
+            </p>
           </div>
 
-          {/* Right Section - Emergency Contacts */}
-          <div>
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
-              Emergency Contacts
-            </h2>
-            <div className="space-y-3">
-              {emergencyContacts.map((c) => (
-                <div
-                  key={c.id}
-                  className="p-4 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-between hover:bg-gray-100 transition"
-                >
-                  <div>
-                    <p className="font-medium text-gray-800">{c.name}</p>
-                    <p className="text-sm text-gray-600">{c.phone}</p>
+          {/* Main Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-8">
+            {/* Left Section - Active Alerts */}
+            <div className="lg:col-span-2">
+              <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                Active & Recent Alerts
+              </h2>
+              <div className="space-y-4">
+                {alerts.map((alert) => (
+                  <div
+                    key={alert.id}
+                    className="p-5 bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition"
+                  >
+                    <div className="flex justify-between items-center">
+                      <h3 className="text-lg font-bold text-gray-800">
+                        {alert.resident}{" "}
+                        <span className="text-gray-500">({alert.flat})</span>
+                      </h3>
+                      <span
+                        className={`px-3 py-1 rounded-full text-sm font-medium ${
+                          alert.status === "Active"
+                            ? "bg-red-100 text-red-700"
+                            : "bg-emerald-100 text-emerald-700"
+                        }`}
+                      >
+                        {alert.status}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600 mt-1 flex items-center gap-2">
+                      <MapPin size={16} className="text-blue-500" />{" "}
+                      {alert.location}
+                    </p>
+                    <p className="text-sm text-gray-500 mt-1">⏱ {alert.time}</p>
+
+                    {/* Actions */}
+                    {alert.status === "Active" && (
+                      <div className="mt-4 flex gap-3">
+                        <button className="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm flex items-center gap-2">
+                          <CheckCircle size={16} /> Mark as Resolved
+                        </button>
+                        <button className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                          <PhoneCall size={16} /> Call Resident
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  <button className="px-3 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-sm flex items-center gap-1 text-sm">
-                    <PhoneCall size={14} /> Call
-                  </button>
-                </div>
-              ))}
+                ))}
+              </div>
+            </div>
+
+            {/* Right Section - Emergency Contacts */}
+            <div>
+              <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                Emergency Contacts
+              </h2>
+              <div className="space-y-3">
+                {emergencyContacts.map((c) => (
+                  <div
+                    key={c.id}
+                    className="p-4 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-between hover:bg-gray-100 transition"
+                  >
+                    <div>
+                      <p className="font-medium text-gray-800">{c.name}</p>
+                      <p className="text-sm text-gray-600">{c.phone}</p>
+                    </div>
+                    <button className="px-3 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-sm flex items-center gap-1 text-sm">
+                      <PhoneCall size={14} /> Call
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

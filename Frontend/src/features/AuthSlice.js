@@ -5,34 +5,49 @@ const BASE_URL = "/users";
 
 // ====== Async Thunks ======
 
+// Helper function to get the role header from current state
+const getRoleHeader = (getState) => {
+  const role = getState().auth.role || "resident"; // default to resident if not set
+  return { "X-User-Type": role };
+};
+
+// ---------- Signup ----------
 export const signupUser = createAsyncThunk(
   "auth/signupUser",
-  async (formData, { rejectWithValue }) => {
+  async (formData, { rejectWithValue, getState }) => {
     try {
       const res = await api.post(`${BASE_URL}/signup`, formData, {
         withCredentials: true,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getRoleHeader(getState),
+        },
       });
 
-      return res.data.user; // token is stored in HTTP-only cookies
+      return res.data.user; // token stored in HTTP-only cookie
     } catch (err) {
-      console.log("Error in Signup API call ");
-      console.log(err);
-
       return rejectWithValue(err.response?.data?.message || "Signup failed");
     }
   }
 );
 
+// ---------- Login ----------
 export const loginUser = createAsyncThunk(
   "auth/loginUser",
-  async (credentials, { rejectWithValue }) => {
+  async (credentials, { rejectWithValue, getState }) => {
     try {
       const { email, password } = credentials;
-      const res = await api.post(`${BASE_URL}/login`, {
-        email: email,
-        password,
-      });
+      const res = await api.post(
+        `${BASE_URL}/login`,
+        { email, password },
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json",
+            ...getRoleHeader(getState),
+          },
+        }
+      );
       return res.data.user;
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || "Login failed");
@@ -40,11 +55,15 @@ export const loginUser = createAsyncThunk(
   }
 );
 
+// ---------- Logout ----------
 export const logoutUser = createAsyncThunk(
   "auth/logoutUser",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      await api.post(`${BASE_URL}/logout`);
+      await api.post(`${BASE_URL}/logout`, null, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return true;
     } catch (err) {
       return rejectWithValue("Logout failed");
@@ -52,11 +71,15 @@ export const logoutUser = createAsyncThunk(
   }
 );
 
+// ---------- Fetch Current User ----------
 export const fetchCurrentUser = createAsyncThunk(
   "auth/fetchCurrentUser",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const res = await api.get(`${BASE_URL}/profile`);
+      const res = await api.get(`${BASE_URL}/profile`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return res.data.data.user;
     } catch (err) {
       return rejectWithValue("Not logged in");
@@ -64,11 +87,19 @@ export const fetchCurrentUser = createAsyncThunk(
   }
 );
 
+// ---------- Check Email ----------
 export const checkEmail = createAsyncThunk(
   "auth/checkEmail",
-  async (email, { rejectWithValue }) => {
+  async (email, { rejectWithValue, getState }) => {
     try {
-      const res = await api.post(`${BASE_URL}/check-email`, { email });
+      const res = await api.post(
+        `${BASE_URL}/check-email`,
+        { email },
+        {
+          withCredentials: true,
+          headers: getRoleHeader(getState),
+        }
+      );
       return res.data;
     } catch (err) {
       return rejectWithValue(
@@ -78,14 +109,19 @@ export const checkEmail = createAsyncThunk(
   }
 );
 
+// ---------- Verify Security Answer ----------
 export const verifySecurityAnswer = createAsyncThunk(
   "auth/verifySecurityAnswer",
-  async ({ email, answer }, { rejectWithValue }) => {
+  async ({ email, answer }, { rejectWithValue, getState }) => {
     try {
-      const res = await api.post(`${BASE_URL}/verify-security-answer`, {
-        email,
-        answer,
-      });
+      const res = await api.post(
+        `${BASE_URL}/verify-security-answer`,
+        { email, answer },
+        {
+          withCredentials: true,
+          headers: getRoleHeader(getState),
+        }
+      );
       return res.data;
     } catch (err) {
       return rejectWithValue(
@@ -95,15 +131,19 @@ export const verifySecurityAnswer = createAsyncThunk(
   }
 );
 
+// ---------- Reset Password ----------
 export const resetPassword = createAsyncThunk(
   "auth/resetPassword",
-  async ({ email, newPassword, resetToken }, { rejectWithValue }) => {
+  async ({ email, newPassword, resetToken }, { rejectWithValue, getState }) => {
     try {
-      const res = await api.post(`${BASE_URL}/reset-password`, {
-        email,
-        newPassword,
-        resetToken,
-      });
+      const res = await api.post(
+        `${BASE_URL}/reset-password`,
+        { email, newPassword, resetToken },
+        {
+          withCredentials: true,
+          headers: getRoleHeader(getState),
+        }
+      );
       return res.data;
     } catch (err) {
       return rejectWithValue(
@@ -113,13 +153,17 @@ export const resetPassword = createAsyncThunk(
   }
 );
 
+// ---------- Update Profile ----------
 export const updateProfile = createAsyncThunk(
   "auth/updateProfile",
-  async (profileData, { rejectWithValue }) => {
+  async (profileData, { rejectWithValue, getState }) => {
     try {
       const { emailOrPhone, ...rest } = profileData;
       const updatedProfileData = { email: emailOrPhone, ...rest };
-      const res = await api.put(`${BASE_URL}/profile`, updatedProfileData);
+      const res = await api.put(`${BASE_URL}/profile`, updatedProfileData, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return res.data.data.user;
     } catch (err) {
       return rejectWithValue(
@@ -148,13 +192,14 @@ const authSlice = createSlice({
   reducers: {
     setUser: (state, action) => {
       state.user = action.payload;
+      state.role = action.payload?.role || null;
+    },
+    setRole: (state, action) => {
+      state.role = action.payload; // Allows manually setting role if needed
     },
   },
   extraReducers: (builder) => {
-    // Shared reducer for login & signup
     const handleAuthSuccess = (state, action) => {
-      console.log(action.payload);
-
       state.isLoading = false;
       state.user = action.payload;
       state.societyId = action.payload.society;
@@ -173,7 +218,6 @@ const authSlice = createSlice({
         state.isError = true;
         state.errorMessage = action.payload;
       })
-
       // LOGIN
       .addCase(loginUser.pending, (state) => {
         state.isLoading = true;
@@ -184,7 +228,6 @@ const authSlice = createSlice({
         state.isError = true;
         state.errorMessage = action.payload;
       })
-
       // LOGOUT
       .addCase(logoutUser.fulfilled, (state) => {
         state.user = null;
@@ -195,7 +238,6 @@ const authSlice = createSlice({
         state.isError = true;
         state.errorMessage = action.payload;
       })
-
       // FETCH CURRENT USER
       .addCase(fetchCurrentUser.pending, (state) => {
         state.isLoading = true;
@@ -210,7 +252,6 @@ const authSlice = createSlice({
         state.user = null;
         state.role = null;
       })
-
       // CHECK EMAIL
       .addCase(checkEmail.pending, (state) => {
         state.isLoading = true;
@@ -224,7 +265,6 @@ const authSlice = createSlice({
         state.isError = true;
         state.errorMessage = action.payload;
       })
-
       // VERIFY SECURITY ANSWER
       .addCase(verifySecurityAnswer.pending, (state) => {
         state.isLoading = true;
@@ -238,7 +278,6 @@ const authSlice = createSlice({
         state.isError = true;
         state.errorMessage = action.payload;
       })
-
       // RESET PASSWORD
       .addCase(resetPassword.pending, (state) => {
         state.isLoading = true;
@@ -253,7 +292,6 @@ const authSlice = createSlice({
         state.isError = true;
         state.errorMessage = action.payload;
       })
-
       // UPDATE PROFILE
       .addCase(updateProfile.pending, (state) => {
         state.isLoading = true;
@@ -270,5 +308,6 @@ const authSlice = createSlice({
       });
   },
 });
-export const { setUser } = authSlice.actions;
+
+export const { setUser, setRole } = authSlice.actions;
 export default authSlice.reducer;

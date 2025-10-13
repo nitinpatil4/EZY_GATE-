@@ -1,20 +1,27 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { setUser } from "./AuthSlice";
 import api from "../config/api";
-import { act } from "react";
 
 const BASE_URL = "/society-admin";
+
+// Helper to get role header from Redux state
+const getRoleHeader = (getState) => {
+  const role = getState().auth.role || "society-admin"; // fallback role
+  return { "X-User-Type": role };
+};
 
 // ---------------- Thunks ----------------
 export const createSociety = createAsyncThunk(
   "societyAdmin/createSociety",
-  async (formData, { dispatch, rejectWithValue }) => {
+  async (formData, { dispatch, rejectWithValue, getState }) => {
     try {
-      const res = await api.post(`${BASE_URL}/create-society`, formData);
-      const { user } = res.data.data; //Axios wraps it in the data object
+      const res = await api.post(`${BASE_URL}/create-society`, formData, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
+      const { user } = res.data.data;
 
       await dispatch(setUser(user));
-
       return res.data.data;
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || "Creation failed");
@@ -24,85 +31,123 @@ export const createSociety = createAsyncThunk(
 
 export const publishNotice = createAsyncThunk(
   "societyAdmin/publishNotice",
-  async (noticeData, { rejectWithValue }) => {
+  async (noticeData, { rejectWithValue, getState }) => {
     try {
-      const response = await api.post(`${BASE_URL}/publish-notice`, noticeData);
+      const response = await api.post(
+        `${BASE_URL}/publish-notice`,
+        noticeData,
+        {
+          withCredentials: true,
+          headers: getRoleHeader(getState),
+        }
+      );
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to publish notice"
+      );
     }
   }
 );
 
 export const getNotices = createAsyncThunk(
   "societyAdmin/getNotices",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const response = await api.get(`${BASE_URL}/getNotices`);
+      const response = await api.get(`${BASE_URL}/getNotices`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch notices"
+      );
     }
   }
 );
 
 export const getResidentDirectory = createAsyncThunk(
   "societyAdmin/getResidentDirectory",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const response = await api.get(`${BASE_URL}/getResidentDirectory`);
+      const response = await api.get(`${BASE_URL}/getResidentDirectory`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch resident directory"
+      );
     }
   }
 );
 
 export const publishPoll = createAsyncThunk(
   "societyAdmin/publishPoll",
-  async (pollData, { rejectWithValue }) => {
+  async (pollData, { rejectWithValue, getState }) => {
     try {
-      const response = await api.post(`${BASE_URL}/publish-poll`, pollData);
+      const response = await api.post(`${BASE_URL}/publish-poll`, pollData, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to publish poll"
+      );
     }
   }
 );
 
 export const getPolls = createAsyncThunk(
   "societyAdmin/getPolls",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const response = await api.get(`${BASE_URL}/getPolls`);
+      const response = await api.get(`${BASE_URL}/getPolls`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch polls"
+      );
     }
   }
 );
 
 export const getGuardDirectory = createAsyncThunk(
   "societyAdmin/getGuardDirectory",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const response = await api.get(`${BASE_URL}/getGuardDirectory`);
-
+      const response = await api.get(`${BASE_URL}/getGuardDirectory`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch guard directory"
+      );
     }
   }
 );
 
 export const getVisitorDirectory = createAsyncThunk(
   "societyAdmin/getVisitorDirectory",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
-      const response = await api.get(`${BASE_URL}/getVisitorDirectory`);
+      const response = await api.get(`${BASE_URL}/getVisitorDirectory`, {
+        withCredentials: true,
+        headers: getRoleHeader(getState),
+      });
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch visitor directory"
+      );
     }
   }
 );
