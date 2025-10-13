@@ -1,6 +1,6 @@
 import React from "react";
 import { ChevronDown } from "lucide-react";
-import SidebarCardItem from "./sa-dashboard/SidebarCardItem";
+import SidebarCardItem from "./SidebarCardItem";
 
 const Sidebar = ({
   sidebarCollapsed,

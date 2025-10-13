@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { publishPoll, getPolls } from "../../features/SocietyAdminSlice";
+import SocietyAdminSidebar from "./SocietyAdminSidebar";
 
 const PollsSurveys = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -49,8 +50,9 @@ const PollsSurveys = () => {
   };
 
   return (
-    <>
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8">
+    <div className="flex">
+      <SocietyAdminSidebar />
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8 flex-grow">
         <div className="w-full max-w-6xl bg-white rounded-xl shadow-md p-6 md:p-8">
           {/* Title */}
           <h1 className="text-3xl font-bold text-gray-800">Polls</h1>
@@ -195,7 +197,7 @@ const PollsSurveys = () => {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 

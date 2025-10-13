@@ -61,8 +61,8 @@ const AppRoutes = () => {
       <Route path="/sa-financial-summary" element={<FinancialSummary />} />
       <Route path="/sa-occupancy-tracker" element={<OccupancyTracker />} />
       <Route path="/sa-create-notices" element={<CreatePublishNotices />} />
-      <Route path="/sa-view-notices" element={<ViewNotices />} />
-      <Route path="/sa-maintenance" element={<MaintenanceRequest />} />
+      <Route path="/sa-notices" element={<ViewNotices />} />
+      <Route path="/sa-maintenance-requests" element={<MaintenanceRequest />} />
       <Route path="/sa-polls-surveys" element={<PollsSurveys />} />
 
       {/* Resident */}

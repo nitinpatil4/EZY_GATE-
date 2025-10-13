@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { User, Home, Phone, DoorOpen, Bell, Settings } from "lucide-react";
-import ManagementCard from "../../components/sa-dashboard/ManagementCard";
+import ManagementCard from "../../components/ManagementCard";
 import ResidentSidebar from "./ResidentSidebar";
 import { useNavigate } from "react-router";
 
@@ -51,6 +51,18 @@ const ResidentDashboard = () => {
       status: "active",
       trend: "+1",
       trendDirection: "up",
+    },
+    {
+      title: "Visitor Log Management",
+      description: "Manage visitor entries and logs",
+      icon: <Phone className="w-6 h-6" />,
+      color: "#FA8072",
+      count: "0",
+      label: "Logs",
+      route: "/r-visitor-log",
+      status: "active",
+      trend: "+0%",
+      trendDirection: "neutral",
     },
   ];
 

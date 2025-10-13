@@ -13,18 +13,15 @@ import {
   Clock,
 } from "lucide-react";
 
-import ManagementCard from "../../components/sa-dashboard/ManagementCard";
-import SidebarCardItem from "../../components/sa-dashboard/SidebarCardItem";
+import ManagementCard from "../../components/ManagementCard";
 import { useNavigate } from "react-router";
+import SocietyAdminSidebar from "./SocietyAdminSidebar";
 
 const SocietyAdminDashboard = () => {
   const [activeCard, setActiveCard] = useState(null);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [activeRoute, setActiveRoute] = useState("");
   const navigate = useNavigate();
 
   const handleCardClick = (route) => {
-    setActiveRoute(route);
     navigate(route);
   };
 
@@ -121,45 +118,7 @@ const SocietyAdminDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex">
-      {/* Sidebar */}
-      <div
-        className={`bg-white shadow-xl transition-all duration-300 ${
-          sidebarCollapsed ? "w-16" : "w-64"
-        }`}
-      >
-        <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-          {!sidebarCollapsed && (
-            <div>
-              <h2 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                EzyGate
-              </h2>
-              <p className="text-sm text-gray-600 mt-1">Management Portal</p>
-            </div>
-          )}
-          <button
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-          >
-            <ChevronDown
-              className={`w-5 h-5 text-gray-600 transition-transform ${
-                sidebarCollapsed ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-        </div>
-        <nav className="p-4 space-y-2">
-          {cards.map((card, index) => (
-            <SidebarCardItem
-              key={index}
-              card={card}
-              isActive={activeRoute === card.route}
-              onClick={handleCardClick}
-              sidebarCollapsed={sidebarCollapsed}
-            />
-          ))}
-        </nav>
-      </div>
-
+      <SocietyAdminSidebar />
       {/* Main Content */}
       <div className="flex-1 overflow-auto">
         {/* Header */}

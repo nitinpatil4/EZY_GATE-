@@ -18,6 +18,7 @@ import {
   CheckCircle,
   XCircle,
 } from "lucide-react";
+import SocietyAdminSidebar from "./SocietyAdminSidebar";
 
 const VisitorsDirectory = () => {
   const dispatch = useDispatch();
@@ -118,8 +119,9 @@ const VisitorsDirectory = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-6">
+    <div className="flex min-h-screen bg-gray-50">
+      <SocietyAdminSidebar />
+      <div className="p-6 flex-grow">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
           <div>

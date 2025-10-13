@@ -102,10 +102,27 @@ export const getPolls = createAsyncThunk(
   }
 );
 
+export const getNotices = createAsyncThunk(
+  "resident/getNotices",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await api.get(`${BASE_URL}/getnotices`);
+      console.log(res.data.notices);
+
+      return res.data.notices;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to fetch notices"
+      );
+    }
+  }
+);
+
 const initialState = {
   profile: null,
   visitorRequests: [],
   polls: [],
+  notices: [],
   loading: false,
   error: null,
 };
@@ -212,6 +229,21 @@ const residentProfileSlice = createSlice({
       })
       // Handle getPolls rejected
       .addCase(getPolls.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Handle getNotices pending
+      .addCase(getNotices.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle getNotices fulfilled
+      .addCase(getNotices.fulfilled, (state, action) => {
+        state.loading = false;
+        state.notices = action.payload;
+      })
+      // Handle getNotices rejected
+      .addCase(getNotices.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })

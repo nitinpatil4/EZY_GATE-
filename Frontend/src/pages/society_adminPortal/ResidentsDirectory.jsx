@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Search, Plus, Edit, Trash2, Eye } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { getResidentDirectory } from "../../features/SocietyAdminSlice";
+import SocietyAdminSidebar from "./SocietyAdminSidebar";
 
 const ResidentsDirectory = () => {
   const dispatch = useDispatch();
@@ -33,8 +34,9 @@ const ResidentsDirectory = () => {
   const uniqueWings = [...new Set(safeResidents.map((r) => r.wing))];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-6">
+    <div className="flex min-h-screen bg-gray-50">
+      <SocietyAdminSidebar />
+      <div className="p-6 flex-grow">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
           <div>
