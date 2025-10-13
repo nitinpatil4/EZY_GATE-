@@ -11,20 +11,23 @@ const generateToken = (userId) => {
   });
 };
 
-// Helper function to generate reset token
+// Generate reset token (password reset)
 const generateResetToken = (userId) => {
   return jwt.sign({ userId, type: "reset" }, process.env.JWT_SECRET, {
-    expiresIn: "15m", // 15 minutes for security
+    expiresIn: "15m",
   });
 };
 
-// Signup controller
+// =======================
+// Controllers
+// =======================
+
+// ---------- Signup ----------
 const signup = async (req, res) => {
   try {
     const { name, email, password, securityQuestion, securityAnswer, role } =
       req.body;
 
-    // Validate required fields
     if (!name || !email || !password || !securityQuestion || !securityAnswer) {
       return res.status(400).json({
         success: false,
@@ -33,26 +36,21 @@ const signup = async (req, res) => {
       });
     }
 
-    // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({
         success: false,
-        message: "User with this email/phone already exists",
+        message: "User with this email already exists",
       });
     }
 
-    // Hash password
     const saltRounds = 12;
     const hashedPassword = await bcrypt.hash(password, saltRounds);
-
-    // Hash security answer
     const hashedSecurityAnswer = await bcrypt.hash(
       securityAnswer.toLowerCase().trim(),
       saltRounds
     );
 
-    // Create new user
     const newUser = new User({
       name,
       email,
@@ -64,18 +62,18 @@ const signup = async (req, res) => {
 
     await newUser.save();
 
-    // Generate token
     const token = generateToken(newUser._id);
 
-    // Set token in HTTP-only cookie
-    res.cookie("token", token, {
+    // 👉 Cookie name based on role
+    const cookieName = `${newUser.role}_token`;
+
+    res.cookie(cookieName, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      maxAge: 7 * 24 * 60 * 60 * 1000,
       sameSite: "strict",
     });
 
-    // Return user data (without password and security answer)
     const userResponse = {
       id: newUser._id,
       name: newUser.name,
@@ -83,8 +81,6 @@ const signup = async (req, res) => {
       role: newUser.role,
       createdAt: newUser.createdAt,
     };
-
-    console.log(userResponse);
 
     res.status(201).json({
       success: true,
@@ -101,12 +97,11 @@ const signup = async (req, res) => {
   }
 };
 
-// Login controller
+// ---------- Login ----------
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Validate required fields
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -114,7 +109,6 @@ const login = async (req, res) => {
       });
     }
 
-    // Find user by email/phone
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(401).json({
@@ -123,7 +117,6 @@ const login = async (req, res) => {
       });
     }
 
-    // Check password
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -132,18 +125,18 @@ const login = async (req, res) => {
       });
     }
 
-    // Generate token
     const token = generateToken(user._id);
 
-    // Set token in HTTP-only cookie
-    res.cookie("token", token, {
+    // 👉 Role-specific cookie name
+    const cookieName = `${user.role}_token`;
+
+    res.cookie(cookieName, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      maxAge: 7 * 24 * 60 * 60 * 1000,
       sameSite: "strict",
     });
 
-    // Prepare user response (without password)
     const userResponse = {
       id: user._id,
       name: user.name,
@@ -166,6 +159,23 @@ const login = async (req, res) => {
       error: error.message,
     });
   }
+};
+
+// ---------- Logout ----------
+const logout = (req, res) => {
+  // Optional: clear all possible role cookies at once
+  const roles = ["admin", "manager", "resident"];
+
+  roles.forEach((r) => {
+    res.cookie(`${r}_token`, "", {
+      httpOnly: true,
+      expires: new Date(0),
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+    });
+  });
+
+  res.status(200).json({ success: true, message: "Logged out successfully" });
 };
 
 // Check email and return security question
@@ -317,17 +327,6 @@ const resetPassword = async (req, res) => {
       error: error.message,
     });
   }
-};
-
-// Logout controller
-const logout = (req, res) => {
-  res.cookie("token", "", {
-    httpOnly: true,
-    expires: new Date(0),
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-  });
-  res.status(200).json({ success: true, message: "Logged out successfully" });
 };
 
 module.exports = {

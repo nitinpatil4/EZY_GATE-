@@ -18,10 +18,10 @@ connectDB();
 // Middleware - CORS must be configured BEFORE other middleware
 app.use(
   cors({
-    origin: "http://localhost:5173", // ✅ Allow your frontend
-    credentials: true, // ✅ Allow cookies
+    origin: "http://localhost:5173", // your frontend URL
+    credentials: true, // allow cookies
+    allowedHeaders: ["Content-Type", "Authorization", "X-User-Type"], // allow custom headers
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
