@@ -280,7 +280,7 @@ const getNotices = async (req, res) => {
     res.status(200).json({
       success: true,
       count: notices.length,
-      data: notices,
+      notices,
     });
   } catch (error) {
     console.error("Error fetching notices:", error);
