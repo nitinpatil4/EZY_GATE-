@@ -5,7 +5,8 @@ const User = require("../models/user.model");
 const auth = async (req, res, next) => {
   try {
     // 1️⃣ Get role info from frontend header
-    const userType = req.headers["x-user-type"]; // "admin" | "manager" | "resident"
+    const userType = req.headers["x-user-type"];
+
     if (!userType) {
       return res.status(400).json({
         success: false,

@@ -59,10 +59,9 @@ const getVisitorRequests = async (req, res) => {
     }
 
     const requests = await Visitor.find({
-      residentName: residentProfile.name,
       flatNumber: residentProfile.flatNumber,
       wing: residentProfile.wing,
-    }).sort({ createdAt: -1 }); // newest first
+    }).sort({ createdAt: -1 });
 
     if (requests.length === 0) {
       return res.status(404).json({

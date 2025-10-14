@@ -18,7 +18,7 @@ router.get("/profile", getResidentProfile);
 //Visitor logs
 router.get("/requests", getVisitorRequests);
 router.put("/approve/:visitorId", approveVisitor);
-router.put("/reject", rejectVisitor);
+router.put("/reject/:visitorId", rejectVisitor);
 
 //Polls
 router.post("/vote/:pollId", votePoll);

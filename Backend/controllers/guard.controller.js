@@ -75,8 +75,10 @@ const checkInVisitor = async (req, res) => {
 
 const getResidentDirectory = async (req, res) => {
   const guardId = req.userId;
+
   try {
-    const guardProfile = await GuardProfile.findById({ guardId });
+    const guardProfile = await GuardProfile.findOne({ guard: guardId });
+
     const societyId = guardProfile.society;
     const residents = await ResidentProfile.find({ society: societyId });
 

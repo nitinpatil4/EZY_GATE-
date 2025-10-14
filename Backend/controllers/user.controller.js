@@ -2,7 +2,6 @@ const User = require("../models/user.model");
 const Society = require("../models/society.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { use } = require("../routes/guard.routes");
 
 // Helper function to generate JWT token
 const generateToken = (userId) => {
@@ -164,7 +163,7 @@ const login = async (req, res) => {
 // ---------- Logout ----------
 const logout = (req, res) => {
   // Optional: clear all possible role cookies at once
-  const roles = ["admin", "manager", "resident"];
+  const roles = ["admin", "guard", "resident"];
 
   roles.forEach((r) => {
     res.cookie(`${r}_token`, "", {

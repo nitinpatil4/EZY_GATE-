@@ -209,7 +209,6 @@ const getResidentDirectory = async (req, res) => {
   const societyAdminId = req.userId;
 
   try {
-    // Find society admin profile
     const societyAdmin = await SocietyAdminProfile.findOne({
       societyAdmin: societyAdminId,
     });
