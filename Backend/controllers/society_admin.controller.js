@@ -184,7 +184,7 @@ const publishPoll = async (req, res) => {
       error: error.message,
     });
   }
-};
+};  
 
 const getPolls = async (req, res) => {
   const societyAdminId = req.userId;

@@ -34,7 +34,7 @@ app.use("/api/users", userRoutes);
 
 //Society Admin Routes
 app.use(
-  "/api/society-admin",
+  "/api/society_admin",
   auth,
   authorize("society_admin"),
   societyAdminRoutes

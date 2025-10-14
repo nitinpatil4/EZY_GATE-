@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { setUser } from "./AuthSlice";
 import api from "../config/api";
 
-const BASE_URL = "/society-admin";
+const BASE_URL = "/society_admin";
 
 // ---------------- Thunks ----------------
 export const createSociety = createAsyncThunk(
@@ -11,7 +11,7 @@ export const createSociety = createAsyncThunk(
     try {
       const res = await api.post(`${BASE_URL}/create-society`, formData, {
         withCredentials: true,
-        headers: { "X-User-Type": "society-admin" },
+        headers: { "X-User-Type": "society_admin" },
       });
       const { user } = res.data.data;
 
@@ -32,7 +32,7 @@ export const publishNotice = createAsyncThunk(
         noticeData,
         {
           withCredentials: true,
-          headers: { "X-User-Type": "society-admin" },
+          headers: { "X-User-Type": "society_admin" },
         }
       );
       return response.data;
@@ -50,7 +50,7 @@ export const getNotices = createAsyncThunk(
     try {
       const response = await api.get(`${BASE_URL}/getNotices`, {
         withCredentials: true,
-        headers: { "X-User-Type": "society-admin" },
+        headers: { "X-User-Type": "society_admin" },
       });
       return response.data;
     } catch (error) {
@@ -67,7 +67,7 @@ export const getResidentDirectory = createAsyncThunk(
     try {
       const response = await api.get(`${BASE_URL}/getResidentDirectory`, {
         withCredentials: true,
-        headers: { "X-User-Type": "society-admin" },
+        headers: { "X-User-Type": "society_admin" },
       });
       return response.data;
     } catch (error) {
@@ -84,7 +84,7 @@ export const publishPoll = createAsyncThunk(
     try {
       const response = await api.post(`${BASE_URL}/publish-poll`, pollData, {
         withCredentials: true,
-        headers: { "X-User-Type": "society-admin" },
+        headers: { "X-User-Type": "society_admin" },
       });
       return response.data;
     } catch (error) {
@@ -101,8 +101,11 @@ export const getPolls = createAsyncThunk(
     try {
       const response = await api.get(`${BASE_URL}/getPolls`, {
         withCredentials: true,
-        headers: { "X-User-Type": "society-admin" },
+        headers: { "X-User-Type": "society_admin" },
       });
+
+      console.log("poll");
+
       return response.data;
     } catch (error) {
       return rejectWithValue(
@@ -118,7 +121,7 @@ export const getGuardDirectory = createAsyncThunk(
     try {
       const response = await api.get(`${BASE_URL}/getGuardDirectory`, {
         withCredentials: true,
-        headers: { "X-User-Type": "society-admin" },
+        headers: { "X-User-Type": "society_admin" },
       });
       return response.data;
     } catch (error) {
@@ -135,7 +138,7 @@ export const getVisitorDirectory = createAsyncThunk(
     try {
       const response = await api.get(`${BASE_URL}/getVisitorDirectory`, {
         withCredentials: true,
-        headers: { "X-User-Type": "society-admin" },
+        headers: { "X-User-Type": "society_admin" },
       });
       return response.data;
     } catch (error) {
