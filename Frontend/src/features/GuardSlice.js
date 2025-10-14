@@ -3,12 +3,6 @@ import api from "../config/api";
 
 const BASE_URL = "/guard";
 
-// Helper to get role header from Redux state
-const getRoleHeader = (getState) => {
-  const role = getState().auth.role || "resident"; // fallback to resident
-  return { "X-User-Type": role };
-};
-
 // ---------- Create Guard Profile ----------
 export const createGuardProfile = createAsyncThunk(
   "guard/createGuardProfile",
@@ -18,7 +12,7 @@ export const createGuardProfile = createAsyncThunk(
         withCredentials: true,
         headers: {
           "Content-Type": "application/json",
-          ...getRoleHeader(getState),
+          "X-User-Type": "guard",
         },
       });
 
@@ -38,7 +32,7 @@ export const getResidentDirectory = createAsyncThunk(
     try {
       const response = await api.get(`${BASE_URL}/getResidents`, {
         withCredentials: true,
-        headers: getRoleHeader(getState),
+        headers: { "X-User-Type": "guard" },
       });
 
       return response.data;
@@ -60,7 +54,7 @@ export const checkInVisitor = createAsyncThunk(
         visitorData,
         {
           withCredentials: true,
-          headers: getRoleHeader(getState),
+          headers: { "X-User-Type": "guard" },
         }
       );
 

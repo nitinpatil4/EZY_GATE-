@@ -3,12 +3,6 @@ import api from "../config/api";
 
 const BASE_URL = "/resident";
 
-// Helper to get role header from Redux state
-const getRoleHeader = (getState) => {
-  const role = getState().auth.role || "resident"; // fallback
-  return { "X-User-Type": role };
-};
-
 // ---------- Create Resident Profile ----------
 export const createResidentProfile = createAsyncThunk(
   "resident/createResidentProfile",
@@ -18,7 +12,7 @@ export const createResidentProfile = createAsyncThunk(
         withCredentials: true,
         headers: {
           "Content-Type": "application/json",
-          ...getRoleHeader(getState),
+          "X-User-Type": "resident",
         },
       });
 
@@ -36,7 +30,7 @@ export const getResidentProfile = createAsyncThunk(
     try {
       const res = await api.get(`${BASE_URL}/profile`, {
         withCredentials: true,
-        headers: getRoleHeader(getState),
+        headers: { "X-User-Type": "resident" },
       });
 
       return res.data.residentProfile;
@@ -53,9 +47,11 @@ export const getVisitorRequests = createAsyncThunk(
   "resident/getVisitorRequests",
   async (_, { rejectWithValue, getState }) => {
     try {
+      console.log("visitor requests");
+
       const res = await api.get(`${BASE_URL}/requests`, {
         withCredentials: true,
-        headers: getRoleHeader(getState),
+        headers: { "X-User-Type": "resident" },
       });
       return res.data.requests;
     } catch (err) {
@@ -72,7 +68,7 @@ export const approveVisitor = createAsyncThunk(
     try {
       const res = await api.put(`${BASE_URL}/approve/${visitorId}`, null, {
         withCredentials: true,
-        headers: getRoleHeader(getState),
+        headers: { "X-User-Type": "resident" },
       });
       return res.data.visitor;
     } catch (err) {
@@ -89,7 +85,7 @@ export const rejectVisitor = createAsyncThunk(
     try {
       const res = await api.put(`${BASE_URL}/reject/${visitorId}`, null, {
         withCredentials: true,
-        headers: getRoleHeader(getState),
+        headers: { "X-User-Type": "resident" },
       });
       return res.data.visitor;
     } catch (err) {
@@ -107,7 +103,7 @@ export const getPolls = createAsyncThunk(
     try {
       const res = await api.get(`${BASE_URL}/getPolls`, {
         withCredentials: true,
-        headers: getRoleHeader(getState),
+        headers: { "X-User-Type": "resident" },
       });
       return res.data.polls;
     } catch (err) {
@@ -125,7 +121,7 @@ export const getNotices = createAsyncThunk(
     try {
       const res = await api.get(`${BASE_URL}/getnotices`, {
         withCredentials: true,
-        headers: getRoleHeader(getState),
+        headers: { "X-User-Type": "resident" },
       });
       return res.data.notices;
     } catch (err) {
