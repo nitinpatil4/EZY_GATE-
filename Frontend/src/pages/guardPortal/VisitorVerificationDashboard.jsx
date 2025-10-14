@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { checkInVisitor } from "../../features/GuardSlice";
+import { checkInVisitor, getVisitorDirectory } from "../../features/GuardSlice";
 import {
   UserPlus,
   Users,
@@ -15,7 +15,7 @@ import GuardSidebar from "./GuardSidebar";
 
 const VisitorVerificationDashboard = () => {
   const dispatch = useDispatch();
-  const { loading, error } = useSelector((state) => state.guard);
+  const { loading, error, visitors } = useSelector((state) => state.guard);
   const [visitorName, setVisitorName] = useState("");
   const [wing, setWing] = useState("");
   const [flatNumber, setFlatNumber] = useState("");
@@ -26,6 +26,10 @@ const VisitorVerificationDashboard = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
   const [lastCheckedInVisitor, setLastCheckedInVisitor] = useState(null);
+
+  useEffect(() => {
+    dispatch(getVisitorDirectory());
+  }, [dispatch]);
 
   const handleCheckIn = (e) => {
     e.preventDefault();
@@ -395,34 +399,48 @@ const VisitorVerificationDashboard = () => {
                 </div>
                 <div className="p-6">
                   <div className="space-y-3">
-                    {[1, 2, 3, 4].map((item) => (
-                      <div
-                        key={item}
-                        className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 rounded-full bg-indigo-100 flex items-center justify-center">
-                            <Users className="text-indigo-600" size={20} />
+                    {visitors &&
+                      visitors.map((visitor) => (
+                        <div
+                          key={visitor._id}
+                          className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                        >
+                          <div className="flex items-center gap-4">
+                            <div className="h-12 w-12 rounded-full bg-indigo-100 flex items-center justify-center">
+                              <Users className="text-indigo-600" size={20} />
+                            </div>
+                            <div>
+                              <p className="font-medium text-gray-900">
+                                {visitor.name}
+                              </p>
+                              <p className="text-sm text-gray-600">
+                                Wing {visitor.wing} - Flat {visitor.flatNumber}{" "}
+                                • {visitor.purpose}
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-medium text-gray-900">
-                              Visitor Name {item}
+                          <div className="text-right">
+                            <p className="text-sm font-medium text-gray-900">
+                              {new Date(visitor.checkInTime).toLocaleTimeString(
+                                [],
+                                {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                }
+                              )}
                             </p>
-                            <p className="text-sm text-gray-600">
-                              Wing A - Flat 10{item} • Guest Visit
-                            </p>
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                visitor.status === "approved"
+                                  ? "bg-green-100 text-green-800"
+                                  : "bg-yellow-100 text-yellow-800"
+                              } mt-1`}
+                            >
+                              {visitor.status}
+                            </span>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="text-sm font-medium text-gray-900">
-                            10:3{item} AM
-                          </p>
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 mt-1">
-                            Checked In
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                      ))}
                   </div>
                   <button className="w-full mt-4 px-4 py-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors font-medium">
                     View All Entries →
