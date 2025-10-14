@@ -34,6 +34,7 @@ const checkInVisitor = async (req, res) => {
   const { visitorName, wing, flatNumber, residentName, gate, contactNumber } =
     req.body;
 
+  const guardId = req.userId;
   try {
     if (
       !visitorName ||
@@ -46,9 +47,14 @@ const checkInVisitor = async (req, res) => {
       return res.status(400).json({ message: "All fields are required." });
     }
 
+    const guardProfile = await GuardProfile.findOne({ guard: guardId });
+    const societyId = guardProfile.society;
+
     // Create new visitor record
     const newVisitor = new Visitor({
       name: visitorName,
+      society: societyId,
+      guardProfile: guardProfile._id,
       residentName,
       flatNumber,
       wing,
@@ -59,6 +65,8 @@ const checkInVisitor = async (req, res) => {
 
     // Save to database
     await newVisitor.save();
+
+    console.log(newVisitor);
 
     res.status(201).json({
       message: "Visitor approved successfully",
@@ -80,10 +88,12 @@ const getResidentDirectory = async (req, res) => {
     const guardProfile = await GuardProfile.findOne({ guard: guardId });
 
     const societyId = guardProfile.society;
-    const residents = await ResidentProfile.find({ society: societyId });
+    const residents = await ResidentProfile.find({
+      society: societyId,
+    }).populate("resident");
 
     res.status(201).json({
-      message: "Visitor approved successfully",
+      message: "Residents fetched successfully",
       residents,
     });
   } catch (error) {
@@ -94,8 +104,28 @@ const getResidentDirectory = async (req, res) => {
   }
 };
 
+const getVisitorDirectory = async (req, res) => {
+  const guardId = req.userId;
+  try {
+    const guardProfile = await GuardProfile.findOne({ guard: guardId });
+    const societyId = guardProfile.society;
+
+    const visitors = await Visitor.find({ society: societyId });
+
+    res.status(201).json({
+      message: "Visitor fetched successfully",
+      visitors,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Server error while getting visitors",
+      error: error.message,
+    });
+  }
+};
 module.exports = {
   joinSociety,
   checkInVisitor,
   getResidentDirectory,
+  getVisitorDirectory,
 };

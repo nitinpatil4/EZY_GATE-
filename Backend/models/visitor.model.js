@@ -7,6 +7,14 @@ const visitorSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    guardProfile: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "GuardProfile",
+    },
+    society: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Society",
+    },
     contactNumber: {
       type: Number,
       required: true,
