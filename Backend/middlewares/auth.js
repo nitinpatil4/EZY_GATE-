@@ -28,6 +28,7 @@ const auth = async (req, res, next) => {
 
     // 4️⃣ Verify that the user still exists
     const user = await User.findById(decoded.userId).select("-password");
+
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -105,7 +106,6 @@ const authorize = (...roles) => {
         message: "Access denied. Insufficient permissions.",
       });
     }
-
     next();
   };
 };
