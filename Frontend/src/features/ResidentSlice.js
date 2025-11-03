@@ -114,6 +114,27 @@ export const getPolls = createAsyncThunk(
   }
 );
 
+export const votePoll = createAsyncThunk(
+  "resident/votePoll",
+  async ({ pollId, option }, { rejectWithValue }) => {
+    try {
+      const res = await api.post(
+        `${BASE_URL}/vote/${pollId}`,
+        { option },
+        {
+          withCredentials: true,
+          headers: { "X-User-Type": "resident" },
+        }
+      );
+      return res.data.poll;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to vote on poll"
+      );
+    }
+  }
+);
+
 // ---------- Notices ----------
 export const getNotices = createAsyncThunk(
   "resident/getNotices",
@@ -243,6 +264,26 @@ const residentProfileSlice = createSlice({
       })
       // Handle getPolls rejected
       .addCase(getPolls.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Handle votePoll pending
+      .addCase(votePoll.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle votePoll fulfilled
+      .addCase(votePoll.fulfilled, (state, action) => {
+        state.loading = false;
+        const index = state.polls.findIndex(
+          (p) => p._id === action.payload._id
+        );
+        if (index !== -1) {
+          state.polls[index] = action.payload;
+        }
+      })
+      // Handle votePoll rejected
+      .addCase(votePoll.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })

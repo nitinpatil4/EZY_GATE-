@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import ResidentSidebar from "./ResidentSidebar";
 import { useNavigate } from "react-router";
-import { getPolls } from "../../features/ResidentSlice";
+import { getPolls, votePoll } from "../../features/ResidentSlice";
 
 const CommunityPoll = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -31,9 +31,8 @@ const CommunityPoll = () => {
     dispatch(getPolls());
   }, [dispatch]);
 
-  const handleVote = (pollId, optionIndex) => {
-    // TODO: Dispatch vote action
-    console.log(`Voted for poll ${pollId}, option ${optionIndex}`);
+  const handleVote = (pollId, option) => {
+    dispatch(votePoll({ pollId, option }));
   };
 
   const calculatePercentage = (optionVotes, totalVotes) => {
@@ -78,6 +77,10 @@ const CommunityPoll = () => {
     if (hours > 0) return `${hours}h left`;
     return "Expiring soon";
   };
+
+  const sortedPolls = polls
+    ? [...polls].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    : [];
 
   if (loading) {
     return (
@@ -187,7 +190,7 @@ const CommunityPoll = () => {
 
           {/* Polls Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {polls?.map((poll) => {
+            {sortedPolls?.map((poll) => {
               const totalVotes = getTotalVotes(poll);
               const expired = isPollExpired(poll.expiresAt);
               const hasVoted = false; // TODO: Check if user has voted
@@ -252,7 +255,7 @@ const CommunityPoll = () => {
                             onClick={() =>
                               !expired &&
                               !hasVoted &&
-                              handleVote(poll._id, index)
+                              handleVote(poll._id, option.text)
                             }
                             disabled={expired || hasVoted}
                             className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
