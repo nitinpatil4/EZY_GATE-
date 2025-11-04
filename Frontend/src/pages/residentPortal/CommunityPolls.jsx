@@ -25,14 +25,13 @@ const CommunityPoll = () => {
 
   const dispatch = useDispatch();
   const { polls, loading, error } = useSelector((state) => state.resident);
-  console.log("Cp", polls);
 
   useEffect(() => {
     dispatch(getPolls());
   }, [dispatch]);
 
-  const handleVote = (pollId, option) => {
-    dispatch(votePoll({ pollId, option }));
+  const handleVote = (pollId, selectedOption) => {
+    dispatch(votePoll({ pollId, selectedOption }));
   };
 
   const calculatePercentage = (optionVotes, totalVotes) => {
@@ -255,7 +254,7 @@ const CommunityPoll = () => {
                             onClick={() =>
                               !expired &&
                               !hasVoted &&
-                              handleVote(poll._id, option.text)
+                              handleVote(poll._id, index)
                             }
                             disabled={expired || hasVoted}
                             className={`w-full text-left p-4 rounded-lg border-2 transition-all ${

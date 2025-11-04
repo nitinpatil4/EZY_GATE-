@@ -149,6 +149,28 @@ export const getVisitorDirectory = createAsyncThunk(
   }
 );
 
+export const getComplaints = createAsyncThunk(
+  "societyAdmin/getComplaints",
+  async (_, { rejectWithValue }) => {
+    try {
+      const config = {
+        withCredentials: true,
+        headers: {
+          "X-User-Type": "society_admin",
+          "Content-Type": "application/json",
+        },
+      };
+
+      const response = await api.get(`${BASE_URL}/getComplaints`, config);
+      return response.data.complaints;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch complaints"
+      );
+    }
+  }
+);
+
 // ---------------- Initial State ----------------
 const initialState = {
   profile: null,
@@ -160,6 +182,7 @@ const initialState = {
   polls: [],
   guards: [],
   visitors: [],
+  complaints: [],
   createdSociety: null,
 };
 
@@ -282,6 +305,19 @@ const societyAdminProfileSlice = createSlice({
       .addCase(getVisitorDirectory.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload?.message || "Failed to fetch visitors";
+      })
+      // --- getComplaints ---
+      .addCase(getComplaints.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getComplaints.fulfilled, (state, action) => {
+        state.loading = false;
+        state.complaints = action.payload;
+      })
+      .addCase(getComplaints.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       });
   },
 });

@@ -19,6 +19,7 @@ import OccupancyTracker from "../pages/society_adminPortal/OccupancyTracker";
 import CreatePublishNotices from "../pages/society_adminPortal/CreatePublishNotices";
 import PollsSurveys from "../pages/society_adminPortal/PollsSurveys";
 import ViewNotices from "../pages/society_adminPortal/ViewNotices";
+import Complaints from "../pages/society_adminPortal/Complaints";
 
 // Resident Pages
 import ResidentDashboard from "../pages/residentPortal/ResidentDashboard";
@@ -28,6 +29,7 @@ import MyHousehold from "../pages/residentPortal/MyHousehold";
 import MaintenanceRequest from "../pages/society_adminPortal/MaintenanceRequest";
 import R_ResidentDirectory from "../pages/residentPortal/R_ResidentsDirectory";
 import JoinASociety from "../pages/residentPortal/JoinASociety";
+import ComplaintRequest from "../pages/residentPortal/ComplaintRequest";
 
 //Guard Pages
 import VisitorVerificationDashboard from "../pages/guardPortal/VisitorVerificationDashboard";
@@ -61,19 +63,21 @@ const AppRoutes = () => {
       <Route path="/sa-financial-summary" element={<FinancialSummary />} />
       <Route path="/sa-occupancy-tracker" element={<OccupancyTracker />} />
       <Route path="/sa-create-notices" element={<CreatePublishNotices />} />
-      <Route path="/sa-notices" element={<ViewNotices />} />
+      <Route path="/sa-view-notices" element={<ViewNotices />} />
       <Route path="/sa-maintenance-requests" element={<MaintenanceRequest />} />
       <Route path="/sa-polls-surveys" element={<PollsSurveys />} />
+      <Route path="/sa-complaints" element={<Complaints />} />
 
       {/* Resident */}
       <Route path="/r-dashboard" element={<ResidentDashboard />} />
       <Route path="/r-important-contacts" element={<ImportantContacts />} />
       <Route path="/r-my-profile" element={<MyProfile />} />
       <Route path="/r-my-household" element={<MyHousehold />} />
-      <Route path="r-resident-directory" element={<R_ResidentDirectory />} />
+      <Route path="/r-resident-directory" element={<R_ResidentDirectory />} />
       <Route path="/r-joinsociety" element={<JoinASociety />} />
-      <Route path="r-community-polls" element={<CommunityPoll />} />
-      <Route path="r-community-notices" element={<CommunityNotices />} />
+      <Route path="/r-community-polls" element={<CommunityPoll />} />
+      <Route path="/r-community-notices" element={<CommunityNotices />} />
+      <Route path="/r-complaint-request" element={<ComplaintRequest />} />
 
       {/* Guard Portal */}
       <Route path="/g-dashboard" element={<GuardDashboard />} />

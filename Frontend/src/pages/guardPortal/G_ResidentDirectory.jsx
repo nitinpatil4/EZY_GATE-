@@ -229,10 +229,6 @@ const G_ResidentDirectory = () => {
                     </div>
 
                     {/* Action Button */}
-                    <button className="w-full mt-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white py-3 rounded-xl font-medium transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-indigo-200 group-hover:shadow-xl">
-                      <UserCheck size={18} />
-                      Verify Resident
-                    </button>
                   </div>
                 </div>
               ))}

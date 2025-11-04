@@ -10,6 +10,7 @@ import {
   Wrench,
   Building,
   IndianRupee,
+  FileText,
 } from "lucide-react";
 import Sidebar from "../../components/Sidebar";
 
@@ -53,11 +54,11 @@ const SocietyAdminSidebar = () => {
       route: "/sa-visitors-directory",
     },
     {
-      title: "Notices",
+      title: "Notices Board",
       description: "Create and view notices",
       icon: <Megaphone className="w-6 h-6" />,
       color: "from-yellow-500 to-yellow-600",
-      route: "/sa-notices",
+      route: "/sa-create-notices",
     },
     {
       title: "Polls & Surveys",
@@ -67,12 +68,20 @@ const SocietyAdminSidebar = () => {
       route: "/sa-polls-surveys",
     },
     {
+      title: "Complaints",
+      description: "Manage resident complaints",
+      icon: <FileText className="w-6 h-6" />,
+      color: "from-red-500 to-red-600",
+      route: "/sa-complaints",
+    },
+    {
       title: "Maintenance",
       description: "Track maintenance requests",
       icon: <Wrench className="w-6 h-6" />,
       color: "from-orange-500 to-orange-600",
       route: "/sa-maintenance-requests",
     },
+
     {
       title: "Occupancy",
       description: "Track property occupancy",

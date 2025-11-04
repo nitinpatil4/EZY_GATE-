@@ -116,17 +116,20 @@ export const getPolls = createAsyncThunk(
 
 export const votePoll = createAsyncThunk(
   "resident/votePoll",
-  async ({ pollId, option }, { rejectWithValue }) => {
+  async ({ pollId, selectedOption }, { rejectWithValue }) => {
     try {
       const res = await api.post(
         `${BASE_URL}/vote/${pollId}`,
-        { option },
+        { selectedOption },
         {
           withCredentials: true,
-          headers: { "X-User-Type": "resident" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-User-Type": "resident",
+          },
         }
       );
-      return res.data.poll;
+      return res.data;
     } catch (err) {
       return rejectWithValue(
         err.response?.data?.message || "Failed to vote on poll"
@@ -153,11 +156,36 @@ export const getNotices = createAsyncThunk(
   }
 );
 
+export const requestComplaint = createAsyncThunk(
+  "resident/requestComplaint",
+  async (complaintData, { rejectWithValue }) => {
+    try {
+      const res = await api.post(
+        `${BASE_URL}/requestComplaint`,
+        complaintData,
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json",
+            "X-User-Type": "resident",
+          },
+        }
+      );
+      return res.data.complaint;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to submit complaint"
+      );
+    }
+  }
+);
+
 const initialState = {
   profile: null,
   visitorRequests: [],
   polls: [],
   notices: [],
+  complaints: [],
   loading: false,
   error: null,
 };
@@ -275,11 +303,13 @@ const residentProfileSlice = createSlice({
       // Handle votePoll fulfilled
       .addCase(votePoll.fulfilled, (state, action) => {
         state.loading = false;
-        const index = state.polls.findIndex(
-          (p) => p._id === action.payload._id
-        );
-        if (index !== -1) {
-          state.polls[index] = action.payload;
+        if (action.payload.poll) {
+          const index = state.polls.findIndex(
+            (p) => p._id === action.payload.poll._id
+          );
+          if (index !== -1) {
+            state.polls[index] = action.payload.poll;
+          }
         }
       })
       // Handle votePoll rejected
@@ -315,6 +345,21 @@ const residentProfileSlice = createSlice({
       })
       // Handle getResidentProfile rejected
       .addCase(getResidentProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Handle requestComplaint pending
+      .addCase(requestComplaint.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle requestComplaint fulfilled
+      .addCase(requestComplaint.fulfilled, (state, action) => {
+        state.loading = false;
+        state.complaints.push(action.payload);
+      })
+      // Handle requestComplaint rejected
+      .addCase(requestComplaint.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

@@ -47,10 +47,6 @@ const ResidentsDirectory = () => {
               Manage and view all residents in your society
             </p>
           </div>
-          <button className="mt-4 sm:mt-0 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors">
-            <Plus className="w-4 h-4" />
-            Add Resident
-          </button>
         </div>
 
         {/* Search and Filters */}

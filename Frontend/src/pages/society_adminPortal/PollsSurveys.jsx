@@ -49,6 +49,10 @@ const PollsSurveys = () => {
     }
   };
 
+  const sortedPolls = Array.isArray(polls)
+    ? [...polls].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    : [];
+
   return (
     <div className="flex">
       <SocietyAdminSidebar />
@@ -65,35 +69,34 @@ const PollsSurveys = () => {
             <h2 className="text-xl font-semibold text-gray-800">All Polls</h2>
             {loading && <p className="text-blue-500 mt-4">Loading polls...</p>}
             {error && <p className="text-red-500 mt-4">{error}</p>}
-            {!loading && !error && polls.length === 0 && (
+            {!loading && !error && sortedPolls.length === 0 && (
               <p className="text-gray-500 mt-4">No polls found.</p>
             )}
             <div className="mt-4 space-y-5">
-              {Array.isArray(polls) &&
-                polls.map(
-                  (poll) =>
-                    poll && (
-                      <div
-                        key={poll._id}
-                        className="p-5 bg-gray-50 rounded-lg border shadow-sm"
-                      >
-                        <h3 className="font-medium text-gray-800">
-                          {poll.question}
-                        </h3>
-                        <ul className="mt-2 space-y-2">
-                          {poll.options.map((option, index) => (
-                            <li
-                              key={index}
-                              className="flex justify-between items-center"
-                            >
-                              <span>{option.text}</span>
-                              <span>{option.votes} Votes</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )
-                )}
+              {sortedPolls.map(
+                (poll) =>
+                  poll && (
+                    <div
+                      key={poll._id}
+                      className="p-5 bg-gray-50 rounded-lg border shadow-sm"
+                    >
+                      <h3 className="font-medium text-gray-800">
+                        {poll.question}
+                      </h3>
+                      <ul className="mt-2 space-y-2">
+                        {poll.options.map((option, index) => (
+                          <li
+                            key={index}
+                            className="flex justify-between items-center"
+                          >
+                            <span>{option.text}</span>
+                            <span>{option.votes} Votes</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )
+              )}
             </div>
           </div>
 

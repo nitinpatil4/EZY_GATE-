@@ -1,6 +1,14 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { User, Home, Phone, DoorOpen, Bell, Settings } from "lucide-react";
+import {
+  User,
+  Home,
+  Phone,
+  DoorOpen,
+  Bell,
+  Settings,
+  AlertCircle,
+} from "lucide-react";
 import Sidebar from "../../components/Sidebar";
 
 const ResidentSidebar = () => {
@@ -44,6 +52,13 @@ const ResidentSidebar = () => {
       icon: <Bell className="w-6 h-6" />,
       color: "from-yellow-500 to-yellow-600",
       route: "/r-community-notices",
+    },
+    {
+      title: "Raise a Complaint",
+      description: "Submit a complaint or maintenance request",
+      icon: <AlertCircle className="w-6 h-6" />,
+      color: "from-red-500 to-red-600",
+      route: "/r-complaint-request",
     },
   ];
 
