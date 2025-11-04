@@ -40,14 +40,7 @@ const CommunityPoll = () => {
   };
 
   const getTotalVotes = (poll) => {
-    return poll.responses?.length || 0;
-  };
-
-  const getOptionVotes = (poll, optionText) => {
-    if (!poll.responses || poll.responses.length === 0) return 0;
-    return poll.responses.filter(
-      (response) => response.selectedOption === optionText
-    ).length;
+    return poll.options.reduce((sum, option) => sum + option.votes, 0);
   };
 
   const isPollExpired = (expiresAt) => {
@@ -242,7 +235,7 @@ const CommunityPoll = () => {
                   {/* Poll Options */}
                   <div className="p-6 space-y-3">
                     {poll.options?.map((option, index) => {
-                      const optionVotes = getOptionVotes(poll, option.text);
+                      const optionVotes = option.votes;
                       const percentage = calculatePercentage(
                         optionVotes,
                         totalVotes
