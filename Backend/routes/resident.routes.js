@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+// const multer = require("multer");
 const {
   joinSociety,
   getVisitorRequests,
@@ -9,6 +10,7 @@ const {
   votePoll,
   getNotices,
   getResidentProfile,
+  createComplaint,
 } = require("../controllers/resident.controller");
 
 //Profile
@@ -26,5 +28,11 @@ router.get("/getPolls", getPolls);
 
 //Notices
 router.get("/getnotices", getNotices);
+
+//Complaints
+// const upload = multer({ dest: "uploads/" });
+// router.post("/requestComplaint", upload.array("images", 3), createComplaint);
+// router.post("/", upload.array("images", 3), createComplaint);
+router.post("/requestComplaint", createComplaint); // simple version without multer
 
 module.exports = router;

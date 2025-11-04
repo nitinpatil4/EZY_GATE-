@@ -3,6 +3,7 @@ const Society = require("../models/society.model");
 const Visitor = require("../models/visitor.model");
 const Poll = require("../models/poll.model");
 const Notice = require("../models/notice.model");
+const Complaint = require("../models/complaint.model");
 
 const joinSociety = async (req, res) => {
   const { societyName, flatNumber, wing, familyMembers } = req.body;
@@ -44,7 +45,7 @@ const joinSociety = async (req, res) => {
 };
 
 const getVisitorRequests = async (req, res) => {
-  const residentId = req.userId;
+  const residentId = req.user._id;
 
   try {
     const residentProfile = await ResidentProfile.findOne({
@@ -132,8 +133,10 @@ const votePoll = async (req, res) => {
     const { selectedOption } = req.body;
     const residentId = req.userId;
 
+    console.log(selectedOption);
+
     // Validate input
-    if (!selectedOption) {
+    if (selectedOption == undefined) {
       return res.status(400).json({
         success: false,
         message: "Selected option is required",
@@ -321,6 +324,49 @@ const getResidentProfile = async (req, res) => {
   }
 };
 
+const createComplaint = async (req, res) => {
+  try {
+    const { category, title, description, location, urgency } = req.body;
+
+    // Get resident ID from authenticated user
+    const residentId = req.user._id;
+
+    // Fetch residentProfile and society from the authenticated user
+    const residentProfile = await ResidentProfile.findOne({
+      resident: residentId,
+    });
+
+    if (!residentProfile) {
+      return res.status(404).json({ message: "Resident profile not found" });
+    }
+
+    const societyId = residentProfile.society;
+
+    const complaint = await Complaint.create({
+      category,
+      title,
+      description,
+      location,
+      urgency,
+      resident: residentId,
+      residentProfile: residentProfile._id,
+      society: societyId,
+      images: [],
+    });
+
+    res.status(201).json({
+      message: "Complaint submitted successfully",
+      complaint,
+    });
+  } catch (error) {
+    console.error("Error creating complaint:", error);
+    res.status(500).json({
+      message: "Server error while creating complaint",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   joinSociety,
   getResidentProfile,
@@ -330,4 +376,5 @@ module.exports = {
   getNotices,
   votePoll,
   getPolls,
+  createComplaint,
 };

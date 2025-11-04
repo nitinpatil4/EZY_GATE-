@@ -8,6 +8,7 @@ const {
   getNotices,
   publishPoll,
   getPolls,
+  getComplaints,
 } = require("../controllers/society_admin.controller.js");
 
 const router = express.Router();
@@ -24,5 +25,8 @@ router.get("/getPolls", getPolls);
 router.get("/getResidentDirectory", getResidentDirectory);
 router.get("/getGuardDirectory", getGuardDirectory);
 router.get("/getVisitorDirectory", getVisitorDirectory);
+
+//Complaints
+router.get("/getComplaints", getComplaints);
 
 module.exports = router;

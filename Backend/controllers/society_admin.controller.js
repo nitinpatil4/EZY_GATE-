@@ -6,6 +6,7 @@ const Poll = require("../models/poll.model");
 const ResidentProfile = require("../models/residentProfile.model");
 const GuardProfile = require("../models/guardProfile.model");
 const Visitor = require("../models/visitor.model");
+const Complaint = require("../models/complaint.model");
 
 const publishNotice = async (req, res) => {
   try {
@@ -184,7 +185,7 @@ const publishPoll = async (req, res) => {
       error: error.message,
     });
   }
-};  
+};
 
 const getPolls = async (req, res) => {
   const societyAdminId = req.userId;
@@ -325,6 +326,54 @@ const getNotices = async (req, res) => {
   }
 };
 
+const getComplaints = async (req, res) => {
+  try {
+    const adminId = req.userId;
+    if (!adminId) {
+      return res
+        .status(401)
+        .json({ message: "Unauthorized: Admin ID missing" });
+    }
+
+    // Step 1: Find admin’s profile to get society reference
+    const societyAdminProfile = await SocietyAdminProfile.findOne({
+      societyAdmin: adminId,
+    }).populate("society", "name");
+
+    if (!societyAdminProfile) {
+      return res.status(404).json({ message: "Admin profile not found" });
+    }
+
+    const societyId = societyAdminProfile.society._id;
+
+    // Step 2: Extract optional filters
+    const { status, urgency, category } = req.query;
+    const filter = { society: societyId };
+    if (status) filter.status = status;
+    if (urgency) filter.urgency = urgency;
+    if (category) filter.category = category;
+
+    // Step 3: Fetch all complaints for this society
+    const complaints = await Complaint.find(filter)
+      .populate("resident", "name email")
+      .populate("residentProfile", "flatNumber block")
+      .populate("society", "name")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      society: societyAdminProfile.society.name,
+      count: complaints.length,
+      complaints,
+    });
+  } catch (error) {
+    console.error("Error fetching complaints for admin:", error);
+    res.status(500).json({
+      message: "Server error while fetching complaints for admin",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   societyCreation,
   publishNotice,
@@ -334,4 +383,5 @@ module.exports = {
   getGuardDirectory,
   getNotices,
   getPolls,
+  getComplaints,
 };
