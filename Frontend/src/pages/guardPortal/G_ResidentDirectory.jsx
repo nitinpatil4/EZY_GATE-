@@ -13,7 +13,8 @@ import {
   Filter,
   SortAsc,
 } from "lucide-react";
-import GuardSidebar from "./GuardSidebar";
+import Navbar from "../../components/navbar/Navbar";
+import GuardSidebar from "../../components/sidebar/GuardSidebar";
 
 const G_ResidentDirectory = () => {
   const dispatch = useDispatch();
@@ -47,6 +48,7 @@ const G_ResidentDirectory = () => {
         setSidebarCollapsed={setSidebarCollapsed}
       />
       <div className="flex-1 overflow-auto">
+        <Navbar />
         <div className="max-w-7xl mx-auto p-4 md:p-6">
           {/* Modern Header */}
           <div className="bg-white rounded-2xl shadow-lg mb-6 overflow-hidden">

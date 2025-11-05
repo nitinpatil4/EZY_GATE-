@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import ResidentSidebar from "./ResidentSidebar";
+import ResidentSidebar from "../../components/sidebar/ResidentSidebar";
+
 import { useNavigate } from "react-router";
 
 const R_ResidentDirectory = () => {

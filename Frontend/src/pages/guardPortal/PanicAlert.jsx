@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { AlertTriangle, CheckCircle, PhoneCall, MapPin } from "lucide-react";
-import GuardSidebar from "./GuardSidebar";
+import GuardSidebar from "../../components/sidebar/GuardSidebar";
 
 const PanicAlert = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);

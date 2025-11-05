@@ -9,8 +9,8 @@ import {
   Settings,
   AlertCircle,
 } from "lucide-react";
-import Sidebar from "../../components/Sidebar";
 
+import Sidebar from "./Sidebar";
 const ResidentSidebar = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const navigate = useNavigate();

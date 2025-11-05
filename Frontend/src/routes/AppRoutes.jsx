@@ -20,6 +20,7 @@ import CreatePublishNotices from "../pages/society_adminPortal/CreatePublishNoti
 import PollsSurveys from "../pages/society_adminPortal/PollsSurveys";
 import ViewNotices from "../pages/society_adminPortal/ViewNotices";
 import Complaints from "../pages/society_adminPortal/Complaints";
+import SocietyInfo from "../pages/society_adminPortal/SocietyInfo";
 
 // Resident Pages
 import ResidentDashboard from "../pages/residentPortal/ResidentDashboard";
@@ -67,6 +68,7 @@ const AppRoutes = () => {
       <Route path="/sa-maintenance-requests" element={<MaintenanceRequest />} />
       <Route path="/sa-polls-surveys" element={<PollsSurveys />} />
       <Route path="/sa-complaints" element={<Complaints />} />
+      <Route path="/sa-society" element={<SocietyInfo />} />
 
       {/* Resident */}
       <Route path="/r-dashboard" element={<ResidentDashboard />} />

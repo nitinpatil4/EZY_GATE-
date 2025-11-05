@@ -12,8 +12,8 @@ import {
   IndianRupee,
   FileText,
 } from "lucide-react";
-import Sidebar from "../../components/Sidebar";
 
+import Sidebar from "../../components/sidebar/Sidebar";
 const SocietyAdminSidebar = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const navigate = useNavigate();
@@ -31,6 +31,13 @@ const SocietyAdminSidebar = () => {
       icon: <LayoutDashboard className="w-6 h-6" />,
       color: "from-indigo-500 to-indigo-600",
       route: "/sa-dashboard",
+    },
+    {
+      title: "Society",
+      description: "View society information",
+      icon: <Building className="w-6 h-6" />,
+      color: "from-cyan-500 to-cyan-600",
+      route: "/sa-society",
     },
     {
       title: "Residents",

@@ -16,12 +16,14 @@ const Sidebar = ({
         sidebarCollapsed ? "w-16" : "w-64"
       }`}
     >
-      <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+      <div className="p-4   flex items-center justify-between">
         {!sidebarCollapsed && (
           <div>
-            <h2 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              EzyGate
-            </h2>
+            <img
+              src="/EzyGate_Logo.png"
+              alt="EzyGate Logo"
+              className="h-10 rounded-xl"
+            />
             <p className="text-sm text-gray-600 mt-1">{portalName}</p>
           </div>
         )}

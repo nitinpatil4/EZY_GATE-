@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Phone, Mail } from "lucide-react";
-import ResidentSidebar from "./ResidentSidebar";
+import ResidentSidebar from "../../components/sidebar/ResidentSidebar";
+
 import { useNavigate } from "react-router";
 
 const ImportantContacts = () => {

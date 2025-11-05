@@ -12,7 +12,8 @@ import {
   Edit2,
   MapPin,
 } from "lucide-react";
-import ResidentSidebar from "./ResidentSidebar";
+import ResidentSidebar from "../../components/sidebar/ResidentSidebar";
+
 import { useNavigate } from "react-router";
 import { getResidentProfile } from "../../features/ResidentSlice";
 

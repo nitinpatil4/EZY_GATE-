@@ -6,7 +6,6 @@ import {
   clearError,
 } from "../../features/ResidentSlice";
 import { Home, Users, Building, Hash } from "lucide-react";
-import ResidentSidebar from "./ResidentSidebar";
 
 const JoinASociety = () => {
   const [formData, setFormData] = useState({
@@ -51,12 +50,6 @@ const JoinASociety = () => {
 
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <ResidentSidebar
-        sidebarCollapsed={sidebarCollapsed}
-        setSidebarCollapsed={setSidebarCollapsed}
-        activeRoute={activeRoute}
-        handleCardClick={handleCardClick}
-      />
       <div className="flex-1 p-4 sm:p-6 md:p-8">
         <div className="max-w-md mx-auto">
           {/* Header */}

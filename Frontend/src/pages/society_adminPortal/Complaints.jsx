@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getComplaints } from "../../features/SocietyAdminSlice";
+import SocietyAdminLayout from "../../layout/SocietyAdminLayout";
 import {
   AlertCircle,
   Clock,
@@ -9,7 +10,7 @@ import {
   Search,
   ImageIcon,
 } from "lucide-react";
-import SocietyAdminSidebar from "./SocietyAdminSidebar";
+import SocietyAdminSidebar from "../../components/sidebar/SocietyAdminSidebar";
 
 const Complaints = () => {
   const dispatch = useDispatch();
@@ -151,193 +152,195 @@ const Complaints = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <SocietyAdminSidebar />
-      <div className="flex-1 p-6">
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="mb-6">
-            <h1 className="text-3xl font-bold text-gray-900">
-              Complaints Management
-            </h1>
-            <p className="text-gray-600 mt-1">{societyName}</p>
-          </div>
-
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <div className="bg-white rounded-lg shadow p-4">
-              <div className="text-sm text-gray-600">Total Complaints</div>
-              <div className="text-2xl font-bold text-gray-900">
-                {complaints.length}
-              </div>
-            </div>
-            <div className="bg-white rounded-lg shadow p-4">
-              <div className="text-sm text-gray-600">Pending</div>
-              <div className="text-2xl font-bold text-yellow-600">
-                {complaints.filter((c) => c.status === "pending").length}
-              </div>
-            </div>
-            <div className="bg-white rounded-lg shadow p-4">
-              <div className="text-sm text-gray-600">In Progress</div>
-              <div className="text-2xl font-bold text-blue-600">
-                {complaints.filter((c) => c.status === "in-progress").length}
-              </div>
-            </div>
-            <div className="bg-white rounded-lg shadow p-4">
-              <div className="text-sm text-gray-600">Resolved</div>
-              <div className="text-2xl font-bold text-green-600">
-                {complaints.filter((c) => c.status === "resolved").length}
-              </div>
-            </div>
-          </div>
-
-          {/* Filters */}
-          <div className="bg-white rounded-lg shadow p-4 mb-6">
-            <div className="flex items-center gap-2 mb-4">
-              <Filter className="w-5 h-5 text-gray-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
+    <SocietyAdminLayout>
+      <div className="flex min-h-screen bg-gray-50">
+        <div className="flex-1 p-6">
+          <div className="max-w-7xl mx-auto">
+            {/* Header */}
+            <div className="mb-6">
+              <h1 className="text-3xl font-bold text-gray-900">
+                Complaints Management
+              </h1>
+              <p className="text-gray-600 mt-1">{societyName}</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {/* Search */}
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search complaints..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+              <div className="bg-white rounded-lg shadow p-4">
+                <div className="text-sm text-gray-600">Total Complaints</div>
+                <div className="text-2xl font-bold text-gray-900">
+                  {complaints.length}
+                </div>
               </div>
-
-              {/* Status Filter */}
-              <select
-                value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="all">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="in-progress">In Progress</option>
-                <option value="resolved">Resolved</option>
-              </select>
-
-              {/* Urgency Filter */}
-              <select
-                value={selectedUrgency}
-                onChange={(e) => setSelectedUrgency(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="all">All Urgency</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-              </select>
-
-              {/* Category Filter */}
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="all">All Categories</option>
-                {categories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+              <div className="bg-white rounded-lg shadow p-4">
+                <div className="text-sm text-gray-600">Pending</div>
+                <div className="text-2xl font-bold text-yellow-600">
+                  {complaints.filter((c) => c.status === "pending").length}
+                </div>
+              </div>
+              <div className="bg-white rounded-lg shadow p-4">
+                <div className="text-sm text-gray-600">In Progress</div>
+                <div className="text-2xl font-bold text-blue-600">
+                  {complaints.filter((c) => c.status === "in-progress").length}
+                </div>
+              </div>
+              <div className="bg-white rounded-lg shadow p-4">
+                <div className="text-sm text-gray-600">Resolved</div>
+                <div className="text-2xl font-bold text-green-600">
+                  {complaints.filter((c) => c.status === "resolved").length}
+                </div>
+              </div>
             </div>
-          </div>
 
-          {/* Complaints List */}
-          <div className="space-y-4">
-            {filteredComplaints.length === 0 ? (
-              <div className="bg-white rounded-lg shadow p-8 text-center">
-                <p className="text-gray-500">No complaints found</p>
+            {/* Filters */}
+            <div className="bg-white rounded-lg shadow p-4 mb-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Filter className="w-5 h-5 text-gray-600" />
+                <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
               </div>
-            ) : (
-              filteredComplaints.map((complaint) => (
-                <div
-                  key={complaint._id}
-                  className="bg-white rounded-lg shadow hover:shadow-md transition-shadow p-6"
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                {/* Search */}
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Search complaints..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+
+                {/* Status Filter */}
+                <select
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
-                  <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-start gap-3 mb-2">
-                        <div className="flex-1">
-                          <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                            {complaint.title}
-                          </h3>
-                          <div className="flex flex-wrap items-center gap-2 mb-2">
-                            <span
-                              className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(
-                                complaint.status
-                              )} flex items-center gap-1`}
-                            >
-                              {getStatusIcon(complaint.status)}
-                              {complaint.status.replace("-", " ").toUpperCase()}
-                            </span>
-                            <span
-                              className={`px-2 py-1 text-xs font-medium rounded border ${getUrgencyColor(
-                                complaint.urgency
-                              )}`}
-                            >
-                              {complaint.urgency.toUpperCase()} PRIORITY
-                            </span>
-                            <span className="px-2 py-1 text-xs font-medium rounded border bg-purple-100 text-purple-800 border-purple-200">
-                              {complaint.category}
-                            </span>
+                  <option value="all">All Status</option>
+                  <option value="pending">Pending</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+
+                {/* Urgency Filter */}
+                <select
+                  value={selectedUrgency}
+                  onChange={(e) => setSelectedUrgency(e.target.value)}
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="all">All Urgency</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+
+                {/* Category Filter */}
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="all">All Categories</option>
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Complaints List */}
+            <div className="space-y-4">
+              {filteredComplaints.length === 0 ? (
+                <div className="bg-white rounded-lg shadow p-8 text-center">
+                  <p className="text-gray-500">No complaints found</p>
+                </div>
+              ) : (
+                filteredComplaints.map((complaint) => (
+                  <div
+                    key={complaint._id}
+                    className="bg-white rounded-lg shadow hover:shadow-md transition-shadow p-6"
+                  >
+                    <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-start gap-3 mb-2">
+                          <div className="flex-1">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                              {complaint.title}
+                            </h3>
+                            <div className="flex flex-wrap items-center gap-2 mb-2">
+                              <span
+                                className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(
+                                  complaint.status
+                                )} flex items-center gap-1`}
+                              >
+                                {getStatusIcon(complaint.status)}
+                                {complaint.status
+                                  .replace("-", " ")
+                                  .toUpperCase()}
+                              </span>
+                              <span
+                                className={`px-2 py-1 text-xs font-medium rounded border ${getUrgencyColor(
+                                  complaint.urgency
+                                )}`}
+                              >
+                                {complaint.urgency.toUpperCase()} PRIORITY
+                              </span>
+                              <span className="px-2 py-1 text-xs font-medium rounded border bg-purple-100 text-purple-800 border-purple-200">
+                                {complaint.category}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <p className="text-gray-700 mb-3">
-                        {complaint.description}
-                      </p>
+                        <p className="text-gray-700 mb-3">
+                          {complaint.description}
+                        </p>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
-                        <div>
-                          <span className="font-medium">Resident:</span>{" "}
-                          {complaint.resident?.name || "N/A"}
-                        </div>
-                        <div>
-                          <span className="font-medium">Flat:</span>{" "}
-                          {complaint.residentProfile?.block} -{" "}
-                          {complaint.residentProfile?.flatNumber}
-                        </div>
-                        {complaint.location && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
                           <div>
-                            <span className="font-medium">Location:</span>{" "}
-                            {complaint.location}
+                            <span className="font-medium">Resident:</span>{" "}
+                            {complaint.resident?.name || "N/A"}
+                          </div>
+                          <div>
+                            <span className="font-medium">Flat:</span>{" "}
+                            {complaint.residentProfile?.block} -{" "}
+                            {complaint.residentProfile?.flatNumber}
+                          </div>
+                          {complaint.location && (
+                            <div>
+                              <span className="font-medium">Location:</span>{" "}
+                              {complaint.location}
+                            </div>
+                          )}
+                          <div>
+                            <span className="font-medium">Submitted:</span>{" "}
+                            {new Date(complaint.createdAt).toLocaleDateString()}
+                          </div>
+                        </div>
+
+                        {complaint.images && complaint.images.length > 0 && (
+                          <div className="flex items-center gap-2 mt-3">
+                            <ImageIcon className="w-4 h-4 text-gray-500" />
+                            <span className="text-sm text-gray-600">
+                              {complaint.images.length} image(s) attached
+                            </span>
                           </div>
                         )}
-                        <div>
-                          <span className="font-medium">Submitted:</span>{" "}
-                          {new Date(complaint.createdAt).toLocaleDateString()}
-                        </div>
                       </div>
 
-                      {complaint.images && complaint.images.length > 0 && (
-                        <div className="flex items-center gap-2 mt-3">
-                          <ImageIcon className="w-4 h-4 text-gray-500" />
-                          <span className="text-sm text-gray-600">
-                            {complaint.images.length} image(s) attached
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="flex lg:flex-col gap-2">
-                      <button
-                        onClick={() => setSelectedComplaint(complaint)}
-                        className="px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 border border-blue-600 rounded-lg transition-colors"
-                      >
-                        View Details
-                      </button>
-                      {/* {complaint.status !== "resolved" && (
+                      {/* Action Buttons */}
+                      <div className="flex lg:flex-col gap-2">
+                        <button
+                          onClick={() => setSelectedComplaint(complaint)}
+                          className="px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 border border-blue-600 rounded-lg transition-colors"
+                        >
+                          View Details
+                        </button>
+                        {/* {complaint.status !== "resolved" && (
                         <select
                           value={complaint.status}
                           onChange={(e) =>
@@ -350,144 +353,145 @@ const Complaints = () => {
                           <option value="resolved">Resolved</option>
                         </select>
                       )} */}
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Modal for Complaint Details */}
-        {selectedComplaint && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-              <div className="p-6">
-                <div className="flex justify-between items-start mb-4">
-                  <h2 className="text-2xl font-bold text-gray-900">
-                    Complaint Details
-                  </h2>
-                  <button
-                    onClick={() => setSelectedComplaint(null)}
-                    className="text-gray-500 hover:text-gray-700 text-2xl"
-                  >
-                    ×
-                  </button>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      {selectedComplaint.title}
-                    </h3>
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      <span
-                        className={`px-3 py-1 text-sm font-medium rounded border ${getStatusColor(
-                          selectedComplaint.status
-                        )}`}
-                      >
-                        {selectedComplaint.status
-                          .replace("-", " ")
-                          .toUpperCase()}
-                      </span>
-                      <span
-                        className={`px-3 py-1 text-sm font-medium rounded border ${getUrgencyColor(
-                          selectedComplaint.urgency
-                        )}`}
-                      >
-                        {selectedComplaint.urgency.toUpperCase()}
-                      </span>
-                      <span className="px-3 py-1 text-sm font-medium rounded border bg-purple-100 text-purple-800 border-purple-200">
-                        {selectedComplaint.category}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h4 className="font-semibold text-gray-900 mb-1">
-                      Description
-                    </h4>
-                    <p className="text-gray-700">
-                      {selectedComplaint.description}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <h4 className="font-semibold text-gray-900 mb-1">
-                        Resident
-                      </h4>
-                      <p className="text-gray-700">
-                        {selectedComplaint.resident?.name}
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        {selectedComplaint.resident?.email}
-                      </p>
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-900 mb-1">
-                        Location
-                      </h4>
-                      <p className="text-gray-700">
-                        {selectedComplaint.residentProfile?.block} -{" "}
-                        {selectedComplaint.residentProfile?.flatNumber}
-                      </p>
-                      {selectedComplaint.location && (
-                        <p className="text-sm text-gray-600">
-                          {selectedComplaint.location}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {selectedComplaint.images &&
-                    selectedComplaint.images.length > 0 && (
-                      <div>
-                        <h4 className="font-semibold text-gray-900 mb-2">
-                          Images
-                        </h4>
-                        <div className="grid grid-cols-2 gap-2">
-                          {selectedComplaint.images.map((img, idx) => (
-                            <img
-                              key={idx}
-                              src={img}
-                              alt={`Complaint ${idx + 1}`}
-                              className="w-full h-48 object-cover rounded border"
-                            />
-                          ))}
-                        </div>
                       </div>
-                    )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
 
-                  <div className="flex gap-2 pt-4">
+          {/* Modal for Complaint Details */}
+          {selectedComplaint && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+              <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                <div className="p-6">
+                  <div className="flex justify-between items-start mb-4">
+                    <h2 className="text-2xl font-bold text-gray-900">
+                      Complaint Details
+                    </h2>
                     <button
                       onClick={() => setSelectedComplaint(null)}
-                      className="flex-1 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                      className="text-gray-500 hover:text-gray-700 text-2xl"
                     >
-                      Close
+                      ×
                     </button>
-                    {selectedComplaint.status !== "resolved" && (
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                        {selectedComplaint.title}
+                      </h3>
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        <span
+                          className={`px-3 py-1 text-sm font-medium rounded border ${getStatusColor(
+                            selectedComplaint.status
+                          )}`}
+                        >
+                          {selectedComplaint.status
+                            .replace("-", " ")
+                            .toUpperCase()}
+                        </span>
+                        <span
+                          className={`px-3 py-1 text-sm font-medium rounded border ${getUrgencyColor(
+                            selectedComplaint.urgency
+                          )}`}
+                        >
+                          {selectedComplaint.urgency.toUpperCase()}
+                        </span>
+                        <span className="px-3 py-1 text-sm font-medium rounded border bg-purple-100 text-purple-800 border-purple-200">
+                          {selectedComplaint.category}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-1">
+                        Description
+                      </h4>
+                      <p className="text-gray-700">
+                        {selectedComplaint.description}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-1">
+                          Resident
+                        </h4>
+                        <p className="text-gray-700">
+                          {selectedComplaint.resident?.name}
+                        </p>
+                        <p className="text-sm text-gray-600">
+                          {selectedComplaint.resident?.email}
+                        </p>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-1">
+                          Location
+                        </h4>
+                        <p className="text-gray-700">
+                          {selectedComplaint.residentProfile?.block} -{" "}
+                          {selectedComplaint.residentProfile?.flatNumber}
+                        </p>
+                        {selectedComplaint.location && (
+                          <p className="text-sm text-gray-600">
+                            {selectedComplaint.location}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {selectedComplaint.images &&
+                      selectedComplaint.images.length > 0 && (
+                        <div>
+                          <h4 className="font-semibold text-gray-900 mb-2">
+                            Images
+                          </h4>
+                          <div className="grid grid-cols-2 gap-2">
+                            {selectedComplaint.images.map((img, idx) => (
+                              <img
+                                key={idx}
+                                src={img}
+                                alt={`Complaint ${idx + 1}`}
+                                className="w-full h-48 object-cover rounded border"
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                    <div className="flex gap-2 pt-4">
                       <button
-                        onClick={() => {
-                          updateComplaintStatus(
-                            selectedComplaint._id,
-                            "resolved"
-                          );
-                          setSelectedComplaint(null);
-                        }}
-                        className="flex-1 px-4 py-2 text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors"
+                        onClick={() => setSelectedComplaint(null)}
+                        className="flex-1 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
                       >
-                        Mark as Resolved
+                        Close
                       </button>
-                    )}
+                      {selectedComplaint.status !== "resolved" && (
+                        <button
+                          onClick={() => {
+                            updateComplaintStatus(
+                              selectedComplaint._id,
+                              "resolved"
+                            );
+                            setSelectedComplaint(null);
+                          }}
+                          className="flex-1 px-4 py-2 text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors"
+                        >
+                          Mark as Resolved
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+    </SocietyAdminLayout>
   );
 };
 

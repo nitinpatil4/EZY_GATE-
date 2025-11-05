@@ -23,6 +23,23 @@ export const createSociety = createAsyncThunk(
   }
 );
 
+export const getSocietyInfo = createAsyncThunk(
+  "societyAdmin/getSocietyInfo",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`${BASE_URL}/society/profile`, {
+        withCredentials: true,
+        headers: { "X-User-Type": "society_admin" },
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch society info"
+      );
+    }
+  }
+);
+
 export const publishNotice = createAsyncThunk(
   "societyAdmin/publishNotice",
   async (noticeData, { rejectWithValue, getState }) => {
@@ -316,6 +333,19 @@ const societyAdminProfileSlice = createSlice({
         state.complaints = action.payload;
       })
       .addCase(getComplaints.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // --- getSocietyInfo ---
+      .addCase(getSocietyInfo.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getSocietyInfo.fulfilled, (state, action) => {
+        state.loading = false;
+        state.profile = action.payload.society;
+      })
+      .addCase(getSocietyInfo.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

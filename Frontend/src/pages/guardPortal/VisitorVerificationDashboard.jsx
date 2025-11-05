@@ -11,7 +11,7 @@ import {
   Shield,
   Search,
 } from "lucide-react";
-import GuardSidebar from "./GuardSidebar";
+import GuardSidebar from "../../components/sidebar/GuardSidebar";
 
 const VisitorVerificationDashboard = () => {
   const dispatch = useDispatch();

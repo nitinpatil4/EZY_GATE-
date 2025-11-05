@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getNotices } from "../../features/ResidentSlice";
 import { Bell, Calendar, Tag, AlertCircle } from "lucide-react";
-import ResidentSidebar from "./ResidentSidebar";
+import ResidentSidebar from "../../components/sidebar/ResidentSidebar";
 
 const CommunityNotices = () => {
   const dispatch = useDispatch();

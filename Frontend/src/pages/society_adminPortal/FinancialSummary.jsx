@@ -10,7 +10,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import SocietyAdminSidebar from "./SocietyAdminSidebar";
+import SocietyAdminLayout from "../../layout/SocietyAdminLayout";
 
 const FinancialSummary = () => {
   // Sample chart data
@@ -32,164 +32,165 @@ const FinancialSummary = () => {
   const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444"];
 
   return (
-    <div className="flex">
-      <SocietyAdminSidebar />
-      <div className="min-h-screen bg-gray-50 px-6 py-8 flex-grow">
-        <div className="max-w-7xl mx-auto space-y-8">
-          {/* Title */}
-          <h1 className="text-3xl font-bold text-gray-800">
-            Financial Summary Dashboard
-          </h1>
+    <SocietyAdminLayout>
+      <div className="flex">
+        <div className="min-h-screen bg-gray-50 px-6 py-8 flex-grow">
+          <div className="max-w-7xl mx-auto space-y-8">
+            {/* Title */}
+            <h1 className="text-3xl font-bold text-gray-800">
+              Financial Summary Dashboard
+            </h1>
 
-          {/* Overview Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="p-5 bg-blue-50 rounded-lg shadow">
-              <p className="text-sm text-gray-600">Total Revenue</p>
-              <h2 className="text-2xl font-bold text-gray-800 mt-2">
-                ₹12,45,000
-              </h2>
+            {/* Overview Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="p-5 bg-blue-50 rounded-lg shadow">
+                <p className="text-sm text-gray-600">Total Revenue</p>
+                <h2 className="text-2xl font-bold text-gray-800 mt-2">
+                  ₹12,45,000
+                </h2>
+              </div>
+
+              <div className="p-5 bg-green-50 rounded-lg shadow">
+                <p className="text-sm text-gray-600">Total Expenses</p>
+                <h2 className="text-2xl font-bold text-gray-800 mt-2">
+                  ₹7,80,000
+                </h2>
+              </div>
+
+              <div className="p-5 bg-yellow-50 rounded-lg shadow">
+                <p className="text-sm text-gray-600">Pending Payments</p>
+                <h2 className="text-2xl font-bold text-gray-800 mt-2">
+                  ₹1,20,000
+                </h2>
+              </div>
+
+              <div className="p-5 bg-purple-50 rounded-lg shadow">
+                <p className="text-sm text-gray-600">Net Profit</p>
+                <h2 className="text-2xl font-bold text-gray-800 mt-2">
+                  ₹4,65,000
+                </h2>
+              </div>
             </div>
 
-            <div className="p-5 bg-green-50 rounded-lg shadow">
-              <p className="text-sm text-gray-600">Total Expenses</p>
-              <h2 className="text-2xl font-bold text-gray-800 mt-2">
-                ₹7,80,000
-              </h2>
+            {/* Charts Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Revenue vs Expenses Chart */}
+              <div className="col-span-2 bg-white p-6 rounded-lg shadow">
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                  Revenue vs Expenses
+                </h2>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={revenueData}>
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="revenue" fill="#3b82f6" />
+                    <Bar dataKey="expenses" fill="#ef4444" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Expense Breakdown Pie */}
+              <div className="bg-white p-6 rounded-lg shadow">
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                  Expense Breakdown
+                </h2>
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart>
+                    <Pie
+                      data={expenseBreakdown}
+                      dataKey="value"
+                      nameKey="name"
+                      outerRadius={100}
+                      label
+                    >
+                      {expenseBreakdown.map((entry, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={COLORS[index % COLORS.length]}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
             </div>
 
-            <div className="p-5 bg-yellow-50 rounded-lg shadow">
-              <p className="text-sm text-gray-600">Pending Payments</p>
-              <h2 className="text-2xl font-bold text-gray-800 mt-2">
-                ₹1,20,000
-              </h2>
-            </div>
-
-            <div className="p-5 bg-purple-50 rounded-lg shadow">
-              <p className="text-sm text-gray-600">Net Profit</p>
-              <h2 className="text-2xl font-bold text-gray-800 mt-2">
-                ₹4,65,000
-              </h2>
-            </div>
-          </div>
-
-          {/* Charts Section */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Revenue vs Expenses Chart */}
-            <div className="col-span-2 bg-white p-6 rounded-lg shadow">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                Revenue vs Expenses
-              </h2>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={revenueData}>
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="revenue" fill="#3b82f6" />
-                  <Bar dataKey="expenses" fill="#ef4444" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-
-            {/* Expense Breakdown Pie */}
+            {/* Recent Transactions */}
             <div className="bg-white p-6 rounded-lg shadow">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                Expense Breakdown
-              </h2>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={expenseBreakdown}
-                    dataKey="value"
-                    nameKey="name"
-                    outerRadius={100}
-                    label
-                  >
-                    {expenseBreakdown.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={COLORS[index % COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-lg font-semibold text-gray-800">
+                  Recent Transactions
+                </h2>
+                <input
+                  type="text"
+                  placeholder="Search transactions..."
+                  className="px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring focus:ring-blue-200"
+                />
+              </div>
 
-          {/* Recent Transactions */}
-          <div className="bg-white p-6 rounded-lg shadow">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold text-gray-800">
-                Recent Transactions
-              </h2>
-              <input
-                type="text"
-                placeholder="Search transactions..."
-                className="px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring focus:ring-blue-200"
-              />
+              <div className="overflow-x-auto">
+                <table className="w-full border border-gray-200 rounded-lg text-left">
+                  <thead className="bg-gray-100 text-gray-700 text-sm">
+                    <tr>
+                      <th className="px-4 py-2">Date</th>
+                      <th className="px-4 py-2">Description</th>
+                      <th className="px-4 py-2">Category</th>
+                      <th className="px-4 py-2 text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-gray-600 text-sm divide-y divide-gray-200">
+                    <tr>
+                      <td className="px-4 py-2">2025-08-10</td>
+                      <td className="px-4 py-2">Website Maintenance</td>
+                      <td className="px-4 py-2">Expenses</td>
+                      <td className="px-4 py-2 text-right text-red-600">
+                        -₹15,000
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2">2025-08-08</td>
+                      <td className="px-4 py-2">Client Payment</td>
+                      <td className="px-4 py-2">Revenue</td>
+                      <td className="px-4 py-2 text-right text-green-600">
+                        +₹75,000
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2">2025-08-05</td>
+                      <td className="px-4 py-2">Office Supplies</td>
+                      <td className="px-4 py-2">Expenses</td>
+                      <td className="px-4 py-2 text-right text-red-600">
+                        -₹5,000
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2">2025-08-01</td>
+                      <td className="px-4 py-2">Project Income</td>
+                      <td className="px-4 py-2">Revenue</td>
+                      <td className="px-4 py-2 text-right text-green-600">
+                        +₹1,20,000
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full border border-gray-200 rounded-lg text-left">
-                <thead className="bg-gray-100 text-gray-700 text-sm">
-                  <tr>
-                    <th className="px-4 py-2">Date</th>
-                    <th className="px-4 py-2">Description</th>
-                    <th className="px-4 py-2">Category</th>
-                    <th className="px-4 py-2 text-right">Amount</th>
-                  </tr>
-                </thead>
-                <tbody className="text-gray-600 text-sm divide-y divide-gray-200">
-                  <tr>
-                    <td className="px-4 py-2">2025-08-10</td>
-                    <td className="px-4 py-2">Website Maintenance</td>
-                    <td className="px-4 py-2">Expenses</td>
-                    <td className="px-4 py-2 text-right text-red-600">
-                      -₹15,000
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2">2025-08-08</td>
-                    <td className="px-4 py-2">Client Payment</td>
-                    <td className="px-4 py-2">Revenue</td>
-                    <td className="px-4 py-2 text-right text-green-600">
-                      +₹75,000
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2">2025-08-05</td>
-                    <td className="px-4 py-2">Office Supplies</td>
-                    <td className="px-4 py-2">Expenses</td>
-                    <td className="px-4 py-2 text-right text-red-600">
-                      -₹5,000
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2">2025-08-01</td>
-                    <td className="px-4 py-2">Project Income</td>
-                    <td className="px-4 py-2">Revenue</td>
-                    <td className="px-4 py-2 text-right text-green-600">
-                      +₹1,20,000
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            {/* Action Buttons */}
+            <div className="flex justify-end gap-3">
+              <button className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">
+                Export Report
+              </button>
+              <button className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-sm">
+                Add Transaction
+              </button>
             </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex justify-end gap-3">
-            <button className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50">
-              Export Report
-            </button>
-            <button className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-sm">
-              Add Transaction
-            </button>
           </div>
         </div>
       </div>
-    </div>
+    </SocietyAdminLayout>
   );
 };
 

@@ -15,7 +15,7 @@ import {
 
 import ManagementCard from "../../components/ManagementCard";
 import { useNavigate } from "react-router";
-import GuardSidebar from "./GuardSidebar";
+import GuardSidebar from "../../components/sidebar/GuardSidebar";
 
 const GuardDashboard = () => {
   const [activeCard, setActiveCard] = useState(null);

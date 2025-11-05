@@ -8,7 +8,8 @@ import {
   Calendar,
   TrendingUp,
 } from "lucide-react";
-import ResidentSidebar from "./ResidentSidebar";
+import ResidentSidebar from "../../components/sidebar/ResidentSidebar";
+
 import { useNavigate } from "react-router";
 import { getPolls, votePoll } from "../../features/ResidentSlice";
 
@@ -77,12 +78,7 @@ const CommunityPoll = () => {
   if (loading) {
     return (
       <div className="flex min-h-screen bg-gray-50">
-        <ResidentSidebar
-          sidebarCollapsed={sidebarCollapsed}
-          setSidebarCollapsed={setSidebarCollapsed}
-          activeRoute={activeRoute}
-          handleCardClick={handleCardClick}
-        />
+        <ResidentSidebar />
         <div className="flex-1 flex items-center justify-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
         </div>
@@ -92,12 +88,7 @@ const CommunityPoll = () => {
 
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <ResidentSidebar
-        sidebarCollapsed={sidebarCollapsed}
-        setSidebarCollapsed={setSidebarCollapsed}
-        activeRoute={activeRoute}
-        handleCardClick={handleCardClick}
-      />
+      <ResidentSidebar />
 
       <div
         className={`flex-1 transition-all duration-300 ${

@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-const Navbar = () => {
+const HomePageNavbar = () => {
   return (
     <nav className="bg-[#072524] border-b border-green-800 backdrop-blur-sm px-6 lg:px-8 py-4 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto flex justify-between items-center">
@@ -167,4 +167,4 @@ const Navbar = () => {
   );
 };
 
-export default Navbar;
+export default HomePageNavbar;

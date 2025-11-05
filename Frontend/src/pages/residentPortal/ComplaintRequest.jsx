@@ -11,7 +11,7 @@ import {
   Camera,
   X,
 } from "lucide-react";
-import ResidentSidebar from "./ResidentSidebar";
+import ResidentSidebar from "../../components/sidebar/ResidentSidebar";
 
 const ComplaintRequest = () => {
   const dispatch = useDispatch();

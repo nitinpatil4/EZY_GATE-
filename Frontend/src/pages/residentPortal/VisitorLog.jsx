@@ -6,7 +6,7 @@ import {
   rejectVisitor,
 } from "../../features/ResidentSlice";
 import { Users, UserCheck, UserX, Clock } from "lucide-react";
-import ResidentSidebar from "./ResidentSidebar";
+import ResidentSidebar from "../../components/sidebar/ResidentSidebar";
 
 const VisitorLog = () => {
   const dispatch = useDispatch();

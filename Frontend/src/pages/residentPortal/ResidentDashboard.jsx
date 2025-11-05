@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { User, Home, Phone, DoorOpen, Bell, Settings } from "lucide-react";
 import ManagementCard from "../../components/ManagementCard";
-import ResidentSidebar from "./ResidentSidebar";
+import ResidentSidebar from "../../components/sidebar/ResidentSidebar";
+
 import { useNavigate } from "react-router";
 
 const ResidentDashboard = () => {
