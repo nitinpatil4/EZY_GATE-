@@ -57,6 +57,46 @@ const publishNotice = async (req, res) => {
   }
 };
 
+const getSocietyProfile = async (req, res) => {
+  const societyAdminId = req.userId;
+
+  try {
+    const profile = await SocietyAdminProfile.findOne({
+      societyAdmin: societyAdminId,
+    });
+
+    if (!profile) {
+      return res.status(404).json({
+        success: false,
+        message: "Profile not found !",
+      });
+    }
+
+    const societyId = profile.society;
+
+    const society = await Society.findById(societyId);
+
+    if (!society) {
+      return res.status(404).json({
+        success: false,
+        message: "Society not found !",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Society profile fetched successfully.",
+      society,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "An error occurred while fetching the society.",
+      error: error.message,
+    });
+  }
+};
+
 const societyCreation = async (req, res) => {
   try {
     const {
@@ -384,4 +424,5 @@ module.exports = {
   getNotices,
   getPolls,
   getComplaints,
+  getSocietyProfile,
 };

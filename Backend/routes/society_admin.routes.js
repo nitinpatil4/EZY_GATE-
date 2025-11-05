@@ -9,11 +9,13 @@ const {
   publishPoll,
   getPolls,
   getComplaints,
+  getSocietyProfile,
 } = require("../controllers/society_admin.controller.js");
 
 const router = express.Router();
 
 router.post("/create-society", societyCreation);
+router.get("/society/profile", getSocietyProfile);
 
 //Notices
 router.post("/publish-notice", publishNotice);
