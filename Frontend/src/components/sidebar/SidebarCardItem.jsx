@@ -19,7 +19,7 @@ const SidebarCardItem = ({ card, isActive, onClick, sidebarCollapsed }) => (
       </>
     )}
     {isActive && (
-      <div className="absolute bottom-0 left-0 right-6 h-1 bg-gradient-to-r from-cyan-400 via-white to-yellow-400" />
+      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 via-white to-yellow-400" />
     )}
   </button>
 );

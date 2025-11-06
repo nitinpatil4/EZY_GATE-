@@ -1,50 +1,14 @@
 import React, { useState } from "react";
 import { ChevronDown, HelpCircle } from "lucide-react";
+import { Link } from "react-router";
 
-const Navbar = () => {
+const Navbar = ({ role }) => {
   const [showSocietyMenu, setShowSocietyMenu] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   return (
     <nav className="bg-white border-b border-gray-200 px-6 py-3">
       <div className="flex items-center justify-end gap-4">
-        {/* Society Selector */}
-        <div className="relative">
-          <button
-            onClick={() => {
-              setShowSocietyMenu(!showSocietyMenu);
-              setShowProfileMenu(false);
-            }}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors"
-          >
-            <span className="text-sm font-medium text-gray-700">
-              MyGate Dev
-            </span>
-            <ChevronDown className="w-4 h-4 text-gray-500" />
-          </button>
-
-          {showSocietyMenu && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden">
-              <div className="py-1">
-                <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                  MyGate Dev
-                </button>
-                <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                  Sunshine Residency
-                </button>
-                <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                  Green Valley Apartments
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Help Icon */}
-        <button className="p-2 rounded-full hover:bg-gray-100 transition-colors">
-          <HelpCircle className="w-5 h-5 text-gray-500" />
-        </button>
-
         {/* Profile Section */}
         <div className="relative">
           <button
@@ -72,7 +36,7 @@ const Navbar = () => {
               </div>
               <div className="py-1">
                 <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                  My Profile
+                  <Link to={`/${role}-my-profile`}>My Profile</Link>
                 </button>
                 <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                   Settings

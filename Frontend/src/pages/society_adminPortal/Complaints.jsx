@@ -10,7 +10,7 @@ import {
   Search,
   ImageIcon,
 } from "lucide-react";
-import SocietyAdminSidebar from "../../components/sidebar/SocietyAdminSidebar";
+import SocietyAdminSidebar from "../../components/sidebar/role_sidebars/SocietyAdminSidebar";
 
 const Complaints = () => {
   const dispatch = useDispatch();

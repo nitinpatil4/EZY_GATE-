@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getNotices } from "../../features/SocietyAdminSlice";
-import SocietyAdminSidebar from "../../components/sidebar/SocietyAdminSidebar";
+import SocietyAdminSidebar from "../../components/sidebar/role_sidebars/SocietyAdminSidebar";
 import SocietyAdminLayout from "../../layout/SocietyAdminLayout";
 
 const ViewNotices = () => {

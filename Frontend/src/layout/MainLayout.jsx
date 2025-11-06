@@ -1,5 +1,5 @@
 import React from "react";
-import HomePageNavbar from "../components/HomePageNavbar";
+import HomePageNavbar from "../components/navbar/HomePageNavbar";
 
 const MainLayout = ({ children }) => {
   return (

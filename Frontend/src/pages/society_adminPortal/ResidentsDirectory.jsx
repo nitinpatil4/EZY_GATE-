@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Search, Plus, Edit, Trash2, Eye } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { getResidentDirectory } from "../../features/SocietyAdminSlice";
-import SocietyAdminSidebar from "../../components/sidebar/SocietyAdminSidebar";
+import SocietyAdminSidebar from "../../components/sidebar/role_sidebars/SocietyAdminSidebar";
 import SocietyAdminLayout from "../../layout/SocietyAdminLayout";
 
 const ResidentsDirectory = () => {

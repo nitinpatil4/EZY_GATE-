@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Users, Home, Bell } from "lucide-react";
-import Sidebar from "./Sidebar";
+import Sidebar from "../Sidebar";
 const GuardSidebar = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const navigate = useNavigate();

@@ -13,7 +13,7 @@ import {
   FileText,
 } from "lucide-react";
 
-import Sidebar from "../../components/sidebar/Sidebar";
+import Sidebar from "../Sidebar";
 const SocietyAdminSidebar = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const navigate = useNavigate();

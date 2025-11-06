@@ -13,9 +13,9 @@ import {
   Clock,
 } from "lucide-react";
 
-import ManagementCard from "../../components/ManagementCard";
+import ManagementCard from "../../components/card/ManagementCard";
 import { useNavigate } from "react-router";
-import GuardSidebar from "../../components/sidebar/GuardSidebar";
+import GuardLayout from "../../layout/GuardLayout";
 
 const GuardDashboard = () => {
   const [activeCard, setActiveCard] = useState(null);
@@ -62,35 +62,38 @@ const GuardDashboard = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex">
-      <GuardSidebar />
-      {/* Main Content */}
-      <div className="flex-1 overflow-auto">
-        {/* Header */}
-        <header className="bg-white shadow-sm border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">
-              Guard Dashboard
-            </h1>
-            <p className="text-gray-600 mt-1">Monitor your responsibilities</p>
-          </div>
-        </header>
+    <GuardLayout>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex">
+        {/* Main Content */}
+        <div className="flex-1 overflow-auto">
+          {/* Header */}
+          <header className="bg-white shadow-sm border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">
+                Guard Dashboard
+              </h1>
+              <p className="text-gray-600 mt-1">
+                Monitor your responsibilities
+              </p>
+            </div>
+          </header>
 
-        {/* Cards Grid */}
-        <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-          {cards.map((card, index) => (
-            <ManagementCard
-              key={index}
-              card={card}
-              isActive={activeCard === index}
-              onClick={handleCardClick}
-              onMouseEnter={() => setActiveCard(index)}
-              onMouseLeave={() => setActiveCard(null)}
-            />
-          ))}
+          {/* Cards Grid */}
+          <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            {cards.map((card, index) => (
+              <ManagementCard
+                key={index}
+                card={card}
+                isActive={activeCard === index}
+                onClick={handleCardClick}
+                onMouseEnter={() => setActiveCard(index)}
+                onMouseLeave={() => setActiveCard(null)}
+              />
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </GuardLayout>
   );
 };
 

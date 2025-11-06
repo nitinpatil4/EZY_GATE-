@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { publishNotice } from "../../features/SocietyAdminSlice";
-import SocietyAdminSidebar from "../../components/sidebar/SocietyAdminSidebar";
+import SocietyAdminSidebar from "../../components/sidebar/role_sidebars/SocietyAdminSidebar";
 import SocietyAdminLayout from "../../layout/SocietyAdminLayout";
 
 const CreatePublishNotices = () => {

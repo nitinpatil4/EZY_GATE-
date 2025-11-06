@@ -25,6 +25,23 @@ export const createGuardProfile = createAsyncThunk(
   }
 );
 
+export const getGuardProfile = createAsyncThunk(
+  "guard/getGuardProfile",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`${BASE_URL}/getGuardProfile`, {
+        withCredentials: true,
+        headers: { "X-User-Type": "guard" },
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch guard profile"
+      );
+    }
+  }
+);
+
 // ---------- Get Resident Directory ----------
 export const getResidentDirectory = createAsyncThunk(
   "guard/getResidentDirectory",
@@ -130,6 +147,19 @@ const guardProfileSlice = createSlice({
         state.profile = action.payload;
       })
       .addCase(createGuardProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // --- getGuardProfile ---
+      .addCase(getGuardProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getGuardProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.profile = action.payload.profile;
+      })
+      .addCase(getGuardProfile.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })

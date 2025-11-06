@@ -37,7 +37,7 @@ const SocietyInfo = () => {
   return (
     <SocietyAdminLayout>
       <div className="flex">
-        <div className="flex-1 max-w-4xl mx-auto p-4 bg-gray-50 min-h-screen">
+        <div className="flex-1 mx-auto p-4 bg-gray-50 min-h-screen">
           {/* Header Section */}
           <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl p-6 shadow-lg mb-6">
             <div className="flex items-start justify-between">

@@ -5,7 +5,7 @@ import {
   createSociety,
   clearCreatedSociety,
 } from "../../features/SocietyAdminSlice";
-import SocietyAdminSidebar from "../../components/sidebar/SocietyAdminSidebar";
+import SocietyAdminSidebar from "../../components/sidebar/role_sidebars/SocietyAdminSidebar";
 
 const SocietyCreationForm = () => {
   const dispatch = useDispatch();

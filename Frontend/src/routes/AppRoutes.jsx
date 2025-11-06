@@ -41,6 +41,7 @@ import VisitorLog from "../pages/residentPortal/VisitorLog";
 import AssociateSociety from "../pages/guardPortal/AssociateSociety";
 import CommunityPoll from "../pages/residentPortal/CommunityPolls";
 import CommunityNotices from "../pages/residentPortal/CommunityNotices";
+import GuardProfile from "../pages/guardPortal/GuardProfile";
 
 const AppRoutes = () => {
   return (
@@ -91,6 +92,7 @@ const AppRoutes = () => {
       <Route path="/g-resident-directory" element={<G_ResidentDirectory />} />
       <Route path="/g-panic-alert" element={<PanicAlert />} />
       <Route path="/g-associatesociety" element={<AssociateSociety />} />
+      <Route path="/g-my-profile" element={<GuardProfile />} />
     </Routes>
   );
 };

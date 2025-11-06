@@ -13,7 +13,7 @@ import {
   Clock,
 } from "lucide-react";
 
-import ManagementCard from "../../components/ManagementCard";
+import ManagementCard from "../../components/card/ManagementCard";
 import { useNavigate } from "react-router";
 import SocietyAdminLayout from "../../layout/SocietyAdminLayout";
 
