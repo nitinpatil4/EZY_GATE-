@@ -49,6 +49,14 @@ const visitorSchema = new mongoose.Schema(
       enum: ["pending", "approved", "rejected"],
       default: "pending",
     },
+    reason: {
+      type: String,
+      trim: true,
+    },
+    isDelivery: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

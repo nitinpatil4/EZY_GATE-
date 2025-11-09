@@ -367,6 +367,39 @@ const createComplaint = async (req, res) => {
   }
 };
 
+const getComplaints = async (req, res) => {
+  const residentId = req.userId;
+
+  try {
+    const profile = await ResidentProfile.findOne({ resident: residentId });
+
+    if (!profile) {
+      return res.status(404).json({
+        success: false,
+        message: "Profile not found!",
+      });
+    }
+
+    // Fetch complaints for this resident profile
+    const complaints = await Complaint.find({
+      residentProfile: profile._id,
+    }).sort({ createdAt: -1 }); // Most recent first
+
+    return res.status(200).json({
+      success: true,
+      message: "Complaints fetched successfully",
+      complaints,
+    });
+  } catch (error) {
+    console.error("Error fetching complaints:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch complaints",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   joinSociety,
   getResidentProfile,
@@ -377,4 +410,5 @@ module.exports = {
   votePoll,
   getPolls,
   createComplaint,
+  getComplaints,
 };

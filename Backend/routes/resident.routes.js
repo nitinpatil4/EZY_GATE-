@@ -11,6 +11,7 @@ const {
   getNotices,
   getResidentProfile,
   createComplaint,
+  getComplaints,
 } = require("../controllers/resident.controller");
 
 //Profile
@@ -34,5 +35,5 @@ router.get("/getnotices", getNotices);
 // router.post("/requestComplaint", upload.array("images", 3), createComplaint);
 // router.post("/", upload.array("images", 3), createComplaint);
 router.post("/requestComplaint", createComplaint); // simple version without multer
-
+router.get("/getComplaints", getComplaints);
 module.exports = router;
