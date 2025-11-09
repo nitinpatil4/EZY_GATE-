@@ -17,6 +17,8 @@ import {
   LogIn,
   CheckCircle,
   XCircle,
+  UserCheck,
+  Truck,
 } from "lucide-react";
 import SocietyAdminLayout from "../../layout/SocietyAdminLayout";
 
@@ -32,6 +34,7 @@ const VisitorsDirectory = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
+  const [filterType, setFilterType] = useState("all"); // all, delivery, non-delivery
   const [filterDateRange, setFilterDateRange] = useState({
     startDate: "",
     endDate: "",
@@ -55,6 +58,11 @@ const VisitorsDirectory = () => {
     const matchesStatus =
       filterStatus === "" || visitor.status === filterStatus;
 
+    const matchesType =
+      filterType === "all" ||
+      (filterType === "delivery" && visitor.isDelivery) ||
+      (filterType === "non-delivery" && !visitor.isDelivery);
+
     let matchesDateRange = true;
     if (filterDateRange.startDate && filterDateRange.endDate) {
       const visitorDate = new Date(visitor.checkInTime).toDateString();
@@ -63,13 +71,23 @@ const VisitorsDirectory = () => {
       matchesDateRange = visitorDate >= startDate && visitorDate <= endDate;
     }
 
-    return matchesSearch && matchesStatus && matchesDateRange;
+    return matchesSearch && matchesStatus && matchesType && matchesDateRange;
   });
 
   // Get unique values for filters
   const uniqueStatuses = [
     ...new Set((visitors || []).map((v) => v.status).filter(Boolean)),
   ];
+
+  // Calculate statistics
+  const stats = {
+    total: (visitors || []).length,
+    delivery: (visitors || []).filter((v) => v.isDelivery).length,
+    nonDelivery: (visitors || []).filter((v) => !v.isDelivery).length,
+    approved: (visitors || []).filter((v) => v.status === "approved").length,
+    pending: (visitors || []).filter((v) => v.status === "pending").length,
+    rejected: (visitors || []).filter((v) => v.status === "rejected").length,
+  };
 
   // Format time for display
   const formatTime = (dateString) => {
@@ -120,7 +138,7 @@ const VisitorsDirectory = () => {
 
   return (
     <SocietyAdminLayout>
-      <div className="min-h-screen bg-gray-50 p-3 ">
+      <div className="min-h-screen bg-gray-50 p-3">
         <div className="flex-grow">
           {/* Header */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
@@ -131,6 +149,45 @@ const VisitorsDirectory = () => {
               <p className="text-gray-600 mt-1">
                 Manage and track all visitors entering your society
               </p>
+            </div>
+          </div>
+
+          {/* Category Tabs */}
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setFilterType("all")}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  filterType === "all"
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                <User className="w-4 h-4 inline mr-2" />
+                All Visitors ({stats.total})
+              </button>
+              <button
+                onClick={() => setFilterType("delivery")}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  filterType === "delivery"
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                <Package className="w-4 h-4 inline mr-2" />
+                Deliveries ({stats.delivery})
+              </button>
+              <button
+                onClick={() => setFilterType("non-delivery")}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  filterType === "non-delivery"
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                <UserCheck className="w-4 h-4 inline mr-2" />
+                Guests ({stats.nonDelivery})
+              </button>
             </div>
           </div>
 
@@ -219,7 +276,10 @@ const VisitorsDirectory = () => {
                 <thead className="bg-gray-50">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Visitor Details
+                      Type
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Details
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Resident & Flat
@@ -242,15 +302,50 @@ const VisitorsDirectory = () => {
                   {filteredVisitors.map((visitor) => (
                     <tr key={visitor._id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap">
+                        {visitor.isDelivery ? (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                            <Package className="w-3 h-3 mr-1" />
+                            Delivery
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            <UserCheck className="w-3 h-3 mr-1" />
+                            Guest
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           <div className="flex-shrink-0 h-10 w-10">
-                            <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
-                              <span className="text-sm font-medium text-blue-600">
-                                {visitor?.name
-                                  ?.split(" ")
-                                  .map((n) => n[0])
-                                  .join("") || "N/A"}
-                              </span>
+                            <div
+                              className={`h-10 w-10 rounded-full flex items-center justify-center ${
+                                visitor.isDelivery
+                                  ? "bg-purple-100"
+                                  : "bg-blue-100"
+                              }`}
+                            >
+                              {visitor.isDelivery ? (
+                                <Package
+                                  className={`w-5 h-5 ${
+                                    visitor.isDelivery
+                                      ? "text-purple-600"
+                                      : "text-blue-600"
+                                  }`}
+                                />
+                              ) : (
+                                <span
+                                  className={`text-sm font-medium ${
+                                    visitor.isDelivery
+                                      ? "text-purple-600"
+                                      : "text-blue-600"
+                                  }`}
+                                >
+                                  {visitor?.name
+                                    ?.split(" ")
+                                    .map((n) => n[0])
+                                    .join("") || "N/A"}
+                                </span>
+                              )}
                             </div>
                           </div>
                           <div className="ml-4">
@@ -277,7 +372,7 @@ const VisitorsDirectory = () => {
                           Gate: {visitor.gate}
                         </div>
                         <div className="text-sm text-gray-500">
-                          {visitor.purpose}
+                          {visitor.purpose || visitor.reason || "N/A"}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
@@ -337,7 +432,7 @@ const VisitorsDirectory = () => {
           </div>
 
           {/* Summary Stats */}
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
               <div className="flex items-center">
                 <div className="flex-shrink-0">
@@ -350,7 +445,41 @@ const VisitorsDirectory = () => {
                     Total Visitors
                   </p>
                   <p className="text-lg font-semibold text-gray-900">
-                    {(visitors || []).length}
+                    {stats.total}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <Package className="w-4 h-4 text-purple-600" />
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-500">
+                    Deliveries
+                  </p>
+                  <p className="text-lg font-semibold text-gray-900">
+                    {stats.delivery}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+              <div className="flex items-center">
+                <div className="flex-shrink-0">
+                  <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
+                    <UserCheck className="w-4 h-4 text-indigo-600" />
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-500">Guests</p>
+                  <p className="text-lg font-semibold text-gray-900">
+                    {stats.nonDelivery}
                   </p>
                 </div>
               </div>
@@ -366,10 +495,7 @@ const VisitorsDirectory = () => {
                 <div className="ml-4">
                   <p className="text-sm font-medium text-gray-500">Approved</p>
                   <p className="text-lg font-semibold text-gray-900">
-                    {
-                      (visitors || []).filter((v) => v.status === "approved")
-                        .length
-                    }
+                    {stats.approved}
                   </p>
                 </div>
               </div>
@@ -385,10 +511,7 @@ const VisitorsDirectory = () => {
                 <div className="ml-4">
                   <p className="text-sm font-medium text-gray-500">Pending</p>
                   <p className="text-lg font-semibold text-gray-900">
-                    {
-                      (visitors || []).filter((v) => v.status === "pending")
-                        .length
-                    }
+                    {stats.pending}
                   </p>
                 </div>
               </div>
@@ -404,10 +527,7 @@ const VisitorsDirectory = () => {
                 <div className="ml-4">
                   <p className="text-sm font-medium text-gray-500">Rejected</p>
                   <p className="text-lg font-semibold text-gray-900">
-                    {
-                      (visitors || []).filter((v) => v.status === "rejected")
-                        .length
-                    }
+                    {stats.rejected}
                   </p>
                 </div>
               </div>

@@ -156,6 +156,7 @@ export const getNotices = createAsyncThunk(
   }
 );
 
+//----------Complaints ----------
 export const requestComplaint = createAsyncThunk(
   "resident/requestComplaint",
   async (complaintData, { rejectWithValue }) => {
@@ -175,6 +176,23 @@ export const requestComplaint = createAsyncThunk(
     } catch (err) {
       return rejectWithValue(
         err.response?.data?.message || "Failed to submit complaint"
+      );
+    }
+  }
+);
+
+export const getComplaints = createAsyncThunk(
+  "resident/getComplaints",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await api.get(`${BASE_URL}/getComplaints`, {
+        withCredentials: true,
+        headers: { "X-User-Type": "resident" },
+      });
+      return res.data.complaints;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to fetch complaints"
       );
     }
   }
@@ -360,6 +378,21 @@ const residentProfileSlice = createSlice({
       })
       // Handle requestComplaint rejected
       .addCase(requestComplaint.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Handle getComplaints pending
+      .addCase(getComplaints.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle getComplaints fulfilled
+      .addCase(getComplaints.fulfilled, (state, action) => {
+        state.loading = false;
+        state.complaints = action.payload;
+      })
+      // Handle getComplaints rejected
+      .addCase(getComplaints.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

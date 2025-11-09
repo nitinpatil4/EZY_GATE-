@@ -5,7 +5,7 @@ import {
   approveVisitor,
   rejectVisitor,
 } from "../../features/ResidentSlice";
-import { Users, UserCheck, UserX, Clock } from "lucide-react";
+import { Users, UserCheck, UserX, Clock, Truck, User } from "lucide-react";
 import ResidentLayout from "../../layout/ResidentLayout";
 
 const VisitorLog = () => {
@@ -14,10 +14,18 @@ const VisitorLog = () => {
     (state) => state.resident
   );
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activeTab, setActiveTab] = useState("all");
 
   useEffect(() => {
     dispatch(getVisitorRequests());
   }, [dispatch]);
+
+  const filteredVisitors = visitorRequests.filter((visitor) => {
+    if (activeTab === "all") return true;
+    if (activeTab === "delivery") return visitor.isDelivery;
+    if (activeTab === "guests") return !visitor.isDelivery;
+    return true;
+  });
 
   return (
     <ResidentLayout>
@@ -69,16 +77,50 @@ const VisitorLog = () => {
 
             {/* Visitor Table */}
             <div className="p-8">
-              <h2 className="text-2xl font-semibold text-slate-800 mb-4">
-                Recent Visitor Records
-              </h2>
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-2xl font-semibold text-slate-800">
+                  Recent Visitor Records
+                </h2>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setActiveTab("all")}
+                    className={`px-4 py-2 text-sm font-medium rounded-lg ${
+                      activeTab === "all"
+                        ? "bg-emerald-500 text-white"
+                        : "bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    All
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("delivery")}
+                    className={`px-4 py-2 text-sm font-medium rounded-lg ${
+                      activeTab === "delivery"
+                        ? "bg-emerald-500 text-white"
+                        : "bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    Delivery
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("guests")}
+                    className={`px-4 py-2 text-sm font-medium rounded-lg ${
+                      activeTab === "guests"
+                        ? "bg-emerald-500 text-white"
+                        : "bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    Guests
+                  </button>
+                </div>
+              </div>
               <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
                 <table className="w-full text-left border-collapse">
                   <thead className="bg-slate-100 text-slate-700 text-sm">
                     <tr>
                       <th className="py-3 px-4">Name</th>
+                      <th className="py-3 px-4">Type</th>
                       <th className="py-3 px-4">Contact</th>
-                      <th className="py-3 px-4">Purpose</th>
                       <th className="py-3 px-4">Flat</th>
                       <th className="py-3 px-4">Gate</th>
                       <th className="py-3 px-4">Check-In</th>
@@ -103,7 +145,7 @@ const VisitorLog = () => {
                         </td>
                       </tr>
                     ) : (
-                      visitorRequests.map((v) => (
+                      filteredVisitors.map((v) => (
                         <tr
                           key={v._id}
                           className="border-t border-slate-200 hover:bg-slate-50 transition"
@@ -112,10 +154,23 @@ const VisitorLog = () => {
                             {v.name}
                           </td>
                           <td className="py-3 px-4 text-slate-700">
-                            {v.contactNumber}
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
+                                v.isDelivery
+                                  ? "bg-sky-100 text-sky-800"
+                                  : "bg-indigo-100 text-indigo-800"
+                              }`}
+                            >
+                              {v.isDelivery ? (
+                                <Truck size={14} />
+                              ) : (
+                                <User size={14} />
+                              )}
+                              {v.isDelivery ? "Delivery" : "Guest"}
+                            </span>
                           </td>
                           <td className="py-3 px-4 text-slate-700">
-                            {v.purpose}
+                            {v.contactNumber}
                           </td>
                           <td className="py-3 px-4 text-slate-700">
                             {v.wing} - {v.flatNumber}

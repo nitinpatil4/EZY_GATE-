@@ -23,6 +23,7 @@ const VisitorVerificationDashboard = () => {
   const [gate, setGate] = useState("");
   const [contactNumber, setContactNumber] = useState("");
   const [purpose, setPurpose] = useState("");
+  const [isDelivery, setIsDelivery] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
   const [lastCheckedInVisitor, setLastCheckedInVisitor] = useState(null);
@@ -43,6 +44,7 @@ const VisitorVerificationDashboard = () => {
       gate,
       contactNumber,
       purpose,
+      isDelivery,
       time: new Date().toLocaleTimeString("en-US", {
         hour: "2-digit",
         minute: "2-digit",
@@ -51,13 +53,14 @@ const VisitorVerificationDashboard = () => {
 
     dispatch(
       checkInVisitor({
-        visitorName,
+        name: visitorName,
         wing,
         flatNumber,
         residentName,
         gate,
         contactNumber,
         purpose,
+        isDelivery,
       })
     );
 
@@ -72,6 +75,7 @@ const VisitorVerificationDashboard = () => {
     setGate("");
     setContactNumber("");
     setPurpose("");
+    setIsDelivery(false);
 
     // Hide alert after 5 seconds
     setTimeout(() => {
@@ -346,6 +350,18 @@ const VisitorVerificationDashboard = () => {
                           </option>
                         ))}
                       </select>
+                    </div>
+
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                        <input
+                          type="checkbox"
+                          checked={isDelivery}
+                          onChange={(e) => setIsDelivery(e.target.checked)}
+                          className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                        />
+                        Is this a delivery?
+                      </label>
                     </div>
 
                     {error && (

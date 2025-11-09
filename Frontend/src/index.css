@@ -1,1 +1,22 @@
 @import "tailwindcss";
+/* Add this to your global CSS file (e.g., index.css) */
+.modal-content {
+  /* Custom scrollbar styling */
+  scrollbar-width: thin;
+  scrollbar-color: #a0aec0 #e2e8f0;
+}
+
+.modal-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 10px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+  background-color: #a0aec0;
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+}

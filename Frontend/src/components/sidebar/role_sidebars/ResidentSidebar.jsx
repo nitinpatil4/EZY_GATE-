@@ -54,11 +54,11 @@ const ResidentSidebar = () => {
       route: "/r-community-notices",
     },
     {
-      title: "Raise a Complaint",
+      title: "Complaints",
       description: "Submit a complaint or maintenance request",
       icon: <AlertCircle className="w-6 h-6" />,
       color: "from-red-500 to-red-600",
-      route: "/r-complaint-request",
+      route: "/r-complaints",
     },
   ];
 

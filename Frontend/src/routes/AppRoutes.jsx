@@ -42,6 +42,7 @@ import AssociateSociety from "../pages/guardPortal/AssociateSociety";
 import CommunityPoll from "../pages/residentPortal/CommunityPolls";
 import CommunityNotices from "../pages/residentPortal/CommunityNotices";
 import GuardProfile from "../pages/guardPortal/GuardProfile";
+import ResidentComplaints from "../pages/residentPortal/ResidentComplaints";
 
 const AppRoutes = () => {
   return (
@@ -81,6 +82,7 @@ const AppRoutes = () => {
       <Route path="/r-community-polls" element={<CommunityPoll />} />
       <Route path="/r-community-notices" element={<CommunityNotices />} />
       <Route path="/r-complaint-request" element={<ComplaintRequest />} />
+      <Route path="/r-complaints" element={<ResidentComplaints />} />
 
       {/* Guard Portal */}
       <Route path="/g-dashboard" element={<GuardDashboard />} />
