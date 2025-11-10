@@ -4,6 +4,24 @@ import api from "../config/api";
 const BASE_URL = "/guard";
 
 // ---------- Create Guard Profile ----------
+
+export const getSocieties = createAsyncThunk(
+  "guard/getSocieties",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`${BASE_URL}/getSocieties`, {
+        withCredentials: true,
+        headers: { "X-User-Type": "guard" },
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch societies"
+      );
+    }
+  }
+);
+
 export const createGuardProfile = createAsyncThunk(
   "guard/createGuardProfile",
   async (formData, { rejectWithValue, getState }) => {
@@ -127,6 +145,7 @@ const initialState = {
   residents: [],
   visitor: null,
   visitors: [],
+  societies: [],
   loading: false,
   error: null,
 };
@@ -200,6 +219,19 @@ const guardProfileSlice = createSlice({
         state.visitors = action.payload.visitors;
       })
       .addCase(getVisitorDirectory.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // --- getSocieties ---
+      .addCase(getSocieties.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getSocieties.fulfilled, (state, action) => {
+        state.loading = false;
+        state.societies = action.payload.societies;
+      })
+      .addCase(getSocieties.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

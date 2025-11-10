@@ -198,12 +198,31 @@ export const getComplaints = createAsyncThunk(
   }
 );
 
+// ---------- Get Societies ----------
+export const getSocieties = createAsyncThunk(
+  "resident/getSocieties",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await api.get(`${BASE_URL}/getSocieties`, {
+        withCredentials: true,
+        headers: { "X-User-Type": "resident" },
+      });
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to get societies"
+      );
+    }
+  }
+);
+
 const initialState = {
   profile: null,
   visitorRequests: [],
   polls: [],
   notices: [],
   complaints: [],
+  societies: [],
   loading: false,
   error: null,
 };
@@ -393,6 +412,21 @@ const residentProfileSlice = createSlice({
       })
       // Handle getComplaints rejected
       .addCase(getComplaints.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Handle getSocieties pending
+      .addCase(getSocieties.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle getSocieties fulfilled
+      .addCase(getSocieties.fulfilled, (state, action) => {
+        state.loading = false;
+        state.societies = action.payload.societies;
+      })
+      // Handle getSocieties rejected
+      .addCase(getSocieties.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

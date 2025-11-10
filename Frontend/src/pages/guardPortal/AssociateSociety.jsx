@@ -1,12 +1,17 @@
-import React, { useState } from "react";
-import { createGuardProfile } from "../../features/GuardSlice";
-import { useDispatch } from "react-redux";
+import React, { useState, useEffect } from "react";
+import { createGuardProfile, getSocieties } from "../../features/GuardSlice";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 const AssociateSociety = () => {
   const [societyName, setSocietyName] = useState("");
   const [contactNumber, setContactNumber] = useState("");
   const dispatch = useDispatch();
+  const { societies, loading } = useSelector((state) => state.guard);
+
+  useEffect(() => {
+    dispatch(getSocieties());
+  }, [dispatch]);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -61,14 +66,22 @@ const AssociateSociety = () => {
                   Society Name
                 </label>
                 <div className="relative">
-                  <input
-                    type="text"
+                  <select
                     value={societyName}
                     onChange={(e) => setSocietyName(e.target.value)}
                     required
                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-50 transition-all duration-200 outline-none text-gray-900 placeholder-gray-500"
-                    placeholder="Enter the society name"
-                  />
+                    disabled={loading}
+                  >
+                    <option value="" disabled>
+                      Select a society
+                    </option>
+                    {societies.map((society) => (
+                      <option key={society._id} value={society._id}>
+                        {society.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
