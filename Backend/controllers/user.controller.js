@@ -332,7 +332,6 @@ module.exports = {
   signup,
   login,
   logout,
-
   checkEmail,
   verifySecurityAnswer,
   resetPassword,

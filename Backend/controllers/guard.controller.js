@@ -30,6 +30,25 @@ const joinSociety = async (req, res) => {
   }
 };
 
+const getSocieties = async (req, res) => {
+  try {
+    const societies = await Society.find({});
+    res.status(200).json({
+      success: true,
+      message: "Successfully fetched societies ",
+      societies,
+    });
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+      error: error.message,
+    });
+  }
+};
+
 const getGuardProfile = async (req, res) => {
   const guardId = req.userId;
 
@@ -154,6 +173,7 @@ const getVisitorDirectory = async (req, res) => {
   }
 };
 module.exports = {
+  getSocieties,
   joinSociety,
   checkInVisitor,
   getResidentDirectory,

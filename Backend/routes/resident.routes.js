@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 // const multer = require("multer");
 const {
+  getSocieties,
   joinSociety,
   getVisitorRequests,
   approveVisitor,
@@ -15,6 +16,7 @@ const {
 } = require("../controllers/resident.controller");
 
 //Profile
+router.get("/getSocieties", getSocieties);
 router.post("/join", joinSociety);
 router.get("/profile", getResidentProfile);
 

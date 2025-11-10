@@ -5,6 +5,25 @@ const Poll = require("../models/poll.model");
 const Notice = require("../models/notice.model");
 const Complaint = require("../models/complaint.model");
 
+const getSocieties = async (req, res) => {
+  try {
+    const societies = await Society.find({});
+    res.status(200).json({
+      success: true,
+      message: "Successfully fetched societies ",
+      societies,
+    });
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+      error: error.message,
+    });
+  }
+};
+
 const joinSociety = async (req, res) => {
   const { societyName, flatNumber, wing, familyMembers } = req.body;
 
@@ -411,4 +430,5 @@ module.exports = {
   getPolls,
   createComplaint,
   getComplaints,
+  getSocieties,
 };
