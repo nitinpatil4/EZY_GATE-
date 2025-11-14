@@ -47,6 +47,7 @@ import ResidentComplaints from "../pages/residentPortal/ResidentComplaints";
 const AppRoutes = () => {
   return (
     <Routes>
+     
       {/* Public */}
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />

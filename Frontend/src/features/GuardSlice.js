@@ -51,6 +51,7 @@ export const getGuardProfile = createAsyncThunk(
         withCredentials: true,
         headers: { "X-User-Type": "guard" },
       });
+
       return response.data;
     } catch (error) {
       return rejectWithValue(
@@ -176,6 +177,7 @@ const guardProfileSlice = createSlice({
       })
       .addCase(getGuardProfile.fulfilled, (state, action) => {
         state.loading = false;
+
         state.profile = action.payload.profile;
       })
       .addCase(getGuardProfile.rejected, (state, action) => {

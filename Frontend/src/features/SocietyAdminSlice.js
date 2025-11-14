@@ -188,6 +188,23 @@ export const getComplaints = createAsyncThunk(
   }
 );
 
+export const getSocietyAdminProfile = createAsyncThunk(
+  "societyAdmin/getSocietyAdminProfile",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`${BASE_URL}/getSocietyAdminProfile`, {
+        withCredentials: true,
+        headers: { "X-User-Type": "society_admin" },
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch society admin profile"
+      );
+    }
+  }
+);
+
 // ---------------- Initial State ----------------
 const initialState = {
   profile: null,
@@ -346,6 +363,19 @@ const societyAdminProfileSlice = createSlice({
         state.profile = action.payload.society;
       })
       .addCase(getSocietyInfo.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // --- getSocietyAdminProfile ---
+      .addCase(getSocietyAdminProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getSocietyAdminProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.profile = action.payload.profile;
+      })
+      .addCase(getSocietyAdminProfile.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

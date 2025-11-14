@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import ResidentLayout from "../../layout/ResidentLayout";
 import { useNavigate } from "react-router";
-import { getResidentProfile } from "../../features/ResidentSlice";
+// import { getResidentProfile } from "../../features/ResidentSlice";
 
 const MyProfile = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -29,9 +29,9 @@ const MyProfile = () => {
   const dispatch = useDispatch();
   const { profile, loading, error } = useSelector((state) => state.resident);
 
-  useEffect(() => {
-    dispatch(getResidentProfile());
-  }, [dispatch]);
+  // useEffect(() => {
+  //   dispatch(getResidentProfile());
+  // }, [dispatch]);
 
   if (loading) {
     return (

@@ -33,7 +33,7 @@ export const getResidentProfile = createAsyncThunk(
         headers: { "X-User-Type": "resident" },
       });
 
-      return res.data.residentProfile;
+      return res.data;
     } catch (err) {
       return rejectWithValue(
         err.response?.data?.message || "Failed to fetch resident profile"
@@ -377,7 +377,7 @@ const residentProfileSlice = createSlice({
       // Handle getResidentProfile fulfilled
       .addCase(getResidentProfile.fulfilled, (state, action) => {
         state.loading = false;
-        state.profile = action.payload;
+        state.profile = action.payload.profile;
         state.error = null;
       })
       // Handle getResidentProfile rejected
