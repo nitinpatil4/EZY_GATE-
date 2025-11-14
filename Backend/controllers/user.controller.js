@@ -17,9 +17,7 @@ const generateResetToken = (userId) => {
   });
 };
 
-// =======================
-// Controllers
-// =======================
+
 
 // ---------- Signup ----------
 const signup = async (req, res) => {

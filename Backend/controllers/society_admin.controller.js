@@ -183,6 +183,34 @@ const societyCreation = async (req, res) => {
   }
 };
 
+const getSocietyAdminProfile = async (req, res) => {
+  const societyAdminId = req.userId;
+  try {
+    const profile = await SocietyAdminProfile.find({
+      societyAdmin: societyAdminId,
+    }).populate("societyAdmin");
+
+    if (!profile) {
+      return res.status(404).json({
+        success: false,
+        message: "SA profile not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "SA profile fetched successfully",
+      profile,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Server error while fetching societ admin profile",
+      error: error.message,
+    });
+  }
+};
+
 const publishPoll = async (req, res) => {
   try {
     const { question, options, expiresAt } = req.body;
@@ -413,6 +441,622 @@ const getComplaints = async (req, res) => {
     });
   }
 };
+// controllers/panicAlert.controller.js
+
+// const PanicAlert = require("../models/panicAlert.model");
+// const ResidentProfile = require("../models/residentProfile.model");
+// const GuardProfile = require("../models/guardProfile.model");
+// const SocietyAdminProfile = require("../models/societyAdminProfile.model");
+// const User = require("../models/user.model");
+
+// // Create a new panic alert
+// const createPanicAlert = async (req, res) => {
+//   try {
+//     const residentId = req.userId;
+//     const { location, additionalNotes } = req.body;
+
+//     // Find resident profile
+//     const residentProfile = await ResidentProfile.findOne({
+//       resident: residentId,
+//     }).populate("society");
+
+//     if (!residentProfile) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Resident profile not found",
+//       });
+//     }
+
+//     // Create panic alert
+//     const panicAlert = new PanicAlert({
+//       resident: residentId,
+//       residentProfile: residentProfile._id,
+//       society: residentProfile.society._id,
+//       location: location || `${residentProfile.wing}-${residentProfile.flatNumber}`,
+//       additionalNotes,
+//       status: "active",
+//       raisedAt: new Date(),
+//     });
+
+//     await panicAlert.save();
+
+//     // Populate alert with resident details for real-time emission
+//     const populatedAlert = await PanicAlert.findById(panicAlert._id)
+//       .populate("resident", "name email")
+//       .populate("residentProfile", "flatNumber wing");
+
+//     // Emit real-time alert to guards and admins
+//     req.io.to(populatedAlert.society.toString()).emit('newPanicAlert', {
+//       type: 'NEW_PANIC_ALERT',
+//       alert: populatedAlert
+//     });
+
+//     res.status(201).json({
+//       success: true,
+//       message: "Panic alert raised successfully",
+//       data: populatedAlert,
+//     });
+//   } catch (error) {
+//     console.error("Create panic alert error:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal server error while creating panic alert",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// // Get all panic alerts for guards/admins
+// const getPanicAlerts = async (req, res) => {
+//   try {
+//     const userId = req.userId;
+//     const { status, timeframe } = req.query;
+
+//     let societyId;
+
+//     // Determine society based on user role
+//     if (req.user.role === "guard") {
+//       const guardProfile = await GuardProfile.findOne({ guard: userId });
+//       if (!guardProfile) {
+//         return res.status(404).json({
+//           success: false,
+//           message: "Guard profile not found",
+//         });
+//       }
+//       societyId = guardProfile.society;
+//     } else if (req.user.role === "society_admin") {
+//       const adminProfile = await SocietyAdminProfile.findOne({
+//         societyAdmin: userId,
+//       });
+//       if (!adminProfile) {
+//         return res.status(404).json({
+//           success: false,
+//           message: "Admin profile not found",
+//         });
+//       }
+//       societyId = adminProfile.society;
+//     } else {
+//       return res.status(403).json({
+//         success: false,
+//         message: "Access denied. Only guards and admins can view panic alerts",
+//       });
+//     }
+
+//     // Build filter
+//     const filter = { society: societyId };
+
+//     if (status && status !== "all") {
+//       filter.status = status;
+//     }
+
+//     if (timeframe) {
+//       const timeFilter = new Date();
+//       switch (timeframe) {
+//         case "24h":
+//           timeFilter.setHours(timeFilter.getHours() - 24);
+//           break;
+//         case "7d":
+//           timeFilter.setDate(timeFilter.getDate() - 7);
+//           break;
+//         case "30d":
+//           timeFilter.setDate(timeFilter.getDate() - 30);
+//           break;
+//       }
+//       filter.raisedAt = { $gte: timeFilter };
+//     }
+
+//     const alerts = await PanicAlert.find(filter)
+//       .populate("resident", "name email")
+//       .populate("residentProfile", "flatNumber wing")
+//       .populate("resolvedBy", "name")
+//       .sort({ raisedAt: -1 });
+
+//     res.status(200).json({
+//       success: true,
+//       data: alerts,
+//       count: alerts.length,
+//     });
+//   } catch (error) {
+//     console.error("Get panic alerts error:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal server error while fetching panic alerts",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// // Update panic alert status (resolve/acknowledge)
+// const updateAlertStatus = async (req, res) => {
+//   try {
+//     const { alertId } = req.params;
+//     const { status, resolutionNotes } = req.body;
+//     const userId = req.userId;
+
+//     // Validate status
+//     if (!["active", "acknowledged", "resolved"].includes(status)) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Invalid status. Must be: active, acknowledged, or resolved",
+//       });
+//     }
+
+//     const alert = await PanicAlert.findById(alertId);
+//     if (!alert) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Panic alert not found",
+//       });
+//     }
+
+//     // Update alert
+//     alert.status = status;
+//     alert.resolvedBy = userId;
+//     alert.resolvedAt = status === "resolved" ? new Date() : undefined;
+//     alert.resolutionNotes = resolutionNotes;
+
+//     await alert.save();
+
+//     // Populate updated alert for real-time emission
+//     const updatedAlert = await PanicAlert.findById(alertId)
+//       .populate("resident", "name email")
+//       .populate("residentProfile", "flatNumber wing")
+//       .populate("resolvedBy", "name");
+
+//     // Emit real-time update
+//     req.io.to(updatedAlert.society.toString()).emit('panicAlertUpdated', {
+//       type: 'PANIC_ALERT_UPDATED',
+//       alert: updatedAlert
+//     });
+
+//     res.status(200).json({
+//       success: true,
+//       message: `Panic alert ${status} successfully`,
+//       data: updatedAlert,
+//     });
+//   } catch (error) {
+//     console.error("Update alert status error:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal server error while updating panic alert",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// // Get emergency contacts for a society
+// const getEmergencyContacts = async (req, res) => {
+//   try {
+//     const userId = req.userId;
+//     let societyId;
+
+//     // Determine society based on user role
+//     if (req.user.role === "guard") {
+//       const guardProfile = await GuardProfile.findOne({ guard: userId });
+//       societyId = guardProfile?.society;
+//     } else if (req.user.role === "society_admin") {
+//       const adminProfile = await SocietyAdminProfile.findOne({
+//         societyAdmin: userId,
+//       });
+//       societyId = adminProfile?.society;
+//     } else if (req.user.role === "resident") {
+//       const residentProfile = await ResidentProfile.findOne({
+//         resident: userId,
+//       });
+//       societyId = residentProfile?.society;
+//     }
+
+//     if (!societyId) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Society not found for user",
+//       });
+//     }
+
+//     // Get society-specific emergency contacts
+//     const society = await SocietyAdminProfile.findOne({ society: societyId })
+//       .populate("society")
+//       .populate("societyAdmin", "name phone");
+
+//     const emergencyContacts = [
+//       { id: 1, name: "Local Police", phone: "100", type: "emergency" },
+//       { id: 2, name: "Fire Department", phone: "101", type: "emergency" },
+//       { id: 3, name: "Ambulance", phone: "102", type: "emergency" },
+//       {
+//         id: 4,
+//         name: "Society Manager",
+//         phone: society?.societyAdmin?.phone || "9876543210",
+//         type: "society",
+//       },
+//       {
+//         id: 5,
+//         name: "Security Head",
+//         phone: "9876543211",
+//         type: "society",
+//       },
+//     ];
+
+//     res.status(200).json({
+//       success: true,
+//       data: emergencyContacts,
+//     });
+//   } catch (error) {
+//     console.error("Get emergency contacts error:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal server error while fetching emergency contacts",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// // Get panic alert statistics
+// const getAlertStatistics = async (req, res) => {
+//   try {
+//     const userId = req.userId;
+//     let societyId;
+
+//     if (req.user.role === "guard") {
+//       const guardProfile = await GuardProfile.findOne({ guard: userId });
+//       societyId = guardProfile?.society;
+//     } else if (req.user.role === "society_admin") {
+//       const adminProfile = await SocietyAdminProfile.findOne({
+//         societyAdmin: userId,
+//       });
+//       societyId = adminProfile?.society;
+//     }
+
+//     if (!societyId) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Society not found",
+//       });
+//     }
+
+//     const thirtyDaysAgo = new Date();
+//     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+//     const stats = await PanicAlert.aggregate([
+//       {
+//         $match: {
+//           society: societyId,
+//           raisedAt: { $gte: thirtyDaysAgo },
+//         },
+//       },
+//       {
+//         $group: {
+//           _id: "$status",
+//           count: { $sum: 1 },
+//         },
+//       },
+//     ]);
+
+//     const totalAlerts = await PanicAlert.countDocuments({
+//       society: societyId,
+//       raisedAt: { $gte: thirtyDaysAgo },
+//     });
+
+//     const activeAlerts = await PanicAlert.countDocuments({
+//       society: societyId,
+//       status: "active",
+//     });
+
+//     res.status(200).json({
+//       success: true,
+//       data: {
+//         totalAlerts,
+//         activeAlerts,
+//         statusBreakdown: stats,
+//       },
+//     });
+//   } catch (error) {
+//     console.error("Get alert statistics error:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal server error while fetching alert statistics",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// module.exports = {
+//   createPanicAlert,
+//   getPanicAlerts,
+//   updateAlertStatus,
+//   getEmergencyContacts,
+//   getAlertStatistics,
+// };
+
+// const ResidentProfile = require("../models/residentProfile.model");
+// const Society = require("../models/society.model");
+// const Visitor = require("../models/visitor.model");
+// const SocietyAdminProfile = require("../models/societyAdminProfile.model");
+
+// const getOccupancySummary = async (req, res) => {
+//   try {
+//     const societyAdminId = req.userId;
+
+//     const societyAdminProfile = await SocietyAdminProfile.findOne({
+//       societyAdmin: societyAdminId,
+//     });
+
+//     if (!societyAdminProfile) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Society admin profile not found",
+//       });
+//     }
+
+//     const societyId = societyAdminProfile.society;
+
+//     const society = await Society.findById(societyId);
+//     if (!society) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Society not found",
+//       });
+//     }
+
+//     const residentProfiles = await ResidentProfile.find({
+//       society: societyId,
+//     }).populate("resident", "name email");
+
+//     const occupiedUnits = residentProfiles.length;
+//     const vacantUnits = Math.max(0, totalUnits - occupiedUnits);
+//     const occupancyRate = totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0;
+
+//     res.status(200).json({
+//       success: true,
+//       data: {
+//         totalUnits,
+//         occupiedUnits,
+//         vacantUnits,
+//         occupancyRate,
+//         societyName: society.name,
+//       },
+//     });
+//   } catch (error) {
+//     console.error("Occupancy summary error:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal server error while fetching occupancy summary",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// // Get occupancy trends (last 6 months)
+// const getOccupancyTrends = async (req, res) => {
+//   try {
+//     const societyAdminId = req.userId;
+
+//     // Find society admin profile
+//     const societyAdminProfile = await SocietyAdminProfile.findOne({
+//       societyAdmin: societyAdminId,
+//     });
+
+//     if (!societyAdminProfile) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Society admin profile not found",
+//       });
+//     }
+
+//     const societyId = societyAdminProfile.society;
+
+//     // Generate last 6 months data
+//     const months = [];
+//     const currentDate = new Date();
+
+//     for (let i = 5; i >= 0; i--) {
+//       const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
+//       months.push({
+//         month: date.toLocaleString('default', { month: 'short' }),
+//         year: date.getFullYear(),
+//         startDate: new Date(date.getFullYear(), date.getMonth(), 1),
+//         endDate: new Date(date.getFullYear(), date.getMonth() + 1, 0),
+//       });
+//     }
+
+//     // Calculate occupancy for each month
+//     const occupancyTrends = await Promise.all(
+//       months.map(async (month) => {
+//         // Count residents who joined before end of month and haven't left
+//         const residentCount = await ResidentProfile.countDocuments({
+//           society: societyId,
+//           createdAt: { $lte: month.endDate },
+//           $or: [
+//             { moveOutDate: { $exists: false } },
+//             { moveOutDate: { $gte: month.endDate } },
+//             { moveOutDate: null }
+//           ]
+//         });
+
+//         const society = await Society.findById(societyId);
+//         const totalUnits = society.totalFlats || 120;
+//         const occupancyRate = totalUnits > 0 ? Math.round((residentCount / totalUnits) * 100) : 0;
+
+//         return {
+//           month: month.month,
+//           occupancy: occupancyRate,
+//           residentCount,
+//           totalUnits,
+//         };
+//       })
+//     );
+
+//     res.status(200).json({
+//       success: true,
+//       data: occupancyTrends,
+//     });
+//   } catch (error) {
+//     console.error("Occupancy trends error:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal server error while fetching occupancy trends",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// // Get current residents list
+// const getCurrentResidents = async (req, res) => {
+//   try {
+//     const societyAdminId = req.userId;
+
+//     // Find society admin profile
+//     const societyAdminProfile = await SocietyAdminProfile.findOne({
+//       societyAdmin: societyAdminId,
+//     });
+
+//     if (!societyAdminProfile) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Society admin profile not found",
+//       });
+//     }
+
+//     const societyId = societyAdminProfile.society;
+
+//     // Get all active resident profiles
+//     const residents = await ResidentProfile.find({
+//       society: societyId,
+//       $or: [
+//         { moveOutDate: { $exists: false } },
+//         { moveOutDate: { $gte: new Date() } },
+//         { moveOutDate: null }
+//       ]
+//     })
+//       .populate("resident", "name email")
+//       .select("flatNumber wing resident familyMembers createdAt")
+//       .sort({ flatNumber: 1 });
+
+//     // Format response data
+//     const formattedResidents = residents.map((resident) => ({
+//       unitNumber: `${resident.wing || 'A'}-${resident.flatNumber}`,
+//       residentName: resident.resident?.name || 'Vacant',
+//       moveInDate: resident.createdAt.toISOString().split('T')[0],
+//       leaseEnd: resident.moveOutDate
+//         ? resident.moveOutDate.toISOString().split('T')[0]
+//         : 'N/A',
+//       status: resident.resident ? 'Active' : 'Vacant',
+//       familyMembers: resident.familyMembers || 1,
+//     }));
+
+//     // Add vacant units
+//     const society = await Society.findById(societyId);
+//     const totalUnits = society.totalFlats || 120;
+
+//     if (formattedResidents.length < totalUnits) {
+//       const occupiedUnits = new Set(residents.map(r => r.flatNumber));
+
+//       // Generate some sample vacant units (in a real app, you'd track all unit numbers)
+//       for (let i = 1; i <= totalUnits - formattedResidents.length; i++) {
+//         const vacantUnitNum = `C-${300 + i}`;
+//         formattedResidents.push({
+//           unitNumber: vacantUnitNum,
+//           residentName: 'Vacant',
+//           moveInDate: '-',
+//           leaseEnd: '-',
+//           status: 'Vacant',
+//           familyMembers: 0,
+//         });
+//       }
+//     }
+
+//     res.status(200).json({
+//       success: true,
+//       data: formattedResidents,
+//     });
+//   } catch (error) {
+//     console.error("Current residents error:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal server error while fetching current residents",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// // Generate occupancy report (for download)
+// const generateOccupancyReport = async (req, res) => {
+//   try {
+//     const societyAdminId = req.userId;
+
+//     const societyAdminProfile = await SocietyAdminProfile.findOne({
+//       societyAdmin: societyAdminId,
+//     });
+
+//     if (!societyAdminProfile) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Society admin profile not found",
+//       });
+//     }
+
+//     const societyId = societyAdminProfile.society;
+
+//     // Get all data for comprehensive report
+//     const [summary, trends, residents, society] = await Promise.all([
+//       getOccupancySummary(req, res).catch(() => null),
+//       getOccupancyTrends(req, res).catch(() => null),
+//       getCurrentResidents(req, res).catch(() => null),
+//       Society.findById(societyId),
+//     ]);
+
+//     const report = {
+//       generatedAt: new Date().toISOString(),
+//       society: {
+//         name: society?.name,
+//         address: society?.address,
+//         totalUnits: society?.totalFlats,
+//       },
+//       summary: summary?.data,
+//       trends: trends?.data,
+//       residents: residents?.data,
+//     };
+
+//     res.status(200).json({
+//       success: true,
+//       message: "Occupancy report generated successfully",
+//       data: report,
+//     });
+//   } catch (error) {
+//     console.error("Occupancy report error:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal server error while generating occupancy report",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// module.exports = {
+//   getOccupancySummary,
+//   getOccupancyTrends,
+//   getCurrentResidents,
+//   generateOccupancyReport,
+// };
 
 module.exports = {
   societyCreation,
@@ -425,4 +1069,5 @@ module.exports = {
   getPolls,
   getComplaints,
   getSocietyProfile,
+  getSocietyAdminProfile,
 };

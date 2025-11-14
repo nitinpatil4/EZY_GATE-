@@ -10,12 +10,15 @@ const {
   getPolls,
   getComplaints,
   getSocietyProfile,
+  getSocietyAdminProfile,
 } = require("../controllers/society_admin.controller.js");
 
 const router = express.Router();
 
 router.post("/create-society", societyCreation);
 router.get("/society/profile", getSocietyProfile);
+
+router.get("/getSocietyAdminProfile", getSocietyAdminProfile);
 
 //Notices
 router.post("/publish-notice", publishNotice);

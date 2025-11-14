@@ -63,7 +63,6 @@ const getGuardProfile = async (req, res) => {
         message: "Guard profile not found",
       });
     }
-    f;
 
     res.status(200).json({
       success: true,

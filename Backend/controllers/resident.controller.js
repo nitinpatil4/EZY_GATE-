@@ -331,7 +331,7 @@ const getResidentProfile = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "Resident profile fetched successfully",
-      residentProfile,
+      profile: residentProfile,
     });
   } catch (error) {
     console.error("Error fetching resident profile:", error);
