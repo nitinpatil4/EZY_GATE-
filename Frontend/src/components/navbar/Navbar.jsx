@@ -8,7 +8,6 @@ const Navbar = ({ role, profile }) => {
 
   return (
     <nav className="bg-white border-b border-gray-200 px-6 py-3">
-      {console.log(role, profile)}
       <div className="flex items-center justify-end gap-4">
         {/* Profile Section */}
         <div className="relative">

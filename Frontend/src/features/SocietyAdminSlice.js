@@ -196,6 +196,7 @@ export const getSocietyAdminProfile = createAsyncThunk(
         withCredentials: true,
         headers: { "X-User-Type": "society_admin" },
       });
+
       return response.data;
     } catch (error) {
       return rejectWithValue(
@@ -373,7 +374,9 @@ const societyAdminProfileSlice = createSlice({
       })
       .addCase(getSocietyAdminProfile.fulfilled, (state, action) => {
         state.loading = false;
-        state.profile = action.payload.profile;
+        console.log(action.payload);
+
+        state.profile = action.payload.profile.societyAdmin;
       })
       .addCase(getSocietyAdminProfile.rejected, (state, action) => {
         state.loading = false;
