@@ -31,6 +31,7 @@ export const getSocietyInfo = createAsyncThunk(
         withCredentials: true,
         headers: { "X-User-Type": "society_admin" },
       });
+
       return response.data;
     } catch (error) {
       return rejectWithValue(
@@ -86,6 +87,7 @@ export const getResidentDirectory = createAsyncThunk(
         withCredentials: true,
         headers: { "X-User-Type": "society_admin" },
       });
+
       return response.data;
     } catch (error) {
       return rejectWithValue(
@@ -206,9 +208,69 @@ export const getSocietyAdminProfile = createAsyncThunk(
   }
 );
 
+export const viewResident = createAsyncThunk(
+  "societyAdmin/viewResident",
+  async ({ residentId }, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`${BASE_URL}/getResident/${residentId}`, {
+        withCredentials: true,
+        headers: {
+          "X-User-Type": "society_admin",
+          "Content-Type": "application/json",
+        },
+      });
+      console.log("view resident: ", response.data);
+
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch resident details"
+      );
+    }
+  }
+);
+
+export const viewGuard = createAsyncThunk(
+  "societyAdmin/viewGuard",
+  async ({ guardId }, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`${BASE_URL}/getGuard/${guardId}`, {
+        withCredentials: true,
+        headers: { "X-User-Type": "society_admin" },
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch guard details"
+      );
+    }
+  }
+);
+
+export const deleteResident = createAsyncThunk(
+  "societyAdmin/deleteResident",
+  async ({ residentId }, { rejectWithValue }) => {
+    try {
+      const response = await api.delete(
+        `${BASE_URL}/deleteResident/${residentId}`,
+        {
+          withCredentials: true,
+          headers: { "X-User-Type": "society_admin" },
+        }
+      );
+      return { residentId };
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to delete resident"
+      );
+    }
+  }
+);
+
 // ---------------- Initial State ----------------
 const initialState = {
   profile: null,
+  society: null,
   loading: false,
   error: null,
   notice: null,
@@ -218,6 +280,8 @@ const initialState = {
   guards: [],
   visitors: [],
   complaints: [],
+  resident: null,
+  guard: null,
   createdSociety: null,
 };
 
@@ -280,6 +344,7 @@ const societyAdminProfileSlice = createSlice({
       })
       .addCase(getResidentDirectory.fulfilled, (state, action) => {
         state.loading = false;
+        console.log(action.payload.residents);
         state.residents = action.payload.residents;
       })
       .addCase(getResidentDirectory.rejected, (state, action) => {
@@ -361,7 +426,9 @@ const societyAdminProfileSlice = createSlice({
       })
       .addCase(getSocietyInfo.fulfilled, (state, action) => {
         state.loading = false;
-        state.profile = action.payload.society;
+        console.log(action.payload.society);
+
+        state.society = action.payload.society;
       })
       .addCase(getSocietyInfo.rejected, (state, action) => {
         state.loading = false;
@@ -379,6 +446,47 @@ const societyAdminProfileSlice = createSlice({
         state.profile = action.payload.profile.societyAdmin;
       })
       .addCase(getSocietyAdminProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // --- viewResident ---
+      .addCase(viewResident.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(viewResident.fulfilled, (state, action) => {
+        state.loading = false;
+        state.resident = action.payload.residentProfile;
+      })
+      .addCase(viewResident.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // --- viewGuard ---
+      .addCase(viewGuard.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(viewGuard.fulfilled, (state, action) => {
+        state.loading = false;
+        state.guard = action.payload.guard;
+      })
+      .addCase(viewGuard.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // --- deleteResident ---
+      .addCase(deleteResident.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(deleteResident.fulfilled, (state, action) => {
+        state.loading = false;
+        state.residents = state.residents.filter(
+          (resident) => resident._id !== action.payload.residentId
+        );
+      })
+      .addCase(deleteResident.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

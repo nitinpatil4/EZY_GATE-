@@ -9,8 +9,10 @@ const SocietyAdminLayout = ({ children }) => {
   const { profile } = useSelector((state) => state.societyAdmin);
 
   useEffect(() => {
-    dispatch(getSocietyAdminProfile());
-  }, [dispatch]);
+    if (!profile) {
+      dispatch(getSocietyAdminProfile());
+    }
+  }, [dispatch, profile]);
 
   return (
     <div className="flex h-screen bg-gray-100">

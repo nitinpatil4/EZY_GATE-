@@ -1,25 +1,22 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getGuardProfile } from "../../features/GuardSlice";
 import {
   User,
-  Clock,
   Phone,
   MapPin,
   Shield,
   Calendar,
   Edit2,
   ChevronRight,
+  Mail,
 } from "lucide-react";
 import GuardLayout from "../../layout/GuardLayout";
 
 const GuardProfile = () => {
   const dispatch = useDispatch();
-  const {
-    profile: guardData,
-    loading,
-    error,
-  } = useSelector((state) => state.guard);
+  const { profile, loading, error } = useSelector((state) => state.guard);
+  const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
     dispatch(getGuardProfile());
@@ -43,42 +40,95 @@ const GuardProfile = () => {
         icon: "🌙",
       },
     };
-    return shifts[shift] || shifts.morning;
+    return shifts[shift?.toLowerCase()] || shifts.morning;
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
+    if (!dateString) return "N/A";
+    try {
+      return new Date(dateString).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+    } catch (error) {
+      return "Invalid Date";
+    }
+  };
+
+  const handleEditProfile = () => {
+    setIsEditing(true);
+    // Navigate to edit page or open edit modal
+    console.log("Edit profile clicked");
+  };
+
+  const handleContactInfo = () => {
+    // Copy contact number or open dialer
+    if (profile?.contactNumber) {
+      navigator.clipboard.writeText(profile.contactNumber);
+      alert("Contact number copied to clipboard!");
+    }
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-xl font-semibold">Loading profile...</div>
-      </div>
+      <GuardLayout>
+        <div className="flex items-center justify-center h-screen bg-gray-50">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <div className="text-xl font-semibold text-gray-700">
+              Loading profile...
+            </div>
+          </div>
+        </div>
+      </GuardLayout>
     );
   }
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-xl text-red-500">Error: {error}</div>
-      </div>
+      <GuardLayout>
+        <div className="flex items-center justify-center h-screen bg-gray-50">
+          <div className="text-center p-6 bg-white rounded-lg shadow-md">
+            <div className="text-red-500 text-5xl mb-4">⚠️</div>
+            <div className="text-xl text-red-600 font-semibold mb-2">
+              Error Loading Profile
+            </div>
+            <div className="text-gray-600">{error}</div>
+            <button
+              onClick={() => dispatch(getGuardProfile())}
+              className="mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      </GuardLayout>
     );
   }
 
-  if (!guardData) {
+  if (!profile) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-xl font-semibold">No profile data found.</div>
-      </div>
+      <GuardLayout>
+        <div className="flex items-center justify-center h-screen bg-gray-50">
+          <div className="text-center p-6 bg-white rounded-lg shadow-md">
+            <Shield className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+            <div className="text-xl font-semibold text-gray-700">
+              No profile data found
+            </div>
+            <div className="text-gray-500 mt-2">
+              Please try refreshing the page
+            </div>
+          </div>
+        </div>
+      </GuardLayout>
     );
   }
 
-  const shiftDetails = getShiftDetails(guardData.shift);
+  const shiftDetails = getShiftDetails(profile.shift);
+  const guardName = profile.guard?.name || profile.name || "Guard";
+  const guardEmail = profile.guard?.email || profile.email || "N/A";
+
   return (
     <GuardLayout>
       <div className="min-h-screen bg-gray-50">
@@ -101,7 +151,7 @@ const GuardProfile = () => {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-gray-800">
-                      {guardData.guard.name}
+                      {guardName}
                     </h2>
                     <p className="text-gray-600 flex items-center mt-1">
                       <User className="w-4 h-4 mr-1" />
@@ -109,92 +159,108 @@ const GuardProfile = () => {
                     </p>
                   </div>
                 </div>
-                <button className="p-2 hover:bg-white rounded-full transition-colors">
+                <button
+                  onClick={handleEditProfile}
+                  className="p-2 hover:bg-white rounded-full transition-colors"
+                  aria-label="Edit profile"
+                >
                   <Edit2 className="w-5 h-5 text-gray-600" />
                 </button>
               </div>
             </div>
 
             {/* Shift Information */}
-            <div className="p-6 border-b">
-              <div
-                className={`${shiftDetails.color} rounded-lg p-4 flex items-center justify-between`}
-              >
-                <div className="flex items-center space-x-3">
-                  <span className="text-2xl">{shiftDetails.icon}</span>
-                  <div>
-                    <p className="text-sm font-medium opacity-75">
-                      Current Shift
-                    </p>
-                    <p className="text-lg font-bold capitalize">
-                      {guardData.shift} Shift
-                    </p>
+            {profile.shift && (
+              <div className="p-6 border-b">
+                <div
+                  className={`${shiftDetails.color} rounded-lg p-4 flex items-center justify-between`}
+                >
+                  <div className="flex items-center space-x-3">
+                    <span className="text-2xl">{shiftDetails.icon}</span>
+                    <div>
+                      <p className="text-sm font-medium opacity-75">
+                        Current Shift
+                      </p>
+                      <p className="text-lg font-bold capitalize">
+                        {profile.shift} Shift
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-medium opacity-75">Timing</p>
+                    <p className="font-semibold">{shiftDetails.time}</p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm font-medium opacity-75">Timing</p>
-                  <p className="font-semibold">{shiftDetails.time}</p>
-                </div>
               </div>
-            </div>
+            )}
 
             {/* Contact & Location Info */}
             <div className="p-6 space-y-4">
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
-                <div className="flex items-center space-x-3">
-                  <div className="bg-green-100 p-2 rounded-full">
-                    <Phone className="w-5 h-5 text-green-600" />
+              {profile.contactNumber && (
+                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                  <div className="flex items-center space-x-3">
+                    <div className="bg-green-100 p-2 rounded-full">
+                      <Phone className="w-5 h-5 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Contact Number</p>
+                      <p className="font-semibold text-gray-800">
+                        {profile.contactNumber}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-600">Contact Number</p>
-                    <p className="font-semibold text-gray-800">
-                      {guardData.contactNumber}
-                    </p>
-                  </div>
+                  <ChevronRight className="w-5 h-5 text-gray-400" />
                 </div>
-                <ChevronRight className="w-5 h-5 text-gray-400" />
-              </div>
+              )}
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
-                <div className="flex items-center space-x-3">
-                  <div className="bg-purple-100 p-2 rounded-full">
-                    <MapPin className="w-5 h-5 text-purple-600" />
+              {profile.assignedGate && (
+                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                  <div className="flex items-center space-x-3">
+                    <div className="bg-purple-100 p-2 rounded-full">
+                      <MapPin className="w-5 h-5 text-purple-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Assigned Gate</p>
+                      <p className="font-semibold text-gray-800">
+                        {profile.assignedGate}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-600">Assigned Gate</p>
-                    <p className="font-semibold text-gray-800">
-                      {guardData.assignedGate}
-                    </p>
-                  </div>
+                  <ChevronRight className="w-5 h-5 text-gray-400" />
                 </div>
-                <ChevronRight className="w-5 h-5 text-gray-400" />
-              </div>
+              )}
             </div>
           </div>
 
           {/* Society Information */}
-          <div className="bg-white rounded-lg shadow-sm p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-              <div className="bg-blue-100 p-2 rounded-lg mr-3">
-                <MapPin className="w-5 h-5 text-blue-600" />
-              </div>
-              Society Details
-            </h3>
-            <div className="space-y-3 ml-11">
-              <div>
-                <p className="text-sm text-gray-600">Society Name</p>
-                <p className="font-medium text-gray-800">
-                  {guardData.society.name}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">Address</p>
-                <p className="font-medium text-gray-800">
-                  {guardData.society.address}
-                </p>
+          {profile.society && (
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <div className="bg-blue-100 p-2 rounded-lg mr-3">
+                  <MapPin className="w-5 h-5 text-blue-600" />
+                </div>
+                Society Details
+              </h3>
+              <div className="space-y-3 ml-11">
+                {profile.society.name && (
+                  <div>
+                    <p className="text-sm text-gray-600">Society Name</p>
+                    <p className="font-medium text-gray-800">
+                      {profile.society.name}
+                    </p>
+                  </div>
+                )}
+                {profile.society.address && (
+                  <div>
+                    <p className="text-sm text-gray-600">Address</p>
+                    <p className="font-medium text-gray-800">
+                      {profile.society.address}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
-          </div>
+          )}
 
           {/* Account Information */}
           <div className="bg-white rounded-lg shadow-sm p-6">
@@ -208,8 +274,9 @@ const GuardProfile = () => {
               <div className="flex justify-between items-center">
                 <div>
                   <p className="text-sm text-gray-600">Email Address</p>
-                  <p className="font-medium text-gray-800">
-                    {guardData.guard.email}
+                  <p className="font-medium text-gray-800 flex items-center">
+                    <Mail className="w-4 h-4 mr-2 text-gray-500" />
+                    {guardEmail}
                   </p>
                 </div>
               </div>
@@ -217,7 +284,7 @@ const GuardProfile = () => {
                 <div>
                   <p className="text-sm text-gray-600">Joined On</p>
                   <p className="font-medium text-gray-800">
-                    {formatDate(guardData.createdAt)}
+                    {formatDate(profile.createdAt)}
                   </p>
                 </div>
               </div>
@@ -225,7 +292,7 @@ const GuardProfile = () => {
                 <div>
                   <p className="text-sm text-gray-600">Last Updated</p>
                   <p className="font-medium text-gray-800">
-                    {formatDate(guardData.updatedAt)}
+                    {formatDate(profile.updatedAt)}
                   </p>
                 </div>
               </div>
@@ -234,11 +301,19 @@ const GuardProfile = () => {
 
           {/* Action Buttons */}
           <div className="grid grid-cols-2 gap-4 pt-2">
-            <button className="bg-white border-2 border-blue-600 text-blue-600 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors">
+            <button
+              onClick={handleEditProfile}
+              className="bg-white border-2 border-blue-600 text-blue-600 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
+            >
+              <Edit2 className="w-4 h-4" />
               Edit Profile
             </button>
-            <button className="bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors shadow-md">
-              Contact Guard
+            <button
+              onClick={handleContactInfo}
+              className="bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors shadow-md flex items-center justify-center gap-2"
+            >
+              <Phone className="w-4 h-4" />
+              Copy Contact
             </button>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getSocietyInfo } from "../../features/SocietyAdminSlice";
 import { Building2, MapPin, Home, DoorOpen, Vote, Bell } from "lucide-react";
@@ -6,18 +6,57 @@ import SocietyAdminLayout from "../../layout/SocietyAdminLayout";
 
 const SocietyInfo = () => {
   const dispatch = useDispatch();
-  const {
-    profile: societyData,
-    loading,
-    error,
-  } = useSelector((state) => state.societyAdmin);
+  const { society, loading, error } = useSelector(
+    (state) => state.societyAdmin
+  );
+  const hasFetchedRef = useRef(false);
 
   useEffect(() => {
-    dispatch(getSocietyInfo());
-  }, [dispatch]);
+    // Only fetch once when component mounts
+    if (!hasFetchedRef.current && !loading) {
+      hasFetchedRef.current = true;
+      dispatch(getSocietyInfo());
+    }
+  }, [dispatch, loading]);
 
   if (loading) {
-    return <div>Loading...</div>;
+    return (
+      <SocietyAdminLayout>
+        <div className="flex items-center justify-center h-screen">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <div className="text-xl font-semibold text-gray-700">
+              Loading society information...
+            </div>
+          </div>
+        </div>
+      </SocietyAdminLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <SocietyAdminLayout>
+        <div className="flex items-center justify-center h-screen">
+          <div className="text-center p-6 bg-white rounded-lg shadow-md">
+            <div className="text-red-500 text-5xl mb-4">⚠️</div>
+            <div className="text-xl text-red-600 font-semibold mb-2">
+              Error Loading Society Info
+            </div>
+            <div className="text-gray-600">{error}</div>
+            <button
+              onClick={() => {
+                hasFetchedRef.current = false;
+                dispatch(getSocietyInfo());
+              }}
+              className="mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      </SocietyAdminLayout>
+    );
   }
 
   const InfoCard = ({ icon: Icon, label, value, bgColor }) => (
@@ -43,21 +82,20 @@ const SocietyInfo = () => {
             <div className="flex items-start justify-between">
               <div>
                 <h1 className="text-2xl font-bold text-white mb-2">
-                  {societyData?.name || "Society Name"}
+                  {society?.name || "Society Name"}
                 </h1>
                 <div className="flex items-center gap-2 text-blue-50">
                   <MapPin className="w-4 h-4" />
                   <p className="text-sm">
-                    {societyData?.address || "Address"},{" "}
-                    {societyData?.city || "City"} -{" "}
-                    {societyData?.pincode || "Pincode"}
+                    {society?.address || "Address"}, {society?.city || "City"} -{" "}
+                    {society?.pincode || "Pincode"}
                   </p>
                 </div>
               </div>
               <div className="bg-white bg-opacity-20 backdrop-blur-sm rounded-lg px-3 py-1">
                 <p className="text-xs text-blue-50">Society ID</p>
                 <p className="text-sm font-semibold text-white">
-                  SOC-{societyData?.pincode || "Pincode"}
+                  SOC-{society?.pincode || "000000"}
                 </p>
               </div>
             </div>
@@ -70,25 +108,25 @@ const SocietyInfo = () => {
               <InfoCard
                 icon={Building2}
                 label="Buildings"
-                value={societyData?.numberOfBuildings || "N/A"}
+                value={society?.numberOfBuildings || "0"}
                 bgColor="bg-purple-500"
               />
               <InfoCard
                 icon={Home}
                 label="Total Flats"
-                value={societyData?.totalFlats || "N/A"}
+                value={society?.totalFlats || "0"}
                 bgColor="bg-green-500"
               />
               <InfoCard
                 icon={DoorOpen}
                 label="Gate Count"
-                value={societyData?.gateCount || "N/A"}
+                value={society?.gateCount || "0"}
                 bgColor="bg-orange-500"
               />
               <InfoCard
                 icon={Vote}
                 label="Active Polls"
-                value={societyData?.polls || "N/A"}
+                value={society?.polls || "0"}
                 bgColor="bg-blue-500"
               />
             </div>
@@ -114,7 +152,7 @@ const SocietyInfo = () => {
                   </div>
                 </div>
                 <div className="bg-yellow-500 text-white font-bold text-sm px-3 py-1 rounded-full">
-                  {societyData?.notices || "N/A"}
+                  {society?.notices || "0"}
                 </div>
               </div>
 
@@ -129,7 +167,7 @@ const SocietyInfo = () => {
                   </div>
                 </div>
                 <div className="bg-blue-500 text-white font-bold text-sm px-3 py-1 rounded-full">
-                  {societyData?.polls || "N/A"}
+                  {society?.polls || "0"}
                 </div>
               </div>
             </div>
@@ -139,8 +177,8 @@ const SocietyInfo = () => {
           <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
             <p className="text-xs text-gray-500 text-center">
               Society established on{" "}
-              {societyData?.createdAt
-                ? new Date(societyData.createdAt).toLocaleDateString("en-IN", {
+              {society?.createdAt
+                ? new Date(society.createdAt).toLocaleDateString("en-IN", {
                     day: "numeric",
                     month: "long",
                     year: "numeric",

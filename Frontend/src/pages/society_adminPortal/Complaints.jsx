@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getComplaints } from "../../features/SocietyAdminSlice";
 import SocietyAdminLayout from "../../layout/SocietyAdminLayout";
@@ -10,7 +10,6 @@ import {
   Search,
   ImageIcon,
 } from "lucide-react";
-import SocietyAdminSidebar from "../../components/sidebar/role_sidebars/SocietyAdminSidebar";
 
 const Complaints = () => {
   const dispatch = useDispatch();
@@ -23,29 +22,21 @@ const Complaints = () => {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedComplaint, setSelectedComplaint] = useState(null);
 
+  // Fetch complaints only once on component mount
   useEffect(() => {
     dispatch(getComplaints());
   }, [dispatch]);
 
-  useEffect(() => {
-    filterComplaints();
-  }, [
-    complaints,
-    searchTerm,
-    selectedStatus,
-    selectedUrgency,
-    selectedCategory,
-  ]);
-
-  const filterComplaints = () => {
+  // Memoize the filter function to prevent unnecessary recreations
+  const filterComplaints = useCallback(() => {
     let filtered = [...complaints];
 
     if (searchTerm) {
       filtered = filtered.filter(
         (c) =>
-          c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          c.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          c.resident?.name.toLowerCase().includes(searchTerm.toLowerCase())
+          c.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          c.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          c.resident?.name?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
@@ -62,11 +53,21 @@ const Complaints = () => {
     }
 
     setFilteredComplaints(filtered);
-  };
+  }, [
+    complaints,
+    searchTerm,
+    selectedStatus,
+    selectedUrgency,
+    selectedCategory,
+  ]);
+
+  // Use the memoized function in useEffect
+  useEffect(() => {
+    filterComplaints();
+  }, [filterComplaints]);
 
   const updateComplaintStatus = async (complaintId, newStatus) => {
     try {
-      // Replace with your actual API endpoint
       const response = await fetch(`/api/admin/complaints/${complaintId}`, {
         method: "PATCH",
         headers: {
@@ -77,17 +78,15 @@ const Complaints = () => {
       });
 
       if (response.ok) {
-        setComplaints(
-          complaints.map((c) =>
-            c._id === complaintId ? { ...c, status: newStatus } : c
-          )
-        );
+        // Refresh complaints instead of local state manipulation
+        dispatch(getComplaints());
       }
     } catch (error) {
       console.error("Error updating complaint:", error);
     }
   };
 
+  // Rest of your component remains the same...
   const getStatusColor = (status) => {
     switch (status) {
       case "pending":
@@ -340,19 +339,6 @@ const Complaints = () => {
                         >
                           View Details
                         </button>
-                        {/* {complaint.status !== "resolved" && (
-                        <select
-                          value={complaint.status}
-                          onChange={(e) =>
-                            updateComplaintStatus(complaint._id, e.target.value)
-                          }
-                          className="px-4 py-2 text-sm font-medium border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        >
-                          <option value="pending">Pending</option>
-                          <option value="in-progress">In Progress</option>
-                          <option value="resolved">Resolved</option>
-                        </select>
-                      )} */}
                       </div>
                     </div>
                   </div>

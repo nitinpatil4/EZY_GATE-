@@ -177,8 +177,7 @@ const guardProfileSlice = createSlice({
       })
       .addCase(getGuardProfile.fulfilled, (state, action) => {
         state.loading = false;
-
-        state.profile = action.payload.profile;
+        state.profile = action.payload.profile.guard;
       })
       .addCase(getGuardProfile.rejected, (state, action) => {
         state.loading = false;
@@ -196,6 +195,7 @@ const guardProfileSlice = createSlice({
       })
       .addCase(getResidentDirectory.rejected, (state, action) => {
         state.loading = false;
+
         state.error = action.payload;
       })
       // --- checkInVisitor ---
