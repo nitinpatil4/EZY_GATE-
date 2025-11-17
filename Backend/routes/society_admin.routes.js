@@ -11,6 +11,10 @@ const {
   getComplaints,
   getSocietyProfile,
   getSocietyAdminProfile,
+  getResident,
+  getGuard,
+  deleteResident,
+  deleteGuard,
 } = require("../controllers/society_admin.controller.js");
 
 const router = express.Router();
@@ -33,5 +37,11 @@ router.get("/getVisitorDirectory", getVisitorDirectory);
 
 //Complaints
 router.get("/getComplaints", getComplaints);
+
+//Profiles
+router.get("/getResident/:residentId", getResident);
+router.get("/getGuard/:guardId", getGuard);
+router.delete("/deleteResident/:residentId", deleteResident);
+router.delete("/deleteGuard/:guardId", deleteGuard);
 
 module.exports = router;

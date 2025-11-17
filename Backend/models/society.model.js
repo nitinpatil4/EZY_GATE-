@@ -30,7 +30,6 @@ const societySchema = new mongoose.Schema(
       type: Number,
     },
 
-    // Reference to related Polls
     polls: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -38,7 +37,6 @@ const societySchema = new mongoose.Schema(
       },
     ],
 
-    // Reference to related Notices
     notices: [
       {
         type: mongoose.Schema.Types.ObjectId,

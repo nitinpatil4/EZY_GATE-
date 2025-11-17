@@ -4,7 +4,6 @@ const User = require("../models/user.model");
 // Main auth middleware
 const auth = async (req, res, next) => {
   try {
-    // 1️⃣ Get role info from frontend header
     const userType = req.headers["x-user-type"];
 
     if (!userType) {
@@ -14,7 +13,6 @@ const auth = async (req, res, next) => {
       });
     }
 
-    // 2️⃣ Pick the correct role-specific cookie
     const token = req.cookies[`${userType}_token`];
     if (!token) {
       return res.status(401).json({
@@ -23,10 +21,8 @@ const auth = async (req, res, next) => {
       });
     }
 
-    // 3️⃣ Verify JWT
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // 4️⃣ Verify that the user still exists
     const user = await User.findById(decoded.userId).select("-password");
 
     if (!user) {
@@ -35,8 +31,6 @@ const auth = async (req, res, next) => {
         message: "Token is valid but user no longer exists.",
       });
     }
-
-    // 5️⃣ Attach user info to request
     req.userId = decoded.userId;
     req.user = user;
 
