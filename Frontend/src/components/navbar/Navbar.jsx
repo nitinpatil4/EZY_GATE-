@@ -38,7 +38,7 @@ const Navbar = ({ role, profile }) => {
             <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden">
               <div className="p-3 border-b border-gray-200">
                 <p className="font-medium text-sm text-gray-900">
-                  {profile?.fullName || "Guard"}
+                  {profile?.name || "Guard"}
                 </p>
                 <p className="text-xs text-gray-500">
                   {profile?.email || "guard@example.com"}
