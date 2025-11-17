@@ -79,28 +79,49 @@ const getGuardProfile = async (req, res) => {
 };
 
 const checkInVisitor = async (req, res) => {
-  const { visitorName, wing, flatNumber, residentName, gate, contactNumber } =
-    req.body;
+  // Destructure the ACTUAL fields being sent
+  const {
+    name,
+    wing,
+    flatNumber,
+    residentName,
+    gate,
+    contactNumber,
+    purpose,
+    isDelivery,
+  } = req.body;
+
+  console.log("📥 Request Body:", req.body);
 
   const guardId = req.userId;
+
   try {
+    // Update validation to use 'name' instead of 'visitorName'
     if (
-      !visitorName ||
+      !name ||
       !wing ||
       !flatNumber ||
       !residentName ||
       !gate ||
       !contactNumber
     ) {
+      console.log("❌ Validation failed - missing required fields");
       return res.status(400).json({ message: "All fields are required." });
     }
 
+    console.log("✅ Validation passed");
+
     const guardProfile = await GuardProfile.findOne({ guard: guardId });
+
+    if (!guardProfile) {
+      return res.status(404).json({ message: "Guard profile not found" });
+    }
+
     const societyId = guardProfile.society;
 
-    // Create new visitor record
+    // Create new visitor record with correct field name
     const newVisitor = new Visitor({
-      name: visitorName,
+      name: name, // Changed from visitorName
       society: societyId,
       guardProfile: guardProfile._id,
       residentName,
@@ -108,22 +129,22 @@ const checkInVisitor = async (req, res) => {
       wing,
       gate,
       contactNumber,
+      purpose, // Add purpose field
+      isDelivery, // Add isDelivery field
       checkInTime: Date.now(),
     });
 
     // Save to database
-    await newVisitor.save();
-
-    console.log(newVisitor);
+    const savedVisitor = await newVisitor.save();
 
     res.status(201).json({
-      message: "Visitor approved successfully",
-      visitor: newVisitor,
+      message: "Visitor checked in successfully",
+      visitor: savedVisitor,
     });
   } catch (error) {
-    console.error("Error approving visitor:", error);
+    console.error("❌ Error:", error);
     res.status(500).json({
-      message: "Server error while approving visitor",
+      message: "Server error while checking in visitor",
       error: error.message,
     });
   }
@@ -159,6 +180,7 @@ const getVisitorDirectory = async (req, res) => {
     const societyId = guardProfile.society;
 
     const visitors = await Visitor.find({ society: societyId });
+    console.log(visitors);
 
     res.status(201).json({
       message: "Visitor fetched successfully",
@@ -171,6 +193,7 @@ const getVisitorDirectory = async (req, res) => {
     });
   }
 };
+
 module.exports = {
   getSocieties,
   joinSociety,
