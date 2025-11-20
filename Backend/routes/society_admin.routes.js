@@ -1,47 +1,34 @@
 const express = require("express");
-const {
-  societyCreation,
-  publishNotice,
-  getResidentDirectory,
-  getGuardDirectory,
-  getVisitorDirectory,
-  getNotices,
-  publishPoll,
-  getPolls,
-  getComplaints,
-  getSocietyProfile,
-  getSocietyAdminProfile,
-  getResident,
-  getGuard,
-  deleteResident,
-  deleteGuard,
-} = require("../controllers/society_admin.controller.js");
-
 const router = express.Router();
 
-router.post("/create-society", societyCreation);
-router.get("/society/profile", getSocietyProfile);
+const controller = require("../controllers/societyAdmin");
 
-router.get("/getSocietyAdminProfile", getSocietyAdminProfile);
+// Society
+router.post("/create-society", controller.societyCreation);
+router.get("/society/profile", controller.getSocietyProfile);
 
-//Notices
-router.post("/publish-notice", publishNotice);
-router.get("/getNotices", getNotices);
+router.get("/getSocietyAdminProfile", controller.getSocietyAdminProfile);
 
-//Polls
-router.post("/publish-poll", publishPoll);
-router.get("/getPolls", getPolls);
-router.get("/getResidentDirectory", getResidentDirectory);
-router.get("/getGuardDirectory", getGuardDirectory);
-router.get("/getVisitorDirectory", getVisitorDirectory);
+// Notices
+router.post("/publish-notice", controller.publishNotice);
+router.get("/getNotices", controller.getNotices);
 
-//Complaints
-router.get("/getComplaints", getComplaints);
+// Polls
+router.post("/publish-poll", controller.publishPoll);
+router.get("/getPolls", controller.getPolls);
 
-//Profiles
-router.get("/getResident/:residentId", getResident);
-router.get("/getGuard/:guardId", getGuard);
-router.delete("/deleteResident/:residentId", deleteResident);
-router.delete("/deleteGuard/:guardId", deleteGuard);
+// Directories
+router.get("/getResidentDirectory", controller.getResidentDirectory);
+router.get("/getGuardDirectory", controller.getGuardDirectory);
+router.get("/getVisitorDirectory", controller.getVisitorDirectory);
+
+// Complaints
+router.get("/getComplaints", controller.getComplaints);
+
+// Profiles & Deletions
+router.get("/getResident/:residentId", controller.getResident);
+router.get("/getGuard/:guardId", controller.getGuard);
+router.delete("/deleteResident/:residentId", controller.deleteResident);
+router.delete("/deleteGuard/:guardId", controller.deleteGuard);
 
 module.exports = router;

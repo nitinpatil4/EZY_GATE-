@@ -1,5 +1,5 @@
-const User = require("../models/user.model");
-const Society = require("../models/society.model");
+const User = require("../../models/user.model");
+const Society = require("../../models/society.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
@@ -16,8 +16,6 @@ const generateResetToken = (userId) => {
     expiresIn: "15m",
   });
 };
-
-
 
 // ---------- Signup ----------
 const signup = async (req, res) => {

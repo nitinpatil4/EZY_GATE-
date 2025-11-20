@@ -1,7 +1,7 @@
-const GuardProfile = require("../models/guardProfile.model");
-const Society = require("../models/society.model");
-const Visitor = require("../models/visitor.model");
-const ResidentProfile = require("../models/residentProfile.model");
+const GuardProfile = require("../../models/guardProfile.model");
+const Society = require("../../models/society.model");
+const Visitor = require("../../models/visitor.model");
+const ResidentProfile = require("../../models/residentProfile.model");
 
 const joinSociety = async (req, res) => {
   const { contactNumber, societyName } = req.body;

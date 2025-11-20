@@ -1,41 +1,27 @@
 const express = require("express");
 const router = express.Router();
-// const multer = require("multer");
-const {
-  getSocieties,
-  joinSociety,
-  getVisitorRequests,
-  approveVisitor,
-  rejectVisitor,
-  getPolls,
-  votePoll,
-  getNotices,
-  getResidentProfile,
-  createComplaint,
-  getComplaints,
-} = require("../controllers/resident.controller");
 
-//Profile
-router.get("/getSocieties", getSocieties);
-router.post("/join", joinSociety);
-router.get("/profile", getResidentProfile);
+const controller = require("../controllers/resident");
 
-//Visitor logs
-router.get("/requests", getVisitorRequests);
-router.put("/approve/:visitorId", approveVisitor);
-router.put("/reject/:visitorId", rejectVisitor);
+// Profile
+router.get("/getSocieties", controller.getSocieties);
+router.post("/join", controller.joinSociety);
+router.get("/profile", controller.getResidentProfile);
 
-//Polls
-router.post("/vote/:pollId", votePoll);
-router.get("/getPolls", getPolls);
+// Visitor logs
+router.get("/requests", controller.getVisitorRequests);
+router.put("/approve/:visitorId", controller.approveVisitor);
+router.put("/reject/:visitorId", controller.rejectVisitor);
 
-//Notices
-router.get("/getnotices", getNotices);
+// Polls
+router.post("/vote/:pollId", controller.votePoll);
+router.get("/getPolls", controller.getPolls);
 
-//Complaints
-// const upload = multer({ dest: "uploads/" });
-// router.post("/requestComplaint", upload.array("images", 3), createComplaint);
-// router.post("/", upload.array("images", 3), createComplaint);
-router.post("/requestComplaint", createComplaint); // simple version without multer
-router.get("/getComplaints", getComplaints);
+// Notices
+router.get("/getnotices", controller.getNotices);
+
+// Complaints
+router.post("/requestComplaint", controller.createComplaint);
+router.get("/getComplaints", controller.getComplaints);
+
 module.exports = router;

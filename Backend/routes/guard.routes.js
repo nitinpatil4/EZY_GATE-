@@ -1,12 +1,12 @@
 const express = require("express");
 const router = express.Router();
-const guardController = require("../controllers/guard.controller");
+const controller = require("../controllers/guard");
 
-router.get("/getSocieties", guardController.getSocieties);
-router.post("/joinSociety", guardController.joinSociety);
-router.put("/checkInVisitor", guardController.checkInVisitor);
-router.get("/getResidents", guardController.getResidentDirectory);
-router.get("/getVisitors", guardController.getVisitorDirectory);
-router.get("/getGuardProfile", guardController.getGuardProfile);
+router.get("/getSocieties", controller.getSocieties);
+router.post("/joinSociety", controller.joinSociety);
+router.put("/checkInVisitor", controller.checkInVisitor);
+router.get("/getResidents", controller.getResidentDirectory);
+router.get("/getVisitors", controller.getVisitorDirectory);
+router.get("/getGuardProfile", controller.getGuardProfile);
 
 module.exports = router;
