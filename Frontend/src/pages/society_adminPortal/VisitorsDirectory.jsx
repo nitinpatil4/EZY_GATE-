@@ -38,35 +38,37 @@ const VisitorsDirectory = () => {
   const [searchDate, setSearchDate] = useState("");
 
   // Filter visitors based on search and filters
-  const filteredVisitors = (visitors || []).filter((visitor) => {
-    const visitorName = visitor?.name?.toLowerCase() || "";
-    const residentName = visitor?.residentName?.toLowerCase() || "";
-    const flatNumber = visitor?.flatNumber?.toString() || "";
-    const wing = visitor?.wing?.toLowerCase() || "";
-    const purpose = visitor?.purpose?.toLowerCase() || "";
+  const filteredVisitors = (visitors || [])
+    .filter((visitor) => {
+      const visitorName = visitor?.name?.toLowerCase() || "";
+      const residentName = visitor?.residentName?.toLowerCase() || "";
+      const flatNumber = visitor?.flatNumber?.toString() || "";
+      const wing = visitor?.wing?.toLowerCase() || "";
+      const purpose = visitor?.purpose?.toLowerCase() || "";
 
-    const matchesSearch =
-      visitorName.includes(searchTerm.toLowerCase()) ||
-      residentName.includes(searchTerm.toLowerCase()) ||
-      flatNumber.includes(searchTerm.toLowerCase()) ||
-      wing.includes(searchTerm.toLowerCase()) ||
-      purpose.includes(searchTerm.toLowerCase());
+      const matchesSearch =
+        visitorName.includes(searchTerm.toLowerCase()) ||
+        residentName.includes(searchTerm.toLowerCase()) ||
+        flatNumber.includes(searchTerm.toLowerCase()) ||
+        wing.includes(searchTerm.toLowerCase()) ||
+        purpose.includes(searchTerm.toLowerCase());
 
-    const matchesStatus =
-      filterStatus === "" || visitor.status === filterStatus;
+      const matchesStatus =
+        filterStatus === "" || visitor.status === filterStatus;
 
-    const matchesType =
-      filterType === "all" ||
-      (filterType === "delivery" && visitor.isDelivery) ||
-      (filterType === "non-delivery" && !visitor.isDelivery);
+      const matchesType =
+        filterType === "all" ||
+        (filterType === "delivery" && visitor.isDelivery) ||
+        (filterType === "non-delivery" && !visitor.isDelivery);
 
-    const matchesDate =
-      !searchDate ||
-      new Date(visitor.checkInTime).toLocaleDateString() ===
-        new Date(searchDate).toLocaleDateString();
+      const matchesDate =
+        !searchDate ||
+        new Date(visitor.checkInTime).toLocaleDateString() ===
+          new Date(searchDate).toLocaleDateString();
 
-    return matchesSearch && matchesStatus && matchesType && matchesDate;
-  });
+      return matchesSearch && matchesStatus && matchesType && matchesDate;
+    })
+    .sort((a, b) => new Date(b.checkInTime) - new Date(a.checkInTime));
 
   // Get unique values for filters
   const uniqueStatuses = [
@@ -370,12 +372,6 @@ const VisitorsDirectory = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="flex items-center space-x-2">
-                          <button className="text-blue-600 hover:text-blue-900 p-1 rounded">
-                            <Eye className="w-4 h-4" />
-                          </button>
-                          <button className="text-indigo-600 hover:text-indigo-900 p-1 rounded">
-                            <Edit className="w-4 h-4" />
-                          </button>
                           <button className="text-red-600 hover:text-red-900 p-1 rounded">
                             <Trash2 className="w-4 h-4" />
                           </button>

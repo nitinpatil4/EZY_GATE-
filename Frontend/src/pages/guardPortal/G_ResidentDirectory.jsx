@@ -5,19 +5,14 @@ import {
   Users,
   Home,
   Phone,
-  Shield,
-  Search,
-  AlertTriangle,
   MapPin,
-  UserCheck,
-  Filter,
-  SortAsc,
+  AlertTriangle,
+  Search,
 } from "lucide-react";
-import Navbar from "../../components/navbar/Navbar";
 import GuardLayout from "../../layout/GuardLayout";
+
 const G_ResidentDirectory = () => {
   const dispatch = useDispatch();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterWing, setFilterWing] = useState("all");
 
@@ -26,209 +21,149 @@ const G_ResidentDirectory = () => {
   }, [dispatch]);
 
   const { residents, loading, error } = useSelector((state) => state.guard);
-  console.log(residents);
 
-  // Filter logic
   const filteredResidents = residents.filter((r) => {
+    const s = searchTerm.toLowerCase();
     const matchesSearch =
-      r.resident?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.flatNumber?.toString().includes(searchTerm);
+      r.resident?.name?.toLowerCase().includes(s) ||
+      r.flatNumber?.toString().includes(s);
     const matchesWing = filterWing === "all" || r.wing === filterWing;
     return matchesSearch && matchesWing;
   });
 
-  // Get unique wings for filter
   const wings = [...new Set(residents.map((r) => r.wing))];
 
   return (
     <GuardLayout>
-      <div className="min-h-screen bg-gray-50 flex">
-        <div className="flex-1 overflow-auto">
-          <div className="max-w-7xl mx-auto p-4 md:p-6">
-            {/* Modern Header */}
-            <div className="bg-white rounded-2xl shadow-sm mb-6 overflow-hidden">
-              <div className="bg-gradient-to-r from-gray-800 to-gray-900 p-8">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="p-3 bg-white/10 rounded-xl">
-                        <Shield className="text-white" size={28} />
-                      </div>
-                      <h1 className="text-3xl md:text-4xl font-bold text-white">
-                        Resident Directory
-                      </h1>
-                    </div>
-                    <p className="text-gray-300 text-sm md:text-base">
-                      Quick access to resident information and verification
-                    </p>
-                  </div>
-                  <div className="hidden md:block">
-                    <div className="bg-white/10 rounded-2xl p-4 text-center">
-                      <div className="text-3xl font-bold text-white">
-                        {filteredResidents.length}
-                      </div>
-                      <div className="text-gray-300 text-sm">Residents</div>
-                    </div>
-                  </div>
-                </div>
+      <div className="flex min-h-screen bg-gray-50">
+        <div className="flex-1 p-6">
+          <div className="max-w-7xl mx-auto">
+            {/* Header */}
+            <div className="mb-6 flex justify-between items-start">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
+                  <Users className="w-8 h-8 text-blue-600" />
+                  Resident Directory
+                </h1>
+                <p className="text-gray-600 mt-1">
+                  View and verify resident information
+                </p>
               </div>
 
-              {/* Search and Filter Bar */}
-              <div className="p-6 border-t border-gray-100">
-                <div className="flex flex-col md:flex-row gap-4">
-                  {/* Search Input */}
-                  <div className="flex-1 relative">
-                    <Search
-                      className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"
-                      size={20}
-                    />
-                    <input
-                      type="text"
-                      placeholder="Search by name or flat number..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-gray-700"
-                    />
-                  </div>
-
-                  {/* Wing Filter */}
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setFilterWing("all")}
-                      className={`px-4 py-3 rounded-xl font-medium transition ${
-                        filterWing === "all"
-                          ? "bg-blue-600 text-white shadow-md"
-                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                      }`}
-                    >
-                      All Wings
-                    </button>
-                    {wings.map((wing) => (
-                      <button
-                        key={wing}
-                        onClick={() => setFilterWing(wing)}
-                        className={`px-4 py-3 rounded-xl font-medium transition ${
-                          filterWing === wing
-                            ? "bg-blue-600 text-white shadow-md"
-                            : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                        }`}
-                      >
-                        Wing {wing}
-                      </button>
-                    ))}
-                  </div>
+              {/* Stats Card */}
+              <div className="bg-white rounded-lg shadow p-4 text-center">
+                <div className="text-2xl font-bold text-gray-900">
+                  {filteredResidents.length}
                 </div>
+                <p className="text-gray-600 text-sm">Residents Found</p>
               </div>
             </div>
 
-            {/* Loading State */}
+            {/* Filters */}
+            <div className="bg-white rounded-lg shadow p-4 mb-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Search className="w-5 h-5 text-gray-600" />
+                <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Search */}
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Search by name or flat number..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+
+                {/* Wing Dropdown */}
+                <select
+                  value={filterWing}
+                  onChange={(e) => setFilterWing(e.target.value)}
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="all">All Wings</option>
+                  {wings.map((wing) => (
+                    <option key={wing} value={wing}>
+                      Wing {wing}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Loading */}
             {loading && (
-              <div className="flex items-center justify-center py-20">
+              <div className="flex items-center justify-center min-h-[300px]">
                 <div className="text-center">
-                  <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
-                  <p className="text-gray-600 font-medium">
-                    Loading residents...
-                  </p>
+                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                  <p className="mt-4 text-gray-600 font-medium">Loading...</p>
                 </div>
               </div>
             )}
 
-            {/* Error State */}
+            {/* Error */}
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-                <AlertTriangle
-                  className="text-red-500 mx-auto mb-3"
-                  size={48}
-                />
-                <p className="text-red-700 font-medium">{error}</p>
+              <div className="bg-red-100 text-red-800 border border-red-200 rounded-lg shadow p-4 text-center font-medium">
+                {error}
               </div>
             )}
 
-            {/* Resident Cards Grid */}
+            {/* Resident Cards */}
             {!loading && !error && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="space-y-4">
                 {filteredResidents.map((r) => (
                   <div
                     key={r._id}
-                    className="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group border border-gray-200"
+                    className="bg-white rounded-lg shadow hover:shadow-md transition-shadow p-6"
                   >
-                    {/* Card Header */}
-                    <div className="bg-gray-50 p-4 relative border-b border-gray-200">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                            <Users className="text-blue-600" size={24} />
-                          </div>
-                          <div>
-                            <h3 className="text-lg font-bold text-gray-800">
-                              {r.resident?.name || "Unknown Resident"}
-                            </h3>
-                            <div className="flex items-center gap-1 text-gray-500 text-sm">
-                              <MapPin size={14} />
-                              <span>Flat {r.flatNumber}</span>
-                            </div>
-                          </div>
-                        </div>
-                        {r.isEmergencyContact && (
-                          <div className="absolute top-4 right-4">
-                            <div className="bg-red-500 text-white px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1">
-                              <AlertTriangle size={12} />
-                              SOS
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                    <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                      <div className="flex-1">
+                        {/* Name */}
+                        <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                          {r.resident?.name || "Unknown Resident"}
+                        </h3>
 
-                    {/* Card Body */}
-                    <div className="p-5 space-y-3">
-                      {/* Wing Badge */}
-                      <div className="flex items-center gap-2">
-                        <div className="px-3 py-1 bg-blue-100 rounded-full">
-                          <span className="text-blue-700 text-sm font-semibold">
+                        {/* Badges */}
+                        <div className="flex flex-wrap items-center gap-2 mb-3">
+                          <span className="px-2 py-1 text-xs font-medium rounded border bg-blue-100 text-blue-800 border-blue-200">
                             Wing {r.wing}
                           </span>
-                        </div>
-                        <div className="px-3 py-1 bg-green-100 rounded-full">
-                          <span className="text-green-700 text-xs font-medium">
+                          <span className="px-2 py-1 text-xs font-medium rounded border bg-green-100 text-green-800 border-green-200">
                             {r.familyMembers} Members
                           </span>
-                        </div>
-                      </div>
 
-                      {/* Contact Info */}
-                      {r.resident?.phone && (
-                        <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                          <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                            <Phone className="text-blue-600" size={18} />
-                          </div>
-                          <div>
-                            <p className="text-xs text-gray-500 font-medium">
-                              Contact Number
-                            </p>
-                            <p className="text-sm font-semibold text-gray-700">
+                          {r.isEmergencyContact && (
+                            <span className="px-2 py-1 text-xs font-medium rounded border bg-red-100 text-red-800 border-red-200 flex items-center gap-1">
+                              <AlertTriangle className="w-4 h-4" />
+                              Emergency Contact
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Metadata */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-700">
+                          {r.resident?.phone && (
+                            <div className="flex items-center gap-1">
+                              <Phone className="w-4 h-4" />
                               {r.resident.phone}
-                            </p>
+                            </div>
+                          )}
+
+                          <div className="flex items-center gap-1">
+                            <Home className="w-4 h-4" />
+                            Flat {r.flatNumber}, Wing {r.wing}
+                          </div>
+
+                          <div className="flex items-center gap-1">
+                            <MapPin className="w-4 h-4" />
+                            Society Premises
                           </div>
                         </div>
-                      )}
-
-                      {/* Flat Details */}
-                      <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                        <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center border border-gray-200">
-                          <Home className="text-blue-600" size={18} />
-                        </div>
-                        <div>
-                          <p className="text-xs text-gray-500 font-medium">
-                            Residence
-                          </p>
-                          <p className="text-sm font-semibold text-gray-700">
-                            Flat {r.flatNumber}, Wing {r.wing}
-                          </p>
-                        </div>
                       </div>
-
-                      {/* Action Button */}
                     </div>
                   </div>
                 ))}
@@ -237,15 +172,10 @@ const G_ResidentDirectory = () => {
 
             {/* Empty State */}
             {!loading && !error && filteredResidents.length === 0 && (
-              <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
-                <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Search className="text-slate-400" size={40} />
-                </div>
-                <h3 className="text-xl font-bold text-slate-700 mb-2">
-                  No Residents Found
-                </h3>
-                <p className="text-slate-500">
-                  Try adjusting your search or filter criteria
+              <div className="bg-white rounded-lg shadow p-8 text-center">
+                <Search className="w-14 h-14 mx-auto mb-3 text-gray-300" />
+                <p className="text-gray-600">
+                  No residents match your search or filter criteria
                 </p>
               </div>
             )}

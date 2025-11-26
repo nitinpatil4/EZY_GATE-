@@ -64,15 +64,6 @@ const PanicAlert = () => {
                           {alert.resident}{" "}
                           <span className="text-gray-500">({alert.flat})</span>
                         </h3>
-                        <span
-                          className={`px-3 py-1 rounded-full text-sm font-medium ${
-                            alert.status === "Active"
-                              ? "bg-red-100 text-red-700"
-                              : "bg-emerald-100 text-emerald-700"
-                          }`}
-                        >
-                          {alert.status}
-                        </span>
                       </div>
                       <p className="text-sm text-gray-600 mt-1 flex items-center gap-2">
                         <MapPin size={16} className="text-blue-500" />{" "}
@@ -83,39 +74,11 @@ const PanicAlert = () => {
                       </p>
 
                       {/* Actions */}
-                      {alert.status === "Active" && (
-                        <div className="mt-4 flex gap-3">
-                          <button className="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm flex items-center gap-2">
-                            <CheckCircle size={16} /> Mark as Resolved
-                          </button>
-                          <button className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center gap-2">
-                            <PhoneCall size={16} /> Call Resident
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right Section - Emergency Contacts */}
-              <div>
-                <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                  Emergency Contacts
-                </h2>
-                <div className="space-y-3">
-                  {emergencyContacts.map((c) => (
-                    <div
-                      key={c.id}
-                      className="p-4 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-between hover:bg-gray-100 transition"
-                    >
-                      <div>
-                        <p className="font-medium text-gray-800">{c.name}</p>
-                        <p className="text-sm text-gray-600">{c.phone}</p>
+                      <div className="mt-4 flex gap-3">
+                        <button className="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm flex items-center gap-2">
+                          <CheckCircle size={16} /> Mark as Resolved
+                        </button>
                       </div>
-                      <button className="px-3 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-sm flex items-center gap-1 text-sm">
-                        <PhoneCall size={14} /> Call
-                      </button>
                     </div>
                   ))}
                 </div>

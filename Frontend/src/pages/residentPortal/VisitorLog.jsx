@@ -5,7 +5,15 @@ import {
   approveVisitor,
   rejectVisitor,
 } from "../../features/ResidentSlice";
-import { Users, Truck, User, Calendar } from "lucide-react";
+import {
+  Users,
+  Truck,
+  User,
+  CalendarClock,
+  Clock,
+  CheckCircle,
+  X,
+} from "lucide-react";
 import ResidentLayout from "../../layout/ResidentLayout";
 
 const VisitorLog = () => {
@@ -13,6 +21,7 @@ const VisitorLog = () => {
   const { visitorRequests, loading, error } = useSelector(
     (state) => state.resident
   );
+
   const [activeTab, setActiveTab] = useState("all");
   const [searchDate, setSearchDate] = useState("");
 
@@ -36,187 +45,167 @@ const VisitorLog = () => {
 
   return (
     <ResidentLayout>
-      <div className="min-h-screen bg-slate-50 py-10 px-6 flex">
-        <div className="flex-1 mx-auto max-w-6xl">
-          {/* Header */}
-          <div className="mb-10">
-            <h1 className="text-3xl font-semibold text-slate-800 flex items-center gap-2">
-              <Users size={32} className="text-emerald-600" />
-              Visitor Log
-            </h1>
-            <p className="text-slate-500 mt-1">
-              Track and manage guest and delivery entries.
-            </p>
-          </div>
+      <div className="flex min-h-screen bg-gray-50">
+        <div className="flex-1 p-6">
+          <div className="max-w-7xl mx-auto">
+            {/* Header */}
+            <div className="mb-6 flex justify-between items-start">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
+                  <Users className="w-8 h-8 text-blue-600" />
+                  Visitor Log
+                </h1>
+                <p className="text-gray-600 mt-1">
+                  Track and manage guest and delivery entries.
+                </p>
+              </div>
+            </div>
 
-          {/* Date Search */}
-          <div className="mb-8">
-            <div className="relative max-w-sm">
-              <label
-                htmlFor="search-date"
-                className="block text-sm font-medium text-slate-700 mb-2"
-              >
-                Search by Date
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Calendar className="h-5 w-5 text-slate-400" />
+            {/* Filters */}
+            <div className="bg-white rounded-lg shadow p-4 mb-6">
+              <div className="flex items-center gap-2 mb-4">
+                <CalendarClock className="w-5 h-5 text-gray-600" />
+                <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Search by Date */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-900 mb-2">
+                    Search by Date
+                  </label>
+                  <input
+                    type="date"
+                    value={searchDate}
+                    onChange={(e) => setSearchDate(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
                 </div>
-                <input
-                  type="date"
-                  id="search-date"
-                  value={searchDate}
-                  onChange={(e) => setSearchDate(e.target.value)}
-                  className="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg shadow-sm placeholder-slate-400 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-                />
+
+                {/* Tabs */}
+                <div className="flex items-center gap-2 md:col-span-2">
+                  {["all", "delivery", "guests"].map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setActiveTab(tab)}
+                      className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
+                        activeTab === tab
+                          ? "bg-blue-600 text-white shadow"
+                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      }`}
+                    >
+                      {tab === "all"
+                        ? "All"
+                        : tab === "delivery"
+                        ? "Delivery"
+                        : "Guests"}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Visitor Table */}
-          <div className="bg-white border rounded-xl shadow-sm p-6">
-            {/* Tabs */}
-            <div className="flex justify-between items-center mb-5">
-              <h2 className="text-xl font-semibold text-slate-800">
-                Recent Visitor Records
-              </h2>
-              <div className="flex gap-2">
-                {["all", "delivery", "guests"].map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`px-4 py-1.5 rounded-full text-sm font-medium transition ${
-                      activeTab === tab
-                        ? "bg-emerald-600 text-white shadow-sm"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                    }`}
+            {/* Visitor Records */}
+            <div className="space-y-4">
+              {loading && (
+                <div className="bg-white rounded-lg shadow p-8 text-center">
+                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                  <p className="mt-4 text-gray-600">Loading...</p>
+                </div>
+              )}
+
+              {error && (
+                <div className="bg-red-100 text-red-800 border border-red-200 rounded-lg shadow p-4 text-center font-medium">
+                  {error}
+                </div>
+              )}
+
+              {!loading && filteredVisitors.length === 0 && (
+                <div className="bg-white rounded-lg shadow p-8 text-center">
+                  <p className="text-gray-500">No visitor records found</p>
+                </div>
+              )}
+
+              {!loading &&
+                filteredVisitors.map((v) => (
+                  <div
+                    key={v._id}
+                    className="bg-white rounded-lg shadow hover:shadow-md transition-shadow p-6"
                   >
-                    {tab === "all"
-                      ? "All"
-                      : tab === "delivery"
-                      ? "Delivery"
-                      : "Guests"}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-slate-100 text-slate-600">
-                  <tr>
-                    {[
-                      "Name",
-                      "Type",
-                      "Contact",
-                      "Flat",
-                      "Gate",
-                      "Check-In",
-                      "Status",
-                      "Actions",
-                    ].map((h) => (
-                      <th key={h} className="px-4 py-3 font-medium">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {loading ? (
-                    <tr>
-                      <td colSpan="8" className="text-center py-4">
-                        Loading...
-                      </td>
-                    </tr>
-                  ) : error ? (
-                    <tr>
-                      <td
-                        colSpan="8"
-                        className="text-center py-4 text-rose-600 font-medium"
-                      >
-                        {error}
-                      </td>
-                    </tr>
-                  ) : filteredVisitors.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan="8"
-                        className="text-center py-4 text-slate-500"
-                      >
-                        No records found.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredVisitors.map((v) => (
-                      <tr
-                        key={v._id}
-                        className="border-t last:border-b hover:bg-slate-50 transition"
-                      >
-                        <td className="px-4 py-3 font-medium text-slate-800">
+                    <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                      <div className="flex-1">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-1">
                           {v.name}
-                        </td>
-                        <td className="px-4 py-3">
+                        </h3>
+
+                        {/* Status + Type Badges */}
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                          {/* Type */}
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
+                            className={`px-2 py-1 text-xs font-medium rounded border flex items-center gap-1 ${
                               v.isDelivery
-                                ? "bg-sky-100 text-sky-800"
-                                : "bg-indigo-100 text-indigo-800"
+                                ? "bg-blue-100 text-blue-800 border-blue-200"
+                                : "bg-purple-100 text-purple-800 border-purple-200"
                             }`}
                           >
                             {v.isDelivery ? (
-                              <Truck size={14} />
+                              <Truck className="w-4 h-4" />
                             ) : (
-                              <User size={14} />
+                              <User className="w-4 h-4" />
                             )}
                             {v.isDelivery ? "Delivery" : "Guest"}
                           </span>
-                        </td>
-                        <td className="px-4 py-3 text-slate-700">
-                          {v.contactNumber}
-                        </td>
-                        <td className="px-4 py-3 text-slate-700">
-                          {v.wing} - {v.flatNumber}
-                        </td>
-                        <td className="px-4 py-3 text-slate-700">{v.gate}</td>
-                        <td className="px-4 py-3 text-slate-700">
-                          {new Date(v.checkInTime).toLocaleString()}
-                        </td>
-                        <td
-                          className={`px-4 py-3 font-semibold capitalize ${
-                            v.status === "approved"
-                              ? "text-emerald-600"
-                              : v.status === "rejected"
-                              ? "text-rose-600"
-                              : "text-amber-600"
-                          }`}
-                        >
-                          {v.status}
-                        </td>
-                        <td className="px-4 py-3">
-                          {v.status === "pending" && (
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() => dispatch(approveVisitor(v._id))}
-                                className="px-3 py-1 text-xs text-white bg-emerald-600 hover:bg-emerald-700 rounded-md"
-                              >
-                                Approve
-                              </button>
-                              <button
-                                onClick={() => dispatch(rejectVisitor(v._id))}
-                                className="px-3 py-1 text-xs text-white bg-rose-600 hover:bg-rose-700 rounded-md"
-                              >
-                                Reject
-                              </button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+
+                          {/* Status */}
+                          <span
+                            className={`px-2 py-1 text-xs font-medium rounded border flex items-center gap-1 ${
+                              v.status === "approved"
+                                ? "bg-green-100 text-green-800 border-green-200"
+                                : v.status === "rejected"
+                                ? "bg-red-100 text-red-800 border-red-200"
+                                : "bg-yellow-100 text-yellow-800 border-yellow-200"
+                            }`}
+                          >
+                            {v.status === "approved" ? (
+                              <CheckCircle className="w-4 h-4" />
+                            ) : v.status === "rejected" ? (
+                              <X className="w-4 h-4" />
+                            ) : (
+                              <Clock className="w-4 h-4" />
+                            )}
+                            {v.status}
+                          </span>
+                        </div>
+
+                        {/* Metadata */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
+                          <div>
+                            <span className="font-medium">Contact:</span>{" "}
+                            {v.contactNumber}
+                          </div>
+                          <div>
+                            <span className="font-medium">Flat:</span> {v.wing}{" "}
+                            - {v.flatNumber}
+                          </div>
+                          <div>
+                            <span className="font-medium">Gate:</span> {v.gate}
+                          </div>
+                          <div>
+                            <span className="font-medium">Check-in Time:</span>{" "}
+                            {new Date(v.checkInTime).toLocaleString()}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* No Action Buttons */}
+                      <div className="flex lg:flex-col gap-2">
+                        <p className="text-gray-600 text-sm italic">
+                          No actions available
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
         </div>

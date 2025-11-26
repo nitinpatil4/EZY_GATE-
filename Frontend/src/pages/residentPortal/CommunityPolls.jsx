@@ -22,8 +22,11 @@ const CommunityPoll = () => {
     dispatch(getPolls());
   }, [dispatch]);
 
-  const handleVote = (pollId, selectedOption) => {
-    dispatch(votePoll({ pollId, selectedOption }));
+  const handleVote = async (pollId, selectedOption) => {
+    const result = await dispatch(votePoll({ pollId, selectedOption }));
+    if (votePoll.fulfilled.match(result)) {
+      dispatch(getPolls()); // Reload polls after successful vote
+    }
   };
 
   const calculatePercentage = (optionVotes, totalVotes) => {
