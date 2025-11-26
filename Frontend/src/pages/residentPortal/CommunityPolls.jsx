@@ -13,16 +13,8 @@ import { useNavigate } from "react-router";
 import { getPolls, votePoll } from "../../features/ResidentSlice";
 
 const CommunityPoll = () => {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [activeRoute, setActiveRoute] = useState("");
   const [selectedPoll, setSelectedPoll] = useState(null);
   const navigate = useNavigate();
-
-  const handleCardClick = (route) => {
-    setActiveRoute(route);
-    navigate(route);
-  };
-
   const dispatch = useDispatch();
   const { polls, loading, error } = useSelector((state) => state.resident);
 
@@ -88,13 +80,10 @@ const CommunityPoll = () => {
 
   return (
     <ResidentLayout>
-      <div className="flex min-h-screen bg-gray-50">
-        <div
-          className={`flex-1 transition-all duration-300 ${
-            sidebarCollapsed ? "ml-20" : "ml-64"
-          }`}
-        >
+      <div className="min-h-screen bg-gray-50">
+        <div className="flex-1">
           <div className="p-6 max-w-7xl mx-auto">
+            {/* Header */}
             {/* Header */}
             <div className="mb-8">
               <h1 className="text-3xl font-bold text-gray-800 flex items-center">

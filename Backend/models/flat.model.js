@@ -2,13 +2,6 @@ const mongoose = require("mongoose");
 
 const FlatSchema = new mongoose.Schema(
   {
-    flatId: {
-      type: String,
-      required: true,
-      unique: true, // A101, B503, etc.
-      index: true,
-    },
-
     societyId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Society",

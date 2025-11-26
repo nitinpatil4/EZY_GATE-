@@ -35,10 +35,7 @@ const VisitorsDirectory = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [filterType, setFilterType] = useState("all"); // all, delivery, non-delivery
-  const [filterDateRange, setFilterDateRange] = useState({
-    startDate: "",
-    endDate: "",
-  });
+  const [searchDate, setSearchDate] = useState("");
 
   // Filter visitors based on search and filters
   const filteredVisitors = (visitors || []).filter((visitor) => {
@@ -63,15 +60,12 @@ const VisitorsDirectory = () => {
       (filterType === "delivery" && visitor.isDelivery) ||
       (filterType === "non-delivery" && !visitor.isDelivery);
 
-    let matchesDateRange = true;
-    if (filterDateRange.startDate && filterDateRange.endDate) {
-      const visitorDate = new Date(visitor.checkInTime).toDateString();
-      const startDate = new Date(filterDateRange.startDate).toDateString();
-      const endDate = new Date(filterDateRange.endDate).toDateString();
-      matchesDateRange = visitorDate >= startDate && visitorDate <= endDate;
-    }
+    const matchesDate =
+      !searchDate ||
+      new Date(visitor.checkInTime).toLocaleDateString() ===
+        new Date(searchDate).toLocaleDateString();
 
-    return matchesSearch && matchesStatus && matchesType && matchesDateRange;
+    return matchesSearch && matchesStatus && matchesType && matchesDate;
   });
 
   // Get unique values for filters
@@ -232,37 +226,15 @@ const VisitorsDirectory = () => {
                 </select>
               </div>
 
-              {/* Date Range Filter */}
+              {/* Date Search */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Start Date
+                  Search by Date
                 </label>
                 <input
                   type="date"
-                  value={filterDateRange.startDate}
-                  onChange={(e) =>
-                    setFilterDateRange({
-                      ...filterDateRange,
-                      startDate: e.target.value,
-                    })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  End Date
-                </label>
-                <input
-                  type="date"
-                  value={filterDateRange.endDate}
-                  onChange={(e) =>
-                    setFilterDateRange({
-                      ...filterDateRange,
-                      endDate: e.target.value,
-                    })
-                  }
+                  value={searchDate}
+                  onChange={(e) => setSearchDate(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>

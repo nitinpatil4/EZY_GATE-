@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getComplaints } from "../../features/SocietyAdminSlice";
+import {
+  getComplaints,
+  markComplaintStatus,
+} from "../../features/SocietyAdminSlice";
 import SocietyAdminLayout from "../../layout/SocietyAdminLayout";
 import {
   AlertCircle,
@@ -21,6 +24,7 @@ const Complaints = () => {
   const [selectedUrgency, setSelectedUrgency] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedComplaint, setSelectedComplaint] = useState(null);
+  const [updatingStatus, setUpdatingStatus] = useState(null);
 
   // Fetch complaints only once on component mount
   useEffect(() => {
@@ -68,25 +72,24 @@ const Complaints = () => {
 
   const updateComplaintStatus = async (complaintId, newStatus) => {
     try {
-      const response = await fetch(`/api/admin/complaints/${complaintId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({ status: newStatus }),
-      });
-
-      if (response.ok) {
-        // Refresh complaints instead of local state manipulation
-        dispatch(getComplaints());
+      setUpdatingStatus(complaintId);
+      await dispatch(
+        markComplaintStatus({ complaintId, status: newStatus })
+      ).unwrap();
+      // Close modal if open
+      if (selectedComplaint && selectedComplaint._id === complaintId) {
+        setSelectedComplaint(null);
       }
+      // Reload complaints data
+      await dispatch(getComplaints()).unwrap();
     } catch (error) {
       console.error("Error updating complaint:", error);
+      alert(error || "Failed to update complaint status");
+    } finally {
+      setUpdatingStatus(null);
     }
   };
 
-  // Rest of your component remains the same...
   const getStatusColor = (status) => {
     switch (status) {
       case "pending":
@@ -339,6 +342,38 @@ const Complaints = () => {
                         >
                           View Details
                         </button>
+
+                        {/* Status Change Buttons */}
+                        {complaint.status === "pending" && (
+                          <button
+                            onClick={() =>
+                              updateComplaintStatus(
+                                complaint._id,
+                                "in-progress"
+                              )
+                            }
+                            disabled={updatingStatus === complaint._id}
+                            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {updatingStatus === complaint._id
+                              ? "Updating..."
+                              : "Mark In Progress"}
+                          </button>
+                        )}
+
+                        {complaint.status === "in-progress" && (
+                          <button
+                            onClick={() =>
+                              updateComplaintStatus(complaint._id, "resolved")
+                            }
+                            disabled={updatingStatus === complaint._id}
+                            className="px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {updatingStatus === complaint._id
+                              ? "Updating..."
+                              : "Mark Resolved"}
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -448,27 +483,48 @@ const Complaints = () => {
                         </div>
                       )}
 
-                    <div className="flex gap-2 pt-4">
+                    {/* Status Update Buttons in Modal */}
+                    <div className="flex gap-2 pt-4 border-t">
+                      {selectedComplaint.status === "pending" && (
+                        <button
+                          onClick={() =>
+                            updateComplaintStatus(
+                              selectedComplaint._id,
+                              "in-progress"
+                            )
+                          }
+                          disabled={updatingStatus === selectedComplaint._id}
+                          className="flex-1 px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {updatingStatus === selectedComplaint._id
+                            ? "Updating..."
+                            : "Mark In Progress"}
+                        </button>
+                      )}
+
+                      {selectedComplaint.status === "in-progress" && (
+                        <button
+                          onClick={() =>
+                            updateComplaintStatus(
+                              selectedComplaint._id,
+                              "resolved"
+                            )
+                          }
+                          disabled={updatingStatus === selectedComplaint._id}
+                          className="flex-1 px-4 py-2 text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {updatingStatus === selectedComplaint._id
+                            ? "Updating..."
+                            : "Mark Resolved"}
+                        </button>
+                      )}
+
                       <button
                         onClick={() => setSelectedComplaint(null)}
                         className="flex-1 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
                       >
                         Close
                       </button>
-                      {selectedComplaint.status !== "resolved" && (
-                        <button
-                          onClick={() => {
-                            updateComplaintStatus(
-                              selectedComplaint._id,
-                              "resolved"
-                            );
-                            setSelectedComplaint(null);
-                          }}
-                          className="flex-1 px-4 py-2 text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors"
-                        >
-                          Mark as Resolved
-                        </button>
-                      )}
                     </div>
                   </div>
                 </div>

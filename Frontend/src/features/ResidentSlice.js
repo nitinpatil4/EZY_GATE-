@@ -42,6 +42,27 @@ export const getResidentProfile = createAsyncThunk(
   }
 );
 
+// ---------- Update Resident Profile ----------
+export const updateResidentProfile = createAsyncThunk(
+  "resident/updateResidentProfile",
+  async (formData, { rejectWithValue }) => {
+    try {
+      const res = await api.put(`${BASE_URL}/profile`, formData, {
+        withCredentials: true,
+        headers: {
+          "Content-Type": "application/json",
+          "X-User-Type": "resident",
+        },
+      });
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to update profile"
+      );
+    }
+  }
+);
+
 // ---------- Visitor Requests ----------
 export const getVisitorRequests = createAsyncThunk(
   "resident/getVisitorRequests",
@@ -216,7 +237,32 @@ export const getSocieties = createAsyncThunk(
   }
 );
 
+export const getFlats = createAsyncThunk(
+  "resident/getFlats",
+  async (societyName, { rejectWithValue }) => {
+    try {
+      const res = await api.post(
+        `${BASE_URL}/flats`,
+        { societyName },
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json",
+            "X-User-Type": "resident",
+          },
+        }
+      );
+      return res.data.wings;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to get flats"
+      );
+    }
+  }
+);
+
 const initialState = {
+  flats: [],
   profile: null,
   visitorRequests: [],
   polls: [],
@@ -427,6 +473,37 @@ const residentProfileSlice = createSlice({
       })
       // Handle getSocieties rejected
       .addCase(getSocieties.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Handle getFlats pending
+      .addCase(getFlats.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle getFlats fulfilled
+      .addCase(getFlats.fulfilled, (state, action) => {
+        state.loading = false;
+        state.flats = action.payload;
+      })
+      // Handle getFlats rejected
+      .addCase(getFlats.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Handle updateResidentProfile pending
+      .addCase(updateResidentProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      // Handle updateResidentProfile fulfilled
+      .addCase(updateResidentProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.profile = action.payload.profile;
+        state.error = null;
+      })
+      // Handle updateResidentProfile rejected
+      .addCase(updateResidentProfile.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

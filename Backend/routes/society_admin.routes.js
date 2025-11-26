@@ -24,6 +24,7 @@ router.get("/getVisitorDirectory", controller.getVisitorDirectory);
 
 // Complaints
 router.get("/getComplaints", controller.getComplaints);
+router.put("/complaints/:id/status", controller.markComplaintStatus);
 
 // Profiles & Deletions
 router.get("/getResident/:residentId", controller.getResident);

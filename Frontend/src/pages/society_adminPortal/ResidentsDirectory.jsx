@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Search, Plus, Edit, Trash2, Eye } from "lucide-react";
+import { Search, Plus, Trash2, Eye } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   getResidentDirectory,
@@ -69,6 +69,12 @@ const ResidentsDirectory = () => {
                 </h1>
                 <p className="text-gray-600 mt-1">
                   Manage and view all residents in your society
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-sm text-gray-600">Total Residents</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {safeResidents.length}
                 </p>
               </div>
             </div>
@@ -187,9 +193,6 @@ const ResidentsDirectory = () => {
                               className="text-blue-600 hover:text-blue-900 p-1 rounded"
                             >
                               <Eye className="w-4 h-4" />
-                            </button>
-                            <button className="text-indigo-600 hover:text-indigo-900 p-1 rounded">
-                              <Edit className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() =>

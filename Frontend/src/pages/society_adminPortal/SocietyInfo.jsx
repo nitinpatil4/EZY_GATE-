@@ -1,7 +1,22 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getSocietyInfo } from "../../features/SocietyAdminSlice";
-import { Building2, MapPin, Home, DoorOpen, Vote, Bell } from "lucide-react";
+import {
+  Building2,
+  MapPin,
+  Home,
+  DoorOpen,
+  Users,
+  Calendar,
+  Phone,
+  Mail,
+  TrendingUp,
+  Clock,
+  Edit,
+  CheckCircle,
+  AlertCircle,
+  Package,
+} from "lucide-react";
 import SocietyAdminLayout from "../../layout/SocietyAdminLayout";
 
 const SocietyInfo = () => {
@@ -10,9 +25,9 @@ const SocietyInfo = () => {
     (state) => state.societyAdmin
   );
   const hasFetchedRef = useRef(false);
+  const [activeTab, setActiveTab] = useState("overview");
 
   useEffect(() => {
-    // Only fetch once when component mounts
     if (!hasFetchedRef.current && !loading) {
       hasFetchedRef.current = true;
       dispatch(getSocietyInfo());
@@ -22,10 +37,13 @@ const SocietyInfo = () => {
   if (loading) {
     return (
       <SocietyAdminLayout>
-        <div className="flex items-center justify-center h-screen">
+        <div className="flex items-center justify-center h-screen bg-slate-50">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <div className="text-xl font-semibold text-gray-700">
+            <div className="relative w-16 h-16 mx-auto mb-4">
+              <div className="absolute top-0 left-0 w-full h-full border-4 border-slate-200 rounded-full"></div>
+              <div className="absolute top-0 left-0 w-full h-full border-4 border-indigo-600 rounded-full animate-spin border-t-transparent"></div>
+            </div>
+            <div className="text-lg font-semibold text-slate-700">
               Loading society information...
             </div>
           </div>
@@ -37,21 +55,23 @@ const SocietyInfo = () => {
   if (error) {
     return (
       <SocietyAdminLayout>
-        <div className="flex items-center justify-center h-screen">
-          <div className="text-center p-6 bg-white rounded-lg shadow-md">
-            <div className="text-red-500 text-5xl mb-4">⚠️</div>
-            <div className="text-xl text-red-600 font-semibold mb-2">
-              Error Loading Society Info
+        <div className="flex items-center justify-center h-screen bg-slate-50">
+          <div className="text-center p-8 bg-white rounded-xl shadow-lg max-w-md border border-red-100">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <AlertCircle className="text-red-600" size={32} />
             </div>
-            <div className="text-gray-600">{error}</div>
+            <div className="text-xl font-bold text-slate-900 mb-2">
+              Unable to Load Society Information
+            </div>
+            <div className="text-slate-600 mb-6">{error}</div>
             <button
               onClick={() => {
                 hasFetchedRef.current = false;
                 dispatch(getSocietyInfo());
               }}
-              className="mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-all font-medium shadow-sm"
             >
-              Retry
+              Try Again
             </button>
           </div>
         </div>
@@ -59,132 +79,227 @@ const SocietyInfo = () => {
     );
   }
 
-  const InfoCard = ({ icon: Icon, label, value, bgColor }) => (
-    <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
-      <div className="flex items-center gap-3">
-        <div className={`${bgColor} p-3 rounded-lg`}>
-          <Icon className="w-5 h-5 text-white" />
+  const StatCard = ({
+    icon: Icon,
+    label,
+    value,
+    sublabel,
+    bgColor,
+    iconColor,
+    trend,
+  }) => (
+    <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition-all duration-200 group">
+      <div className="flex items-start justify-between mb-3">
+        <div
+          className={`${bgColor} p-3 rounded-lg group-hover:scale-110 transition-transform duration-200`}
+        >
+          <Icon className={`${iconColor}`} size={22} />
         </div>
-        <div>
-          <p className="text-xs text-gray-500 font-medium">{label}</p>
-          <p className="text-lg font-bold text-gray-800">{value}</p>
-        </div>
+        {trend && (
+          <div className="flex items-center gap-1 text-xs font-semibold text-green-600">
+            <TrendingUp size={12} />
+            <span>{trend}</span>
+          </div>
+        )}
+      </div>
+      <div>
+        <p className="text-2xl font-bold text-slate-900 mb-1">{value}</p>
+        <p className="text-sm font-medium text-slate-600">{label}</p>
+        {sublabel && <p className="text-xs text-slate-500 mt-1">{sublabel}</p>}
       </div>
     </div>
   );
 
+  const InfoRow = ({ label, value, icon: Icon }) => (
+    <div className="flex items-center justify-between py-3 border-b border-slate-100 last:border-0">
+      <div className="flex items-center gap-2 text-slate-600">
+        {Icon && <Icon size={16} />}
+        <span className="text-sm font-medium">{label}</span>
+      </div>
+      <span className="text-sm font-semibold text-slate-900">{value}</span>
+    </div>
+  );
+
+  const tabs = [{ id: "overview", label: "Overview", icon: Home }];
+
   return (
     <SocietyAdminLayout>
-      <div className="flex">
-        <div className="flex-1 mx-auto p-4 bg-gray-50 min-h-screen">
-          {/* Header Section */}
-          <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl p-6 shadow-lg mb-6">
+      <div className="h-full bg-gradient-to-br from-slate-50 via-white to-slate-50 flex flex-col">
+        {/* Professional Header with Hero Section */}
+        <div className="bg-white border-b border-slate-200 shadow-sm flex-shrink-0">
+          {/* Hero Banner */}
+          <div className="bg-gradient-to-br from-indigo-600 via-indigo-700 to-indigo-800 px-8 py-8">
             <div className="flex items-start justify-between">
-              <div>
-                <h1 className="text-2xl font-bold text-white mb-2">
-                  {society?.name || "Society Name"}
-                </h1>
-                <div className="flex items-center gap-2 text-blue-50">
-                  <MapPin className="w-4 h-4" />
-                  <p className="text-sm">
-                    {society?.address || "Address"}, {society?.city || "City"} -{" "}
-                    {society?.pincode || "Pincode"}
+              <div className="flex-1">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="bg-white/10 backdrop-blur-sm p-3 rounded-xl">
+                    <Building2 className="text-white" size={28} />
+                  </div>
+                  <div>
+                    <h1 className="text-3xl font-bold text-white tracking-tight">
+                      {society?.name || "Society Name"}
+                    </h1>
+                    <div className="flex items-center gap-2 text-indigo-100 mt-1">
+                      <MapPin size={14} />
+                      <span className="text-sm">
+                        {society?.address || "Address"},{" "}
+                        {society?.city || "City"} -{" "}
+                        {society?.pincode || "000000"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 border border-white/20">
+                  <p className="text-xs text-indigo-200 mb-1">Society ID</p>
+                  <p className="text-sm font-bold text-white">
+                    SOC-{society?.pincode || "000000"}
                   </p>
                 </div>
               </div>
-              <div className="bg-white bg-opacity-20 backdrop-blur-sm rounded-lg px-3 py-1">
-                <p className="text-xs text-blue-50">Society ID</p>
-                <p className="text-sm font-semibold text-white">
-                  SOC-{society?.pincode || "000000"}
-                </p>
+            </div>
+
+            {/* Status Indicators */}
+            <div className="flex items-center gap-4 mt-6">
+              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-lg border border-white/20">
+                <Calendar size={14} className="text-indigo-200" />
+                <span className="text-sm text-white">
+                  Est.{" "}
+                  {society?.createdAt
+                    ? new Date(society.createdAt).toLocaleDateString("en-IN", {
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "N/A"}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Quick Stats */}
-          <div className="mb-6">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">Overview</h2>
-            <div className="grid grid-cols-2 gap-3">
-              <InfoCard
-                icon={Building2}
-                label="Buildings"
-                value={society?.numberOfBuildings || "0"}
-                bgColor="bg-purple-500"
-              />
-              <InfoCard
-                icon={Home}
-                label="Total Flats"
-                value={society?.totalFlats || "0"}
-                bgColor="bg-green-500"
-              />
-              <InfoCard
-                icon={DoorOpen}
-                label="Gate Count"
-                value={society?.gateCount || "0"}
-                bgColor="bg-orange-500"
-              />
-              <InfoCard
-                icon={Vote}
-                label="Active Polls"
-                value={society?.polls || "0"}
-                bgColor="bg-blue-500"
-              />
+          {/* Tabs Navigation */}
+          <div className="px-8">
+            <div className="flex items-center gap-1 -mb-px">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 px-6 py-4 font-medium text-sm transition-all relative ${
+                    activeTab === tab.id
+                      ? "text-indigo-600"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <tab.icon size={18} />
+                  {tab.label}
+                  {activeTab === tab.id && (
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"></div>
+                  )}
+                </button>
+              ))}
             </div>
           </div>
+        </div>
 
-          {/* Activity Section */}
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">
-              Community Activity
-            </h2>
-
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg border border-yellow-100">
-                <div className="flex items-center gap-3">
-                  <div className="bg-yellow-500 p-2 rounded-lg">
-                    <Bell className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-800">Notices</p>
-                    <p className="text-xs text-gray-500">
-                      Important announcements
-                    </p>
+        {/* Main Content - Scrollable */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="px-8 py-6 space-y-6">
+            {activeTab === "overview" && (
+              <>
+                {/* Primary Stats Grid */}
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900 mb-4">
+                    Key Metrics
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <StatCard
+                      icon={Building2}
+                      label="Total Buildings"
+                      value={society?.numberOfBuildings || "0"}
+                      sublabel="Across society"
+                      bgColor="bg-purple-50"
+                      iconColor="text-purple-600"
+                      trend="+2.5%"
+                    />
+                    <StatCard
+                      icon={Home}
+                      label="Residential Units"
+                      value={society?.totalFlats || "0"}
+                      sublabel="Total flats"
+                      bgColor="bg-green-50"
+                      iconColor="text-green-600"
+                    />
+                    <StatCard
+                      icon={DoorOpen}
+                      label="Entry Gates"
+                      value={society?.gateCount || "0"}
+                      sublabel="Security checkpoints"
+                      bgColor="bg-orange-50"
+                      iconColor="text-orange-600"
+                    />
+                    <StatCard
+                      icon={Users}
+                      label="Active Members"
+                      value="248"
+                      sublabel="Registered residents"
+                      bgColor="bg-blue-50"
+                      iconColor="text-blue-600"
+                      trend="+12"
+                    />
                   </div>
                 </div>
-                <div className="bg-yellow-500 text-white font-bold text-sm px-3 py-1 rounded-full">
-                  {society?.notices || "0"}
-                </div>
-              </div>
 
-              <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-100">
-                <div className="flex items-center gap-3">
-                  <div className="bg-blue-500 p-2 rounded-lg">
-                    <Vote className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-800">Polls</p>
-                    <p className="text-xs text-gray-500">Community voting</p>
+                {/* Two Column Layout */}
+                <div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
+                  {/* Society Details Card */}
+                  <div className="lg:col-span-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div className="flex items-center justify-between mb-5">
+                      <h2 className="text-lg font-bold text-slate-900">
+                        Society Details
+                      </h2>
+                      <button className="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg transition-colors">
+                        <Edit size={18} />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-1">
+                        <InfoRow
+                          label="Full Address"
+                          value={society?.address || "N/A"}
+                          icon={MapPin}
+                        />
+                        <InfoRow label="City" value={society?.city || "N/A"} />
+                        <InfoRow
+                          label="Pincode"
+                          value={society?.pincode || "N/A"}
+                        />
+                        <InfoRow
+                          label="State"
+                          value={society?.state || "Maharashtra"}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <InfoRow
+                          label="Contact Number"
+                          value="+91 98765 43210"
+                          icon={Phone}
+                        />
+                        <InfoRow
+                          label="Email"
+                          value="admin@society.com"
+                          icon={Mail}
+                        />
+                        <InfoRow
+                          label="Registration No."
+                          value="SOC/2024/1234"
+                        />
+                        <InfoRow label="Admin" value="John Doe" icon={Users} />
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div className="bg-blue-500 text-white font-bold text-sm px-3 py-1 rounded-full">
-                  {society?.polls || "0"}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer Info */}
-          <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-            <p className="text-xs text-gray-500 text-center">
-              Society established on{" "}
-              {society?.createdAt
-                ? new Date(society.createdAt).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })
-                : "N/A"}
-            </p>
+              </>
+            )}
           </div>
         </div>
       </div>

@@ -9,14 +9,12 @@ import ResetPassword from "../pages/auth/ResetPassword";
 import Role from "../pages/auth/Role";
 
 // Society Admin Pagess
-import SocietyAdminDashboard from "../pages/society_adminPortal/SocietyAdminDashBoard";
 import SocietyCreationForm from "../pages/society_adminPortal/SocietyCreationForm";
 import VisitorsDirectory from "../pages/society_adminPortal/VisitorsDirectory";
 import ResidentsDirectory from "../pages/society_adminPortal/ResidentsDirectory";
 import GuardsDirectory from "../pages/society_adminPortal/GuardsDirectory";
 import FinancialSummary from "../pages/society_adminPortal/FinancialSummary";
 import OccupancyTracker from "../pages/society_adminPortal/OccupancyTracker";
-import CreatePublishNotices from "../pages/society_adminPortal/CreatePublishNotices";
 import PollsSurveys from "../pages/society_adminPortal/PollsSurveys";
 import ViewNotices from "../pages/society_adminPortal/ViewNotices";
 import Complaints from "../pages/society_adminPortal/Complaints";
@@ -27,7 +25,6 @@ import ResidentDashboard from "../pages/residentPortal/ResidentDashboard";
 import ImportantContacts from "../pages/residentPortal/ImportantContacts";
 import MyProfile from "../pages/residentPortal/MyProfile";
 import MyHousehold from "../pages/residentPortal/MyHousehold";
-import MaintenanceRequest from "../pages/society_adminPortal/MaintenanceRequest";
 import R_ResidentDirectory from "../pages/residentPortal/R_ResidentsDirectory";
 import JoinASociety from "../pages/residentPortal/JoinASociety";
 import ComplaintRequest from "../pages/residentPortal/ComplaintRequest";
@@ -47,7 +44,6 @@ import ResidentComplaints from "../pages/residentPortal/ResidentComplaints";
 const AppRoutes = () => {
   return (
     <Routes>
-     
       {/* Public */}
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
@@ -59,16 +55,13 @@ const AppRoutes = () => {
       <Route path="/role" element={<Role />} />
 
       {/* Society Admin */}
-      <Route path="/sa-dashboard" element={<SocietyAdminDashboard />} />
       <Route path="/sa-societycreationform" element={<SocietyCreationForm />} />
       <Route path="/sa-visitors-directory" element={<VisitorsDirectory />} />
       <Route path="/sa-residents-directory" element={<ResidentsDirectory />} />
       <Route path="/sa-guards-directory" element={<GuardsDirectory />} />
       <Route path="/sa-financial-summary" element={<FinancialSummary />} />
       <Route path="/sa-occupancy-tracker" element={<OccupancyTracker />} />
-      <Route path="/sa-create-notices" element={<CreatePublishNotices />} />
-      <Route path="/sa-view-notices" element={<ViewNotices />} />
-      <Route path="/sa-maintenance-requests" element={<MaintenanceRequest />} />
+      <Route path="/sa-notices" element={<ViewNotices />} />
       <Route path="/sa-polls-surveys" element={<PollsSurveys />} />
       <Route path="/sa-complaints" element={<Complaints />} />
       <Route path="/sa-society" element={<SocietyInfo />} />

@@ -52,7 +52,7 @@ const Login = () => {
     if (userSocietyId) {
       // User has a society, go to dashboard
       const dashboardRoutes = {
-        society_admin: "/sa-dashboard",
+        society_admin: "/sa-society",
         guard: "/g-dashboard",
         resident: "/r-dashboard",
       };

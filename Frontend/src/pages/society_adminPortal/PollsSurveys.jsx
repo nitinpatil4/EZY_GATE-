@@ -6,10 +6,13 @@ import {
   BarChart3,
   Plus,
   X,
-  Calendar,
+  CalendarClock,
+  Users2,
+  Crown,
+  CircleCheckBig,
   TrendingUp,
-  Users,
-  CheckCircle2,
+  Filter,
+  Search,
 } from "lucide-react";
 
 const PollsSurveys = () => {
@@ -17,6 +20,10 @@ const PollsSurveys = () => {
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState(["", ""]);
   const [expiresAt, setExpiresAt] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState("all");
+  const [societyName, setSocietyName] = useState("");
+
   const dispatch = useDispatch();
   const { polls, loading, error } = useSelector((state) => state.societyAdmin);
 
@@ -30,14 +37,9 @@ const PollsSurveys = () => {
     setOptions(newOptions);
   };
 
-  const addOption = () => {
-    setOptions([...options, ""]);
-  };
-
-  const removeOption = (index) => {
-    const newOptions = options.filter((_, i) => i !== index);
-    setOptions(newOptions);
-  };
+  const addOption = () => setOptions([...options, ""]);
+  const removeOption = (index) =>
+    setOptions(options.filter((_, i) => i !== index));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -62,339 +64,372 @@ const PollsSurveys = () => {
     ? [...polls].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     : [];
 
+  // Filter polls based on search and status
+  const filteredPolls = sortedPolls.filter((poll) => {
+    const matchesSearch = poll.question
+      ?.toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+    if (selectedStatus === "all") return matchesSearch;
+
+    const now = new Date();
+    const isExpired = poll.expiresAt && new Date(poll.expiresAt) < now;
+
+    if (selectedStatus === "active") return matchesSearch && !isExpired;
+    if (selectedStatus === "expired") return matchesSearch && isExpired;
+
+    return matchesSearch;
+  });
+
   const totalVotes = sortedPolls.reduce(
     (acc, poll) =>
-      acc +
-      (poll?.options?.reduce((sum, opt) => sum + (opt.votes || 0), 0) || 0),
+      acc + (poll?.options?.reduce((s, o) => s + (o.votes || 0), 0) || 0),
     0
   );
 
-  const getMaxVotes = (poll) => {
-    if (!poll?.options) return 0;
-    return Math.max(...poll.options.map((opt) => opt.votes || 0));
+  const activePolls = sortedPolls.filter((poll) => {
+    const now = new Date();
+    return !poll.expiresAt || new Date(poll.expiresAt) >= now;
+  });
+
+  const getMaxVotes = (p) => Math.max(...p.options.map((o) => o.votes || 0));
+  const percentage = (votes, poll) => {
+    const total = poll.options.reduce((s, o) => s + (o.votes || 0), 0);
+    return total ? ((votes / total) * 100).toFixed(1) : 0;
   };
 
-  const getVotePercentage = (votes, poll) => {
-    const total = poll.options.reduce((sum, opt) => sum + (opt.votes || 0), 0);
-    return total > 0 ? ((votes / total) * 100).toFixed(1) : 0;
+  const isPollExpired = (poll) => {
+    if (!poll.expiresAt) return false;
+    return new Date(poll.expiresAt) < new Date();
   };
+
+  if (loading && polls.length === 0) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading polls...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <SocietyAdminLayout>
-      <div className="flex">
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center px-4 py-8 flex-grow">
-          <div className="w-full max-w-7xl">
-            {/* Header Section */}
-            <div className="bg-white rounded-2xl shadow-lg p-8 mb-6 border border-gray-100">
-              <div className="flex items-center justify-between flex-wrap gap-4">
-                <div>
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="p-3 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl">
-                      <BarChart3 className="w-6 h-6 text-white" />
-                    </div>
-                    <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                      Polls & Surveys
-                    </h1>
-                  </div>
-                  <p className="text-gray-600 text-lg">
-                    Engage your community and gather valuable insights
-                  </p>
-                </div>
-                <button
-                  onClick={() => setIsModalOpen(true)}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 flex items-center gap-2"
-                >
-                  <Plus className="w-5 h-5" />
-                  Create New Poll
-                </button>
+      <div className="flex min-h-screen bg-gray-50">
+        <div className="flex-1 p-6">
+          <div className="max-w-7xl mx-auto">
+            {/* Header */}
+            <div className="mb-6 flex justify-between items-start">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">
+                  Polls & Surveys
+                </h1>
+                <p className="text-gray-600 mt-1">{societyName}</p>
               </div>
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="px-6 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow transition flex items-center gap-2"
+              >
+                <Plus size={18} />
+                Create Poll
+              </button>
+            </div>
 
-              {/* Stats Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-5 border border-blue-200">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-blue-600 text-sm font-medium">
-                        Total Polls
-                      </p>
-                      <p className="text-3xl font-bold text-blue-900 mt-1">
-                        {sortedPolls.length}
-                      </p>
-                    </div>
-                    <div className="p-3 bg-blue-200 rounded-lg">
-                      <BarChart3 className="w-6 h-6 text-blue-600" />
-                    </div>
-                  </div>
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div className="bg-white rounded-lg shadow p-4">
+                <div className="text-sm text-gray-600">Total Polls</div>
+                <div className="text-2xl font-bold text-gray-900">
+                  {sortedPolls.length}
                 </div>
-
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-5 border border-purple-200">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-purple-600 text-sm font-medium">
-                        Total Votes
-                      </p>
-                      <p className="text-3xl font-bold text-purple-900 mt-1">
-                        {totalVotes}
-                      </p>
-                    </div>
-                    <div className="p-3 bg-purple-200 rounded-lg">
-                      <Users className="w-6 h-6 text-purple-600" />
-                    </div>
-                  </div>
+              </div>
+              <div className="bg-white rounded-lg shadow p-4">
+                <div className="text-sm text-gray-600">Active Polls</div>
+                <div className="text-2xl font-bold text-blue-600">
+                  {activePolls.length}
                 </div>
-
-                <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-xl p-5 border border-indigo-200">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-indigo-600 text-sm font-medium">
-                        Avg Votes/Poll
-                      </p>
-                      <p className="text-3xl font-bold text-indigo-900 mt-1">
-                        {sortedPolls.length > 0
-                          ? Math.round(totalVotes / sortedPolls.length)
-                          : 0}
-                      </p>
-                    </div>
-                    <div className="p-3 bg-indigo-200 rounded-lg">
-                      <TrendingUp className="w-6 h-6 text-indigo-600" />
-                    </div>
-                  </div>
+              </div>
+              <div className="bg-white rounded-lg shadow p-4">
+                <div className="text-sm text-gray-600">Total Votes</div>
+                <div className="text-2xl font-bold text-green-600">
+                  {totalVotes}
                 </div>
               </div>
             </div>
 
+            {/* Filters */}
+            <div className="bg-white rounded-lg shadow p-4 mb-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Filter className="w-5 h-5 text-gray-600" />
+                <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Search */}
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Search polls..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+
+                {/* Status Filter */}
+                <select
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="all">All Polls</option>
+                  <option value="active">Active</option>
+                  <option value="expired">Expired</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Error Message */}
+            {error && (
+              <div className="bg-red-50 text-red-700 border border-red-200 rounded-lg p-4 mb-6">
+                {error}
+              </div>
+            )}
+
             {/* Polls List */}
-            <div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-                <CheckCircle2 className="w-6 h-6 text-blue-600" />
-                All Active Polls
-              </h2>
-
-              {loading && (
-                <div className="flex items-center justify-center py-12">
-                  <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
+            <div className="space-y-4">
+              {filteredPolls.length === 0 ? (
+                <div className="bg-white rounded-lg shadow p-8 text-center">
+                  <p className="text-gray-500">No polls found</p>
                 </div>
-              )}
+              ) : (
+                filteredPolls.map((poll) => {
+                  const isExpired = isPollExpired(poll);
+                  const totalPollVotes = poll.options.reduce(
+                    (s, o) => s + (o.votes || 0),
+                    0
+                  );
 
-              {error && (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-red-700">
-                  {error}
-                </div>
-              )}
-
-              {!loading && !error && sortedPolls.length === 0 && (
-                <div className="text-center py-16">
-                  <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <BarChart3 className="w-10 h-10 text-gray-400" />
-                  </div>
-                  <p className="text-gray-500 text-lg">
-                    No polls yet. Create your first poll to get started!
-                  </p>
-                </div>
-              )}
-
-              <div className="space-y-6">
-                {sortedPolls.map(
-                  (poll) =>
-                    poll && (
-                      <div
-                        key={poll._id}
-                        className="bg-gradient-to-br from-gray-50 to-white rounded-xl border-2 border-gray-200 hover:border-blue-300 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden"
-                      >
-                        <div className="p-6">
-                          <div className="flex items-start justify-between mb-4">
-                            <h3 className="text-xl font-semibold text-gray-800 flex-1">
+                  return (
+                    <div
+                      key={poll._id}
+                      className="bg-white rounded-lg shadow hover:shadow-md transition-shadow p-6"
+                    >
+                      <div className="flex flex-col gap-4">
+                        {/* Header */}
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                          <div className="flex-1">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-2">
                               {poll.question}
                             </h3>
-                            {poll.expiresAt && (
-                              <div className="flex items-center gap-1 text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-                                <Calendar className="w-4 h-4" />
-                                Expires:{" "}
-                                {new Date(poll.expiresAt).toLocaleDateString()}
-                              </div>
-                            )}
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={`px-2 py-1 text-xs font-medium rounded border ${
+                                  isExpired
+                                    ? "bg-gray-100 text-gray-800 border-gray-200"
+                                    : "bg-green-100 text-green-800 border-green-200"
+                                }`}
+                              >
+                                {isExpired ? "EXPIRED" : "ACTIVE"}
+                              </span>
+                              {poll.expiresAt && (
+                                <span className="px-2 py-1 text-xs font-medium rounded border bg-blue-100 text-blue-800 border-blue-200 flex items-center gap-1">
+                                  <CalendarClock className="w-3 h-3" />
+                                  Expires:{" "}
+                                  {new Date(
+                                    poll.expiresAt
+                                  ).toLocaleDateString()}
+                                </span>
+                              )}
+                            </div>
                           </div>
+                        </div>
 
-                          <div className="space-y-3">
-                            {poll.options.map((option, index) => {
-                              const percentage = getVotePercentage(
-                                option.votes,
-                                poll
-                              );
-                              const isWinning =
-                                option.votes === getMaxVotes(poll) &&
-                                option.votes > 0;
-
-                              return (
-                                <div key={index} className="relative">
-                                  <div className="flex items-center justify-between mb-2">
-                                    <span className="text-gray-700 font-medium flex items-center gap-2">
-                                      {isWinning && (
-                                        <TrendingUp className="w-4 h-4 text-green-600" />
-                                      )}
-                                      {option.text}
-                                    </span>
-                                    <span className="text-sm font-semibold text-gray-600">
-                                      {option.votes} votes ({percentage}%)
-                                    </span>
-                                  </div>
-                                  <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-                                    <div
-                                      className={`h-full rounded-full transition-all duration-500 ${
-                                        isWinning
-                                          ? "bg-gradient-to-r from-green-500 to-emerald-500"
-                                          : "bg-gradient-to-r from-blue-500 to-indigo-500"
-                                      }`}
-                                      style={{ width: `${percentage}%` }}
-                                    ></div>
-                                  </div>
+                        {/* Options with Progress Bars */}
+                        <div className="space-y-3">
+                          {poll.options.map((opt, idx) => {
+                            const isLeader =
+                              opt.votes === getMaxVotes(poll) && opt.votes > 0;
+                            const pct = percentage(opt.votes, poll);
+                            return (
+                              <div key={idx}>
+                                <div className="flex justify-between text-sm mb-1">
+                                  <span
+                                    className={`font-medium flex items-center gap-1 ${
+                                      isLeader
+                                        ? "text-green-600"
+                                        : "text-gray-700"
+                                    }`}
+                                  >
+                                    {isLeader && (
+                                      <Crown
+                                        size={15}
+                                        className="text-yellow-500"
+                                      />
+                                    )}
+                                    {opt.text}
+                                  </span>
+                                  <span className="font-semibold text-gray-600">
+                                    {opt.votes} votes • {pct}%
+                                  </span>
                                 </div>
-                              );
-                            })}
-                          </div>
+                                <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                                  <div
+                                    className={`h-full transition-all rounded-full ${
+                                      isLeader ? "bg-green-500" : "bg-blue-500"
+                                    }`}
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
 
-                          <div className="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between text-sm text-gray-500">
-                            <span>
-                              Created:{" "}
-                              {new Date(poll.createdAt).toLocaleDateString()}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Users className="w-4 h-4" />
-                              {poll.options.reduce(
-                                (sum, opt) => sum + (opt.votes || 0),
-                                0
-                              )}{" "}
-                              total votes
-                            </span>
+                        {/* Footer Info */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600 pt-3 border-t">
+                          <div>
+                            <span className="font-medium">Created:</span>{" "}
+                            {new Date(poll.createdAt).toLocaleDateString()}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Users2 className="w-4 h-4" />
+                            <span className="font-medium">
+                              Total Votes:
+                            </span>{" "}
+                            {totalPollVotes}
                           </div>
                         </div>
                       </div>
-                    )
-                )}
-              </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Modal */}
-        {isModalOpen && (
-          <div className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg transform transition-all">
-              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 rounded-t-2xl">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-                    <Plus className="w-6 h-6" />
+      {/* Create Poll Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <form onSubmit={handleSubmit}>
+              <div className="p-6">
+                <div className="flex justify-between items-start mb-6">
+                  <h2 className="text-2xl font-bold text-gray-900">
                     Create New Poll
                   </h2>
                   <button
                     onClick={() => setIsModalOpen(false)}
-                    className="text-white hover:bg-white hover:bg-opacity-20 rounded-lg p-2 transition-colors"
+                    type="button"
+                    className="text-gray-500 hover:text-gray-700 text-2xl"
                   >
-                    <X className="w-5 h-5" />
+                    ×
                   </button>
+                </div>
+
+                <div className="space-y-4">
+                  {/* Question */}
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-900 mb-2">
+                      Poll Question
+                    </label>
+                    <input
+                      type="text"
+                      value={question}
+                      onChange={(e) => setQuestion(e.target.value)}
+                      placeholder="What would you like to ask?"
+                      required
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    />
+                  </div>
+
+                  {/* Options */}
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-900 mb-2">
+                      Options
+                    </label>
+                    <div className="space-y-2">
+                      {options.map((opt, index) => (
+                        <div key={index} className="flex gap-2 items-center">
+                          <input
+                            type="text"
+                            value={opt}
+                            onChange={(e) =>
+                              handleOptionChange(index, e.target.value)
+                            }
+                            placeholder={`Option ${index + 1}`}
+                            required
+                            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                          {options.length > 2 && (
+                            <button
+                              type="button"
+                              onClick={() => removeOption(index)}
+                              className="text-red-500 hover:text-red-700"
+                            >
+                              <X size={20} />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={addOption}
+                      className="mt-2 text-blue-600 text-sm font-medium flex items-center gap-1 hover:text-blue-700"
+                    >
+                      <Plus size={16} /> Add another option
+                    </button>
+                  </div>
+
+                  {/* Expiration Date */}
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-900 mb-2">
+                      Expiration Date (Optional)
+                    </label>
+                    <input
+                      type="date"
+                      value={expiresAt}
+                      onChange={(e) => setExpiresAt(e.target.value)}
+                      min={new Date().toISOString().split("T")[0]}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    />
+                  </div>
+
+                  {/* Error Message */}
+                  {error && (
+                    <div className="bg-red-50 text-red-700 border border-red-200 rounded-lg p-3 text-sm">
+                      {error}
+                    </div>
+                  )}
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-3 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setIsModalOpen(false)}
+                      className="flex-1 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="flex-1 px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {loading ? "Publishing..." : "Publish Poll"}
+                    </button>
+                  </div>
                 </div>
               </div>
-
-              <div className="p-6">
-                <div className="mb-5">
-                  <label
-                    htmlFor="question"
-                    className="block text-sm font-semibold text-gray-700 mb-2"
-                  >
-                    Poll Question
-                  </label>
-                  <input
-                    type="text"
-                    id="question"
-                    value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
-                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                    placeholder="What would you like to ask?"
-                  />
-                </div>
-
-                <div className="mb-5">
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Options
-                  </label>
-                  <div className="space-y-3">
-                    {options.map((option, index) => (
-                      <div key={index} className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={option}
-                          onChange={(e) =>
-                            handleOptionChange(index, e.target.value)
-                          }
-                          className="flex-1 px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                          placeholder={`Option ${index + 1}`}
-                        />
-                        {options.length > 2 && (
-                          <button
-                            type="button"
-                            onClick={() => removeOption(index)}
-                            className="p-3 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                          >
-                            <X className="w-5 h-5" />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={addOption}
-                    className="mt-3 text-blue-600 hover:text-blue-700 font-medium text-sm flex items-center gap-1"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Add Another Option
-                  </button>
-                </div>
-
-                <div className="mb-6">
-                  <label
-                    htmlFor="expiresAt"
-                    className="block text-sm font-semibold text-gray-700 mb-2"
-                  >
-                    Expiration Date (Optional)
-                  </label>
-                  <input
-                    type="date"
-                    id="expiresAt"
-                    value={expiresAt}
-                    onChange={(e) => setExpiresAt(e.target.value)}
-                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  />
-                </div>
-
-                {error && (
-                  <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-                    {error}
-                  </div>
-                )}
-
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setIsModalOpen(false)}
-                    className="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSubmit}
-                    disabled={loading}
-                    className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all"
-                  >
-                    {loading ? "Publishing..." : "Publish Poll"}
-                  </button>
-                </div>
-              </div>
-            </div>
+            </form>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </SocietyAdminLayout>
   );
 };

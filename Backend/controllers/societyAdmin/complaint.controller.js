@@ -39,6 +39,60 @@ const getComplaints = async (req, res) => {
   }
 };
 
+const markComplaintStatus = async (req, res) => {
+  try {
+    const adminId = req.userId;
+    const complaintId = req.params.id;
+    const { status } = req.body; // expecting { status: "resolved" }
+
+    // Validate status
+    const allowedStatus = ["pending", "in-progress", "resolved"];
+    if (!allowedStatus.includes(status)) {
+      return res.status(400).json({
+        message:
+          "Invalid status. Allowed values: pending, in-progress, resolved",
+      });
+    }
+
+    // Get admin profile to verify society
+    const profile = await SocietyAdminProfile.findOne({
+      societyAdmin: adminId,
+    });
+
+    if (!profile) {
+      return res.status(404).json({ message: "Admin profile not found" });
+    }
+
+    // Find complaint
+    const complaint = await Complaint.findById(complaintId);
+    if (!complaint) {
+      return res.status(404).json({ message: "Complaint not found" });
+    }
+
+    // Ensure admin belongs to the same society
+    if (complaint.society.toString() !== profile.society.toString()) {
+      return res.status(403).json({
+        message: "Unauthorized: You cannot update this complaint",
+      });
+    }
+
+    // Update status
+    complaint.status = status;
+    await complaint.save();
+
+    return res.status(200).json({
+      message: "Complaint status updated successfully",
+      updatedStatus: complaint.status,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Server error while updating complaint status",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   getComplaints,
+  markComplaintStatus,
 };

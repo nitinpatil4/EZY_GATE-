@@ -6,7 +6,9 @@ const controller = require("../controllers/resident");
 // Profile
 router.get("/getSocieties", controller.getSocieties);
 router.post("/join", controller.joinSociety);
+router.post("/flats", controller.getFlats);
 router.get("/profile", controller.getResidentProfile);
+router.put("/profile", controller.updateResidentProfile);
 
 // Visitor logs
 router.get("/requests", controller.getVisitorRequests);

@@ -44,7 +44,7 @@ const SocietyCreationForm = () => {
     if (createdSociety) {
       alert("Society created successfully!");
       dispatch(clearCreatedSociety());
-      navigate("/sa-dashboard");
+      navigate("/sa-society");
     }
   }, [createdSociety, dispatch, navigate]);
 

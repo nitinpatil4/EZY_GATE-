@@ -26,13 +26,6 @@ const SocietyAdminSidebar = () => {
 
   const cards = [
     {
-      title: "Dashboard",
-      description: "Overview of society activities",
-      icon: <LayoutDashboard className="w-6 h-6" />,
-      color: "from-indigo-500 to-indigo-600",
-      route: "/sa-dashboard",
-    },
-    {
       title: "Society",
       description: "View society information",
       icon: <Building className="w-6 h-6" />,
@@ -65,7 +58,7 @@ const SocietyAdminSidebar = () => {
       description: "Create and view notices",
       icon: <Megaphone className="w-6 h-6" />,
       color: "from-yellow-500 to-yellow-600",
-      route: "/sa-create-notices",
+      route: "/sa-notices",
     },
     {
       title: "Polls & Surveys",
@@ -80,13 +73,6 @@ const SocietyAdminSidebar = () => {
       icon: <FileText className="w-6 h-6" />,
       color: "from-red-500 to-red-600",
       route: "/sa-complaints",
-    },
-    {
-      title: "Maintenance",
-      description: "Track maintenance requests",
-      icon: <Wrench className="w-6 h-6" />,
-      color: "from-orange-500 to-orange-600",
-      route: "/sa-maintenance-requests",
     },
 
     {
