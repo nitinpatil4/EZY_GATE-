@@ -2,14 +2,18 @@ const mongoose = require("mongoose");
 
 const FlatSchema = new mongoose.Schema(
   {
-    societyId: {
+    society: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Society",
       required: true,
       index: true,
     },
-
     wing: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Society",
+      required: true,
+    },
+    wingName: {
       type: String,
       required: true,
     },
@@ -22,16 +26,6 @@ const FlatSchema = new mongoose.Schema(
     flatNumber: {
       type: Number,
       required: true,
-    },
-
-    flatPosition: {
-      type: Number,
-      required: true, // 1,2,3.. per floor
-    },
-
-    flatLabel: {
-      type: String,
-      required: true, // Display version, same as flatId usually
     },
 
     flatType: {

@@ -21,14 +21,24 @@ const societySchema = new mongoose.Schema(
     gateCount: {
       type: Number,
       default: 1,
+      required: true,
     },
     numberOfBuildings: {
       type: Number,
       default: 1,
+      required: true,
     },
     totalFlats: {
       type: Number,
+      required: true,
     },
+
+    wings: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Wing",
+      },
+    ],
 
     polls: [
       {

@@ -59,30 +59,6 @@ const auth = async (req, res, next) => {
   }
 };
 
-// Optional auth middleware - doesn't fail if no token provided
-const optionalAuth = async (req, res, next) => {
-  try {
-    const userType = req.headers["x-user-type"];
-    if (!userType) return next(); // Continue without user info
-
-    const token = req.cookies[`${userType}_token`];
-    if (!token) return next();
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.userId).select("-password");
-
-    if (user) {
-      req.userId = decoded.userId;
-      req.user = user;
-    }
-
-    next();
-  } catch (error) {
-    // Don’t block the request even if token fails
-    next();
-  }
-};
-
 // Role-based authorization middleware
 const authorize = (...roles) => {
   return (req, res, next) => {
@@ -106,6 +82,5 @@ const authorize = (...roles) => {
 
 module.exports = {
   auth,
-  optionalAuth,
   authorize,
 };
