@@ -32,7 +32,12 @@ const residentProfileSchema = new mongoose.Schema(
     },
     vehicles: [
       {
-        type: String,
+        number: { type: String, required: true },
+        type: {
+          type: String,
+          enum: ["Two wheeler", "Four wheeler"],
+          required: true,
+        },
       },
     ],
     polls: [
