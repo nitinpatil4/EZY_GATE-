@@ -1,21 +1,12 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../config/api";
 
-const BASE_URL = "/society-admin";
+const BASE_URL = "/society_admin";
 
-// Helper to get role header
-const getRoleHeader = (getState) => {
-  const role = getState()?.auth?.role || "society-admin";
-  return { "X-User-Type": role };
-};
-
-// Common request configuration helper
-const getSocietyConfig = (getState, additionalHeaders = {}) => ({
+// API configuration helper
+const getAuthConfig = () => ({
   withCredentials: true,
-  headers: {
-    ...getRoleHeader(getState),
-    ...additionalHeaders,
-  },
+  headers: { "X-User-Type": "society_admin" },
 });
 
 // ====== Society Management Thunks ======
@@ -25,7 +16,7 @@ export const fetchSocietyByCode = createAsyncThunk(
     try {
       const res = await api.get(
         `${BASE_URL}/societies/${code}`,
-        getSocietyConfig(getState)
+        getAuthConfig()
       );
       return res.data;
     } catch (err) {
@@ -40,10 +31,7 @@ export const fetchAllSocieties = createAsyncThunk(
   "society/fetchAllSocieties",
   async (_, { rejectWithValue, getState }) => {
     try {
-      const res = await api.get(
-        `${BASE_URL}/societies`,
-        getSocietyConfig(getState)
-      );
+      const res = await api.get(`${BASE_URL}/societies`, getAuthConfig());
       return res.data;
     } catch (err) {
       return rejectWithValue(

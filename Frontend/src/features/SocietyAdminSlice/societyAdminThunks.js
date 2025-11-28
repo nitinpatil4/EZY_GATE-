@@ -4,11 +4,10 @@ import api from "../../config/api";
 
 const BASE_URL = "/society_admin";
 
-// API configuration helper
-const getAuthConfig = () => ({
+const authConfig = {
   withCredentials: true,
   headers: { "X-User-Type": "society_admin" },
-});
+};
 
 // Society Management
 export const createSociety = createAsyncThunk(
@@ -18,11 +17,9 @@ export const createSociety = createAsyncThunk(
       const res = await api.post(
         `${BASE_URL}/create-society`,
         formData,
-        getAuthConfig()
+        authConfig
       );
-      const { user } = res.data.data;
-      await dispatch(setUser(user));
-      return res.data.data;
+      return res.data;
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || "Creation failed");
     }
@@ -33,10 +30,7 @@ export const getSocietyInfo = createAsyncThunk(
   "societyAdmin/getSocietyInfo",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await api.get(
-        `${BASE_URL}/society/profile`,
-        getAuthConfig()
-      );
+      const response = await api.get(`${BASE_URL}/society/profile`, authConfig);
       return response.data;
     } catch (error) {
       return rejectWithValue(
@@ -54,7 +48,7 @@ export const publishNotice = createAsyncThunk(
       const response = await api.post(
         `${BASE_URL}/publish-notice`,
         noticeData,
-        getAuthConfig()
+        authConfig
       );
 
       return response.data;
@@ -70,7 +64,7 @@ export const getNotices = createAsyncThunk(
   "societyAdmin/getNotices",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await api.get(`${BASE_URL}/getNotices`, getAuthConfig());
+      const response = await api.get(`${BASE_URL}/getNotices`, authConfig);
       console.log(response.data);
 
       return response.data;
@@ -89,7 +83,7 @@ export const getResidentDirectory = createAsyncThunk(
     try {
       const response = await api.get(
         `${BASE_URL}/getResidentDirectory`,
-        getAuthConfig()
+        authConfig
       );
       return response.data;
     } catch (error) {
@@ -106,7 +100,7 @@ export const viewResident = createAsyncThunk(
     try {
       const response = await api.get(
         `${BASE_URL}/getResident/${residentId}`,
-        getAuthConfig()
+        authConfig
       );
       return response.data;
     } catch (error) {
@@ -121,10 +115,7 @@ export const deleteResident = createAsyncThunk(
   "societyAdmin/deleteResident",
   async ({ residentId }, { rejectWithValue }) => {
     try {
-      await api.delete(
-        `${BASE_URL}/deleteResident/${residentId}`,
-        getAuthConfig()
-      );
+      await api.delete(`${BASE_URL}/deleteResident/${residentId}`, authConfig);
       return { residentId };
     } catch (error) {
       return rejectWithValue(
@@ -142,7 +133,7 @@ export const publishPoll = createAsyncThunk(
       const response = await api.post(
         `${BASE_URL}/publish-poll`,
         pollData,
-        getAuthConfig()
+        authConfig
       );
       return response.data;
     } catch (error) {
@@ -157,7 +148,7 @@ export const getPolls = createAsyncThunk(
   "societyAdmin/getPolls",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await api.get(`${BASE_URL}/getPolls`, getAuthConfig());
+      const response = await api.get(`${BASE_URL}/getPolls`, authConfig);
       return response.data;
     } catch (error) {
       return rejectWithValue(
@@ -174,7 +165,7 @@ export const getGuardDirectory = createAsyncThunk(
     try {
       const response = await api.get(
         `${BASE_URL}/getGuardDirectory`,
-        getAuthConfig()
+        authConfig
       );
       return response.data;
     } catch (error) {
@@ -191,7 +182,7 @@ export const viewGuard = createAsyncThunk(
     try {
       const response = await api.get(
         `${BASE_URL}/getGuard/${guardId}`,
-        getAuthConfig()
+        authConfig
       );
       return response.data;
     } catch (error) {
@@ -209,7 +200,7 @@ export const getVisitorDirectory = createAsyncThunk(
     try {
       const response = await api.get(
         `${BASE_URL}/getVisitorDirectory`,
-        getAuthConfig()
+        authConfig
       );
       return response.data;
     } catch (error) {
@@ -224,10 +215,7 @@ export const getComplaints = createAsyncThunk(
   "societyAdmin/getComplaints",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await api.get(
-        `${BASE_URL}/getComplaints`,
-        getAuthConfig()
-      );
+      const response = await api.get(`${BASE_URL}/getComplaints`, authConfig);
       return response.data.complaints;
     } catch (error) {
       return rejectWithValue(
@@ -243,7 +231,7 @@ export const getSocietyAdminProfile = createAsyncThunk(
     try {
       const response = await api.get(
         `${BASE_URL}/getSocietyAdminProfile`,
-        getAuthConfig()
+        authConfig
       );
       return response.data;
     } catch (error) {
@@ -261,7 +249,7 @@ export const markComplaintStatus = createAsyncThunk(
       const response = await api.put(
         `${BASE_URL}/complaints/${complaintId}/status`,
         { status }, // Send status in request body
-        getAuthConfig()
+        authConfig
       );
       return response.data;
     } catch (error) {

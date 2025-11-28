@@ -2,12 +2,13 @@ import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getComplaints } from "../../features/ResidentSlice";
 import {
-  AlertCircle,
-  Clock,
-  CheckCircle,
-  Plus,
+  FileText,
   Search,
-  X,
+  Plus,
+  Eye,
+  Clock,
+  AlertCircle,
+  CheckCircle,
   Wrench,
   Zap,
   Sparkles,
@@ -16,73 +17,49 @@ import {
   Volume2,
   Building2,
   Droplets,
-  FileText,
+  Tag,
   MapPin,
   Calendar,
-  Tag,
+  X,
 } from "lucide-react";
-import ComplaintRequest from "./ComplaintRequest";
+import RaiseComplaintModal from "./modals/RaiseComplaintModal";
 import ResidentLayout from "../../layout/ResidentLayout";
 
 const ResidentComplaints = () => {
   const dispatch = useDispatch();
-  const { complaints, loading, error } = useSelector((state) => state.resident);
+  const { complaints, loading } = useSelector((s) => s.resident);
 
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [selectedComplaint, setSelectedComplaint] = useState(null);
 
   useEffect(() => {
     dispatch(getComplaints());
   }, [dispatch]);
 
-  const getStatusConfig = (status) => {
-    const configs = {
-      pending: {
-        label: "Pending",
-        color: "bg-yellow-100 text-yellow-800 border-yellow-200",
-        icon: Clock,
-        dotColor: "bg-yellow-500",
-      },
-      "in-progress": {
-        label: "In Progress",
-        color: "bg-blue-100 text-blue-800 border-blue-200",
-        icon: AlertCircle,
-        dotColor: "bg-blue-500",
-      },
-      resolved: {
-        label: "Resolved",
-        color: "bg-green-100 text-green-800 border-green-200",
-        icon: CheckCircle,
-        dotColor: "bg-green-500",
-      },
-    };
-    return configs[status] || configs.pending;
+  const statusTabs = {
+    all: complaints?.length || 0,
+    pending: complaints?.filter((c) => c.status === "pending").length || 0,
+    "in-progress":
+      complaints?.filter((c) => c.status === "in-progress").length || 0,
+    resolved: complaints?.filter((c) => c.status === "resolved").length || 0,
   };
 
-  const getUrgencyConfig = (urgency) => {
-    const configs = {
-      low: {
-        borderAccent: "border-l-green-500",
-        badge: "bg-green-100 text-green-800 border-green-200",
-        label: "Low",
-      },
-      medium: {
-        borderAccent: "border-l-orange-500",
-        badge: "bg-orange-100 text-orange-800 border-orange-200",
-        label: "Medium",
-      },
-      high: {
-        borderAccent: "border-l-red-500",
-        badge: "bg-red-100 text-red-800 border-red-200",
-        label: "High",
-      },
-    };
-    return configs[urgency] || configs.medium;
-  };
+  const filtered =
+    complaints?.filter((c) => {
+      const matchesFilter = activeFilter === "all" || c.status === activeFilter;
+      const matchesSearch =
+        searchQuery === "" ||
+        [c.title, c.category, c.description].some((v) =>
+          v?.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+      return matchesFilter && matchesSearch;
+    }) || [];
 
-  const getCategoryIcon = (category) => {
-    const icons = {
+  const getCategoryIcon = (cat) =>
+    ({
       Plumbing: Wrench,
       Electrical: Zap,
       Cleaning: Sparkles,
@@ -92,275 +69,232 @@ const ResidentComplaints = () => {
       "Common Area": Building2,
       "Lift/Elevator": Building2,
       "Water Supply": Droplets,
-      Other: FileText,
-    };
-    return icons[category] || FileText;
-  };
+    }[cat] || FileText);
 
-  const getTimeAgo = (dateString) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInMs = now - date;
-    const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
-    const diffInDays = Math.floor(diffInHours / 24);
+  const getStatusConfig = (s) =>
+    ({
+      pending: {
+        label: "Pending",
+        color: "bg-yellow-100 border-yellow-200 text-yellow-700",
+        icon: Clock,
+      },
+      "in-progress": {
+        label: "In Progress",
+        color: "bg-blue-100 border-blue-200 text-blue-700",
+        icon: AlertCircle,
+      },
+      resolved: {
+        label: "Resolved",
+        color: "bg-green-100 border-green-200 text-green-700",
+        icon: CheckCircle,
+      },
+    }[s]);
 
-    if (diffInDays > 0)
-      return `${diffInDays} day${diffInDays > 1 ? "s" : ""} ago`;
-    if (diffInHours > 0)
-      return `${diffInHours} hour${diffInHours > 1 ? "s" : ""} ago`;
-    return "Just now";
-  };
-
-  const filterComplaints = () => {
-    let filtered = complaints || [];
-
-    if (activeFilter !== "all") {
-      filtered = filtered.filter((c) => c.status === activeFilter);
-    }
-
-    if (searchQuery) {
-      filtered = filtered.filter(
-        (c) =>
-          c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          c.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          c.description.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-
-    return filtered;
-  };
-
-  const filteredComplaints = filterComplaints();
-
-  const statusCounts = {
-    all: complaints?.length || 0,
-    pending: complaints?.filter((c) => c.status === "pending").length || 0,
-    "in-progress":
-      complaints?.filter((c) => c.status === "in-progress").length || 0,
-    resolved: complaints?.filter((c) => c.status === "resolved").length || 0,
-  };
-
-  if (loading) {
-    return (
-      <ResidentLayout>
-        <div className="flex min-h-screen bg-gray-50">
-          <div className="flex-1 p-6">
-            <div className="max-w-7xl mx-auto flex items-center justify-center min-h-[300px]">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto" />
-                <p className="mt-4 text-gray-600">Loading complaints...</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </ResidentLayout>
-    );
-  }
+  const getUrgencyConfig = (u) =>
+    ({
+      low: {
+        badge: "bg-green-100 border-green-200 text-green-700",
+        label: "Low",
+      },
+      medium: {
+        badge: "bg-orange-100 border-orange-200 text-orange-700",
+        label: "Medium",
+      },
+      high: { badge: "bg-red-100 border-red-200 text-red-700", label: "High" },
+    }[u]);
 
   return (
     <ResidentLayout>
-      <div className="flex min-h-screen bg-gray-50">
-        <div className="flex-1 p-6">
-          <div className="max-w-7xl mx-auto">
-            {/* Header */}
-            <div className="mb-6 flex justify-between items-start">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">Complaints</h1>
-                <p className="text-gray-600 mt-1">
-                  Track and manage your complaints
-                </p>
-              </div>
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors flex items-center gap-2 shadow"
-              >
-                <Plus className="w-5 h-5" />
-                <span className="text-sm font-medium">Raise Complaint</span>
-              </button>
+      <div className="p-6 min-h-screen bg-gray-50">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-3xl font-bold">Complaints</h1>
+              <p className="text-gray-600">Track and manage your complaints</p>
             </div>
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md flex items-center gap-2"
+            >
+              <Plus size={18} /> Raise Complaint
+            </button>
+          </div>
 
-            {/* Error State */}
-            {error && (
-              <div className="bg-red-100 text-red-800 border border-red-200 rounded-lg shadow p-4 text-center font-medium mb-4">
-                {error}
+          {/* Filters */}
+          <div className="bg-white rounded-xl border shadow p-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="relative">
+                <Search
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  size={18}
+                />
+                <input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search complaints..."
+                  className="w-full pl-10 pr-3 py-2 border rounded-md"
+                />
               </div>
-            )}
 
-            {/* Filter Section */}
-            <div className="bg-white rounded-lg shadow p-4 mb-6">
-              <div className="flex items-center gap-2 mb-4">
-                <Search className="w-5 h-5 text-gray-600" />
-                <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Search Input */}
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="Search by title, category or description..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-
-                {/* Status Filter Tabs */}
-                <div className="flex gap-2 overflow-x-auto pb-1">
-                  {[
-                    { key: "all", label: "All" },
-                    { key: "pending", label: "Pending" },
-                    { key: "in-progress", label: "In Progress" },
-                    { key: "resolved", label: "Resolved" },
-                  ].map((filter) => (
-                    <button
-                      key={filter.key}
-                      onClick={() => setActiveFilter(filter.key)}
-                      className={`px-4 py-2 rounded-lg whitespace-nowrap transition-all text-sm font-medium ${
-                        activeFilter === filter.key
-                          ? "bg-blue-600 text-white shadow"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                      }`}
-                    >
-                      {filter.label}
-                      <span
-                        className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
-                          activeFilter === filter.key
-                            ? "bg-blue-500 text-white"
-                            : "bg-gray-200 text-gray-700"
-                        }`}
-                      >
-                        {statusCounts[filter.key]}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Complaints List / Empty State */}
-            {filteredComplaints.length === 0 ? (
-              <div className="bg-white rounded-lg shadow p-8 text-center">
-                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <FileText className="w-8 h-8 text-gray-400" />
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  No complaints found
-                </h3>
-                <p className="text-gray-500 mb-4">
-                  {searchQuery
-                    ? "Try adjusting your search criteria."
-                    : "Click 'Raise Complaint' to submit your first complaint."}
-                </p>
-                {!searchQuery && (
+              <div className="flex gap-2 overflow-x-auto">
+                {Object.keys(statusTabs).map((tab) => (
                   <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors inline-flex items-center gap-2 text-sm font-medium"
+                    key={tab}
+                    onClick={() => setActiveFilter(tab)}
+                    className={`px-4 py-2 text-sm rounded-md whitespace-nowrap border transition 
+                      ${
+                        activeFilter === tab
+                          ? "bg-blue-600 text-white border-blue-600"
+                          : "bg-gray-100 border-gray-300"
+                      }`}
                   >
-                    <Plus className="w-4 h-4" />
-                    Raise Complaint
+                    {tab.toUpperCase()} ({statusTabs[tab]})
                   </button>
-                )}
+                ))}
               </div>
-            ) : (
-              <div className="space-y-4">
-                {filteredComplaints.map((complaint) => {
-                  const statusConfig = getStatusConfig(complaint.status);
-                  const urgencyConfig = getUrgencyConfig(complaint.urgency);
-                  const StatusIcon = statusConfig.icon;
-                  const CategoryIcon = getCategoryIcon(complaint.category);
+            </div>
+          </div>
 
-                  return (
-                    <div
-                      key={complaint._id}
-                      className={`bg-white rounded-lg shadow hover:shadow-md transition-shadow border border-gray-200 ${urgencyConfig.borderAccent}`}
-                    >
-                      <div className="p-6">
-                        {/* Header Row */}
-                        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-3">
-                          <div className="flex items-start gap-3 flex-1">
-                            <div className="w-11 h-11 bg-blue-50 rounded-lg flex items-center justify-center flex-shrink-0">
-                              <CategoryIcon
-                                className="text-blue-600"
-                                size={22}
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h3 className="text-lg font-semibold text-gray-900 mb-1 truncate">
-                                {complaint.title}
-                              </h3>
-                              <p className="text-sm text-gray-600 line-clamp-2">
-                                {complaint.description}
-                              </p>
-                            </div>
-                          </div>
+          {/* List */}
+          {loading ? (
+            <div className="text-center py-10 text-gray-500">Loading...</div>
+          ) : filtered.length === 0 ? (
+            <div className="bg-white rounded-xl border shadow p-10 text-center">
+              <FileText size={40} className="text-gray-400 mx-auto mb-4" />
+              <p className="font-semibold text-gray-800 mb-2">
+                No complaints found
+              </p>
+              <p className="text-gray-500 text-sm">
+                {searchQuery
+                  ? "Try changing search text"
+                  : "Click Raise Complaint to add your first one"}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filtered.map((c) => {
+                const S = getStatusConfig(c.status);
+                const U = getUrgencyConfig(c.urgency);
+                const Icon = getCategoryIcon(c.category);
+
+                return (
+                  <div
+                    key={c._id}
+                    className="bg-white rounded-xl border shadow hover:shadow-md transition overflow-hidden"
+                  >
+                    <div className="p-6">
+                      <div className="flex gap-3 mb-3">
+                        <div className="w-11 h-11 bg-blue-50 rounded-md flex items-center justify-center">
+                          <Icon className="text-blue-600" size={22} />
                         </div>
+                        <h3 className="text-lg font-semibold">{c.title}</h3>
+                      </div>
 
-                        {/* Metadata Row */}
-                        <div className="flex flex-wrap items-center gap-3 text-sm mb-3 text-gray-600">
-                          <span className="inline-flex items-center gap-1.5">
-                            <MapPin className="w-4 h-4 text-gray-400" />
-                            {complaint.location}
-                          </span>
-                          <span className="inline-flex items-center gap-1.5">
-                            <Tag className="w-4 h-4 text-gray-400" />
-                            {complaint.category}
-                          </span>
-                          <span className="inline-flex items-center gap-1.5 text-gray-500">
-                            <Calendar className="w-4 h-4 text-gray-400" />
-                            {getTimeAgo(complaint.createdAt)}
-                          </span>
-                        </div>
+                      <div className="flex flex-wrap gap-4 text-sm text-gray-600 mb-4">
+                        <span className="flex items-center gap-1">
+                          <MapPin size={16} /> {c.location}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Tag size={16} /> {c.category}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Calendar size={16} />{" "}
+                          {new Date(c.createdAt).toDateString()}
+                        </span>
+                      </div>
 
-                        {/* Status & Urgency Badges */}
-                        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-gray-100">
+                      <div className="flex justify-between items-center pt-4 border-t">
+                        <div className="flex gap-2">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border ${statusConfig.color}`}
+                            className={`px-3 py-1 text-xs rounded-md border inline-flex items-center gap-1 ${S.color}`}
                           >
-                            <StatusIcon className="w-3 h-3" />
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${statusConfig.dotColor}`}
-                            />
-                            {statusConfig.label}
+                            <S.icon size={14} /> {S.label}
                           </span>
-
-                          {complaint.urgency && (
-                            <span
-                              className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium border ${urgencyConfig.badge}`}
-                            >
-                              {urgencyConfig.label} Priority
-                            </span>
-                          )}
+                          <span
+                            className={`px-3 py-1 text-xs rounded-md border ${U.badge}`}
+                          >
+                            {U.label} Priority
+                          </span>
                         </div>
+
+                        <button
+                          onClick={() => {
+                            setSelectedComplaint(c);
+                            setIsViewModalOpen(true);
+                          }}
+                          className="px-4 py-2 bg-blue-50 text-blue-700 border border-blue-200 rounded-md flex items-center gap-1"
+                        >
+                          <Eye size={16} /> View
+                        </button>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Modal for New Complaint (Design System Modal) */}
+      {/* Raise Complaint Modal (BLUR BACKGROUND) */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 backdrop-blur-md bg-white/10 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl border max-w-2xl w-full overflow-hidden shadow-xl">
+            <div className="flex justify-between items-center p-5 border-b">
+              <h2 className="text-xl font-bold">Raise Complaint</h2>
+              <button onClick={() => setIsModalOpen(false)}>
+                <X size={26} className="text-gray-500 hover:text-gray-700" />
+              </button>
+            </div>
             <div className="p-6">
-              <div className="flex justify-between items-start mb-4">
-                <h2 className="text-2xl font-bold text-gray-900">
-                  Raise Complaint
-                </h2>
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="text-gray-500 hover:text-gray-700 text-2xl leading-none"
-                >
-                  ×
-                </button>
+              <RaiseComplaintModal onClose={() => setIsModalOpen(false)} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* View Complaint Modal (BLUR BACKGROUND) */}
+      {isViewModalOpen && selectedComplaint && (
+        <div className="fixed inset-0 backdrop-blur-md bg-white/10 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl border max-w-3xl w-full overflow-hidden shadow-xl">
+            <div className="flex justify-between items-center p-5 border-b">
+              <h2 className="text-xl font-bold">{selectedComplaint.title}</h2>
+              <button onClick={() => setIsViewModalOpen(false)}>
+                <X size={26} className="text-gray-500 hover:text-gray-700" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-6">
+              <p className="text-gray-700 whitespace-pre-line">
+                {selectedComplaint.description}
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <p className="text-sm text-gray-600">Category</p>
+                  <p className="font-semibold">{selectedComplaint.category}</p>
+                </div>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <p className="text-sm text-gray-600">Location</p>
+                  <p className="font-semibold">{selectedComplaint.location}</p>
+                </div>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <p className="text-sm text-gray-600">Submitted</p>
+                  <p className="font-semibold">
+                    {new Date(selectedComplaint.createdAt).toLocaleString()}
+                  </p>
+                </div>
               </div>
 
-              <ComplaintRequest onClose={() => setIsModalOpen(false)} />
+              <div className="pt-4 border-t text-right">
+                <button
+                  onClick={() => setIsViewModalOpen(false)}
+                  className="px-5 py-2 bg-gray-200 hover:bg-gray-300 rounded-md text-gray-700"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         </div>

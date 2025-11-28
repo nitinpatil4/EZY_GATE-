@@ -16,6 +16,8 @@ import {
   Filter,
   Calendar,
   MapPin,
+  Package,
+  UserCheck,
 } from "lucide-react";
 import GuardLayout from "../../layout/GuardLayout";
 import VisitorCheckInModal from "./modals/VisitorCheckInModal";
@@ -35,6 +37,7 @@ const VisitorVerificationDashboard = () => {
   const [lastCheckedInVisitor, setLastCheckedInVisitor] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [filterType, setFilterType] = useState("all"); // "all", "guests", "delivery"
 
   useEffect(() => {
     dispatch(getVisitorDirectory());
@@ -142,6 +145,11 @@ const VisitorVerificationDashboard = () => {
   ];
 
   const filteredVisitors = visitors?.filter((visitor) => {
+    // Apply type filter
+    if (filterType === "guests" && visitor.isDelivery) return false;
+    if (filterType === "delivery" && !visitor.isDelivery) return false;
+
+    // Apply search filter
     if (!searchQuery) return true;
     const query = searchQuery.toLowerCase();
     return (
@@ -161,6 +169,11 @@ const VisitorVerificationDashboard = () => {
       day: "numeric",
     });
   };
+
+  // Calculate counts for filter buttons
+  const guestsCount = visitors?.filter((v) => !v.isDelivery).length || 0;
+  const deliveryCount = visitors?.filter((v) => v.isDelivery).length || 0;
+  const allCount = visitors?.length || 0;
 
   return (
     <GuardLayout>
@@ -328,10 +341,52 @@ const VisitorVerificationDashboard = () => {
                   <Search size={20} className="text-indigo-600" />
                   Search & Filter
                 </h3>
-                <button className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-lg transition-colors border border-slate-200">
-                  <Filter size={16} />
-                  Advanced Filters
-                </button>
+
+                {/* Filter Type Buttons */}
+                <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg">
+                  <button
+                    onClick={() => setFilterType("all")}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                      filterType === "all"
+                        ? "bg-white text-indigo-600 shadow-sm"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <Users size={16} />
+                    All
+                    <span className="ml-1 px-2 py-0.5 bg-slate-200 text-slate-700 rounded-full text-xs font-semibold">
+                      {allCount}
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => setFilterType("guests")}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                      filterType === "guests"
+                        ? "bg-white text-indigo-600 shadow-sm"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <UserCheck size={16} />
+                    Guests
+                    <span className="ml-1 px-2 py-0.5 bg-slate-200 text-slate-700 rounded-full text-xs font-semibold">
+                      {guestsCount}
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => setFilterType("delivery")}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                      filterType === "delivery"
+                        ? "bg-white text-indigo-600 shadow-sm"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <Package size={16} />
+                    Delivery
+                    <span className="ml-1 px-2 py-0.5 bg-slate-200 text-slate-700 rounded-full text-xs font-semibold">
+                      {deliveryCount}
+                    </span>
+                  </button>
+                </div>
               </div>
               <div className="relative">
                 <input
@@ -362,7 +417,9 @@ const VisitorVerificationDashboard = () => {
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
                     <Clock size={20} className="text-indigo-600" />
-                    Recent Visitor Entries
+                    {filterType === "all" && "Recent Visitor Entries"}
+                    {filterType === "guests" && "Guest Visitors"}
+                    {filterType === "delivery" && "Delivery Visitors"}
                   </h3>
                   <div className="text-sm text-slate-600">
                     {filteredVisitors?.length || 0} record(s)
@@ -376,6 +433,9 @@ const VisitorVerificationDashboard = () => {
                       <tr>
                         <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
                           Visitor
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                          Type
                         </th>
                         <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
                           Location
@@ -413,6 +473,27 @@ const VisitorVerificationDashboard = () => {
                                 </p>
                               </div>
                             </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                                visitor.isDelivery
+                                  ? "bg-orange-100 text-orange-700 border border-orange-200"
+                                  : "bg-blue-100 text-blue-700 border border-blue-200"
+                              }`}
+                            >
+                              {visitor.isDelivery ? (
+                                <>
+                                  <Package size={12} />
+                                  Delivery
+                                </>
+                              ) : (
+                                <>
+                                  <UserCheck size={12} />
+                                  Guest
+                                </>
+                              )}
+                            </span>
                           </td>
                           <td className="px-6 py-4">
                             <p className="text-sm font-medium text-slate-900">
@@ -463,16 +544,26 @@ const VisitorVerificationDashboard = () => {
                 ) : (
                   <div className="text-center py-16">
                     <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-100 mb-4">
-                      <Users className="text-slate-400" size={32} />
+                      {filterType === "delivery" ? (
+                        <Package className="text-slate-400" size={32} />
+                      ) : filterType === "guests" ? (
+                        <UserCheck className="text-slate-400" size={32} />
+                      ) : (
+                        <Users className="text-slate-400" size={32} />
+                      )}
                     </div>
                     <h3 className="text-lg font-semibold text-slate-900 mb-2">
                       {searchQuery
                         ? "No matching visitors found"
+                        : filterType === "guests"
+                        ? "No guest visitors yet"
+                        : filterType === "delivery"
+                        ? "No delivery visitors yet"
                         : "No visitors recorded yet"}
                     </h3>
                     <p className="text-sm text-slate-500 mb-6">
                       {searchQuery
-                        ? "Try adjusting your search criteria"
+                        ? "Try adjusting your search criteria or filter"
                         : "Get started by registering your first visitor"}
                     </p>
                     {!searchQuery && (

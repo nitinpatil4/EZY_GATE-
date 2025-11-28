@@ -27,7 +27,7 @@ import MyProfile from "../pages/residentPortal/MyProfile";
 import MyHousehold from "../pages/residentPortal/MyHousehold";
 import R_ResidentDirectory from "../pages/residentPortal/R_ResidentsDirectory";
 import JoinASociety from "../pages/residentPortal/JoinASociety";
-import ComplaintRequest from "../pages/residentPortal/ComplaintRequest";
+import ComplaintRequest from "../pages/residentPortal/modals/RaiseComplaintModal";
 
 //Guard Pages
 import VisitorVerificationDashboard from "../pages/guardPortal/VisitorVerificationDashboard";
