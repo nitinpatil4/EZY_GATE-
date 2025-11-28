@@ -3,7 +3,7 @@ import * as thunks from "./residentThunks";
 
 // Constants
 const initialState = {
-  flats: [],
+  wings: [],
   profile: null,
   visitorRequests: [],
   polls: [],
@@ -17,11 +17,6 @@ const initialState = {
 // Helper functions for common state updates
 const handlePending = (state) => {
   state.loading = true;
-  state.error = null;
-};
-
-const handleFulfilled = (state) => {
-  state.loading = false;
   state.error = null;
 };
 
@@ -153,12 +148,12 @@ const residentSlice = createSlice({
       })
       .addCase(thunks.getSocieties.rejected, handleRejected)
 
-      .addCase(thunks.getFlats.pending, handlePending)
-      .addCase(thunks.getFlats.fulfilled, (state, action) => {
+      .addCase(thunks.getWings.pending, handlePending)
+      .addCase(thunks.getWings.fulfilled, (state, action) => {
         state.loading = false;
-        state.flats = action.payload;
+        state.wings = action.payload;
       })
-      .addCase(thunks.getFlats.rejected, handleRejected);
+      .addCase(thunks.getWings.rejected, handleRejected);
   },
 });
 

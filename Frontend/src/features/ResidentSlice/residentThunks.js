@@ -215,15 +215,20 @@ export const getSocieties = createAsyncThunk(
   }
 );
 
-export const getFlats = createAsyncThunk(
-  "resident/getFlats",
+export const getWings = createAsyncThunk(
+  "resident/getWings",
   async (societyName, { rejectWithValue }) => {
+    console.log("societyName:", societyName);
+
     try {
       const res = await api.post(
-        `${BASE_URL}/flats`,
+        `${BASE_URL}/wings`,
         { societyName },
         getResidentConfig()
       );
+
+      console.log("wingsData:", res.data.wings);
+
       return res.data.wings;
     } catch (err) {
       return rejectWithValue(

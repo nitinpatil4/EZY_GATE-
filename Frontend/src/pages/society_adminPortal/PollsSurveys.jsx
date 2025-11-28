@@ -66,8 +66,11 @@ const PollsSurveys = () => {
 
   // Filter polls based on search and status
   const filteredPolls = sortedPolls.filter((poll) => {
+    if (!poll || !poll.question) {
+      return false;
+    }
     const matchesSearch = poll.question
-      ?.toLowerCase()
+      .toLowerCase()
       .includes(searchTerm.toLowerCase());
 
     if (selectedStatus === "all") return matchesSearch;
@@ -88,6 +91,9 @@ const PollsSurveys = () => {
   );
 
   const activePolls = sortedPolls.filter((poll) => {
+    if (!poll) {
+      return false;
+    }
     const now = new Date();
     return !poll.expiresAt || new Date(poll.expiresAt) >= now;
   });
