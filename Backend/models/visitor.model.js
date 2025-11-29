@@ -18,8 +18,13 @@ const visitorSchema = new mongoose.Schema(
     wing: { type: String, required: true },
     gate: { type: String, required: true },
     contactNumber: { type: String, required: true },
-    purpose: { type: String }, // Add this
-    isDelivery: { type: Boolean, default: false }, // Add this
+    purpose: { type: String },
+    isDelivery: { type: Boolean, default: false },
+    status: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      default: "pending",
+    }, // Add this field
     checkInTime: { type: Date, default: Date.now },
     checkOutTime: { type: Date },
   },

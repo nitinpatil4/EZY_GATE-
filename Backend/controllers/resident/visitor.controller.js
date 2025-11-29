@@ -26,13 +26,11 @@ const getVisitorRequests = async (req, res) => {
       .status(200)
       .json({ success: true, message: "Requests found", requests });
   } catch (error) {
-    res
-      .status(500)
-      .json({
-        success: false,
-        message: "Internal Server Error",
-        error: error.message,
-      });
+    res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+      error: error.message,
+    });
   }
 };
 
@@ -55,18 +53,37 @@ const approveVisitor = async (req, res) => {
 
 const rejectVisitor = async (req, res) => {
   const { visitorId } = req.params;
+
   try {
+    // Validate visitorId format
+    if (!visitorId || !visitorId.match(/^[0-9a-fA-F]{24}$/)) {
+      return res.status(400).json({ message: "Invalid visitor ID format" });
+    }
+
     const visitor = await Visitor.findById(visitorId);
-    if (!visitor) return res.status(404).json({ message: "Visitor not found" });
+
+    if (!visitor) {
+      return res.status(404).json({ message: "Visitor not found" });
+    }
+
+    // Optional: Check if visitor is already rejected
+    if (visitor.status === "rejected") {
+      return res.status(400).json({ message: "Visitor is already rejected" });
+    }
 
     visitor.status = "rejected";
     await visitor.save();
 
-    res.status(200).json({ message: "Visitor rejected successfully", visitor });
+    res.status(200).json({
+      message: "Visitor rejected successfully",
+      visitor,
+    });
   } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Internal Server Error", error: error.message });
+    console.error("Error rejecting visitor:", error);
+    res.status(500).json({
+      message: "Internal Server Error",
+      error: error.message,
+    });
   }
 };
 
