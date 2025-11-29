@@ -18,6 +18,7 @@ import {
   MapPin,
   Package,
   UserCheck,
+  RefreshCw,
 } from "lucide-react";
 import GuardLayout from "../../layout/GuardLayout";
 import VisitorCheckInModal from "./modals/VisitorCheckInModal";
@@ -37,13 +38,27 @@ const VisitorVerificationDashboard = () => {
   const [lastCheckedInVisitor, setLastCheckedInVisitor] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterType, setFilterType] = useState("all"); // "all", "guests", "delivery"
+  const [filterType, setFilterType] = useState("all");
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
     dispatch(getVisitorDirectory());
+
+    // Auto-refresh every 30 seconds
+    const interval = setInterval(() => {
+      dispatch(getVisitorDirectory());
+    }, 30000);
+
+    return () => clearInterval(interval);
   }, [dispatch]);
 
-  const handleCheckIn = (e) => {
+  const handleManualRefresh = async () => {
+    setIsRefreshing(true);
+    await dispatch(getVisitorDirectory());
+    setIsRefreshing(false);
+  };
+
+  const handleCheckIn = async (e) => {
     e.preventDefault();
 
     setLastCheckedInVisitor({
@@ -61,7 +76,7 @@ const VisitorVerificationDashboard = () => {
       }),
     });
 
-    dispatch(
+    await dispatch(
       checkInVisitor({
         name: visitorName,
         wing,
@@ -73,6 +88,9 @@ const VisitorVerificationDashboard = () => {
         isDelivery,
       })
     );
+
+    // Refresh visitor list after check-in
+    await dispatch(getVisitorDirectory());
 
     setShowSuccessAlert(true);
     setIsModalOpen(false);
@@ -95,7 +113,7 @@ const VisitorVerificationDashboard = () => {
     {
       label: "Total Visitors",
       sublabel: "Today",
-      value: "24",
+      value: visitors?.length || 0,
       change: "+12%",
       trending: "up",
       icon: Users,
@@ -105,7 +123,9 @@ const VisitorVerificationDashboard = () => {
     {
       label: "Currently Inside",
       sublabel: "Active",
-      value: "8",
+      value:
+        visitors?.filter((v) => !v.checkOutTime && v.status === "approved")
+          .length || 0,
       change: "Real-time",
       trending: "neutral",
       icon: Eye,
@@ -115,7 +135,7 @@ const VisitorVerificationDashboard = () => {
     {
       label: "Checked Out",
       sublabel: "Completed",
-      value: "16",
+      value: visitors?.filter((v) => v.checkOutTime).length || 0,
       change: "+8%",
       trending: "up",
       icon: CheckCircle,
@@ -125,7 +145,7 @@ const VisitorVerificationDashboard = () => {
     {
       label: "Pending Approval",
       sublabel: "Awaiting",
-      value: "3",
+      value: visitors?.filter((v) => v.status === "pending").length || 0,
       change: "-2",
       trending: "down",
       icon: AlertCircle,
@@ -208,6 +228,17 @@ const VisitorVerificationDashboard = () => {
                 </div>
               </div>
               <div className="flex items-center gap-3">
+                <button
+                  onClick={handleManualRefresh}
+                  disabled={isRefreshing}
+                  className="px-4 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-all duration-200 font-medium text-sm flex items-center gap-2 disabled:opacity-50"
+                >
+                  <RefreshCw
+                    size={18}
+                    className={isRefreshing ? "animate-spin" : ""}
+                  />
+                  Refresh
+                </button>
                 <button
                   onClick={() => setIsModalOpen(true)}
                   className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-lg hover:from-indigo-700 hover:to-indigo-800 shadow-md hover:shadow-lg transition-all duration-200 font-medium text-sm flex items-center gap-2"
@@ -505,7 +536,7 @@ const VisitorVerificationDashboard = () => {
                           </td>
                           <td className="px-6 py-4">
                             <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
-                              {visitor.purpose}
+                              {visitor.purpose || "N/A"}
                             </span>
                           </td>
                           <td className="px-6 py-4">
@@ -529,11 +560,15 @@ const VisitorVerificationDashboard = () => {
                               className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
                                 visitor.status === "approved"
                                   ? "bg-green-100 text-green-700 border border-green-200"
+                                  : visitor.status === "rejected"
+                                  ? "bg-red-100 text-red-700 border border-red-200"
                                   : "bg-amber-100 text-amber-700 border border-amber-200"
                               }`}
                             >
                               {visitor.status === "approved"
                                 ? "✓ Approved"
+                                : visitor.status === "rejected"
+                                ? "✗ Rejected"
                                 : "⏱ Pending"}
                             </span>
                           </td>

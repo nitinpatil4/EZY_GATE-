@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getVisitorDirectory } from "../../features/SocietyAdminSlice";
+import { approveVisitor } from "../../features/ResidentSlice/residentThunks";
 import {
   Search,
   Filter,
@@ -372,6 +373,17 @@ const VisitorsDirectory = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="flex items-center space-x-2">
+                          {visitor.status === "pending" && (
+                            <button
+                              onClick={() =>
+                                dispatch(approveVisitor(visitor._id))
+                              }
+                              className="text-green-600 hover:text-green-900 p-1 rounded"
+                              title="Approve"
+                            >
+                              <CheckCircle className="w-4 h-4" />
+                            </button>
+                          )}
                           <button className="text-red-600 hover:text-red-900 p-1 rounded">
                             <Trash2 className="w-4 h-4" />
                           </button>

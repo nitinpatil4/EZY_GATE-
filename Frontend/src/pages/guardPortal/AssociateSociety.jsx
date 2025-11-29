@@ -77,7 +77,7 @@ const AssociateSociety = () => {
                       Select a society
                     </option>
                     {societies.map((society) => (
-                      <option key={society._id} value={society._id}>
+                      <option key={society._id} value={society.name}>
                         {society.name}
                       </option>
                     ))}

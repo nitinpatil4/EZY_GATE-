@@ -47,8 +47,6 @@ const Login = () => {
   };
 
   const navigateBasedOnRole = (userRole, userSocietyId) => {
-    console.log("userSocietyId: ", userSocietyId);
-
     if (userSocietyId) {
       // User has a society, go to dashboard
       const dashboardRoutes = {

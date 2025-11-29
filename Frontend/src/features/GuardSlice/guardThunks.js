@@ -34,6 +34,8 @@ export const getSocieties = createAsyncThunk(
 export const createGuardProfile = createAsyncThunk(
   "guard/createGuardProfile",
   async (formData, { rejectWithValue }) => {
+    console.log(formData);
+
     try {
       const res = await api.post(
         `${BASE_URL}/joinSociety`,

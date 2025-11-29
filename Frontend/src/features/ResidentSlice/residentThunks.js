@@ -83,7 +83,7 @@ export const approveVisitor = createAsyncThunk(
     try {
       const res = await api.put(
         `${BASE_URL}/approve/${visitorId}`,
-        null,
+        {}, // Send empty object instead of null
         getResidentConfig()
       );
       return res.data.visitor;
@@ -101,7 +101,7 @@ export const rejectVisitor = createAsyncThunk(
     try {
       const res = await api.put(
         `${BASE_URL}/reject/${visitorId}`,
-        null,
+        {}, // Changed from null to empty object
         getResidentConfig()
       );
       return res.data.visitor;

@@ -24,10 +24,37 @@ const VisitorLog = () => {
 
   const [activeTab, setActiveTab] = useState("all");
   const [searchDate, setSearchDate] = useState("");
+  const [processingVisitorId, setProcessingVisitorId] = useState(null);
 
   useEffect(() => {
     dispatch(getVisitorRequests());
   }, [dispatch]);
+
+  const handleApprove = async (visitorId) => {
+    setProcessingVisitorId(visitorId);
+    try {
+      await dispatch(approveVisitor(visitorId)).unwrap();
+      // Refresh the visitor list after approval
+      dispatch(getVisitorRequests());
+    } catch (err) {
+      console.error("Failed to approve visitor:", err);
+    } finally {
+      setProcessingVisitorId(null);
+    }
+  };
+
+  const handleReject = async (visitorId) => {
+    setProcessingVisitorId(visitorId);
+    try {
+      await dispatch(rejectVisitor(visitorId)).unwrap();
+      // Refresh the visitor list after rejection
+      dispatch(getVisitorRequests());
+    } catch (err) {
+      console.error("Failed to reject visitor:", err);
+    } finally {
+      setProcessingVisitorId(null);
+    }
+  };
 
   const filteredVisitors = visitorRequests.filter((visitor) => {
     const matchesTab =
@@ -197,11 +224,38 @@ const VisitorLog = () => {
                         </div>
                       </div>
 
-                      {/* No Action Buttons */}
+                      {/* Action Buttons */}
                       <div className="flex lg:flex-col gap-2">
-                        <p className="text-gray-600 text-sm italic">
-                          No actions available
-                        </p>
+                        {v.status === "pending" ? (
+                          <>
+                            <button
+                              onClick={() => handleApprove(v._id)}
+                              disabled={processingVisitorId === v._id}
+                              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              <CheckCircle className="w-4 h-4" />
+                              {processingVisitorId === v._id
+                                ? "Processing..."
+                                : "Approve"}
+                            </button>
+                            <button
+                              onClick={() => handleReject(v._id)}
+                              disabled={processingVisitorId === v._id}
+                              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              <X className="w-4 h-4" />
+                              {processingVisitorId === v._id
+                                ? "Processing..."
+                                : "Reject"}
+                            </button>
+                          </>
+                        ) : (
+                          <p className="text-gray-500 text-sm italic">
+                            {v.status === "approved"
+                              ? "Already approved"
+                              : "Already rejected"}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
